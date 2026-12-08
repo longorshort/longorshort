@@ -523,7 +523,7 @@ button.sm{min-height:38px;padding:6px 14px;font-size:14px}
 .oi{font-size:28px;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);flex:none}.oi.big{font-size:36px;width:64px;height:64px}
 .ot{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.ot span{color:var(--mute);font-size:13px}
 a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}a.primary.sm{min-height:38px;padding:6px 16px;font-size:15px}
-.pcode{font-family:"IBM Plex Mono",monospace}
+.pcode{font-family:"IBM Plex Mono",monospace}.soon{opacity:.6;cursor:default;pointer-events:none}
 .tour{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin:22px 0 4px;padding:22px;border-radius:22px;background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--oc) 30%,transparent),transparent 60%),linear-gradient(135deg,rgba(255,176,32,.18),var(--glass));border:1px solid rgba(255,176,32,.5);box-shadow:0 0 30px rgba(255,176,32,.15)}
 .tour h2{font:400 clamp(26px,3.6vw,38px) var(--logo);margin:6px 0 8px;background:linear-gradient(90deg,#ffe14d,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
 .prize{font:700 18px var(--disp),sans-serif;margin:10px 0}.tour .btns{margin-top:10px;align-items:center}
@@ -2152,6 +2152,10 @@ FRD.s1frame=`<i class="d topc" style="--s:46px"><svg viewBox="0 0 48 32"><path d
 
 /* ---------- partners and affiliate links (edit this block when real partners sign) ---------- */
 const AFF_TAG='longorshort';
+/* set to true once real partners are signed; until then every partner button shows "Coming soon" */
+const AFF_LIVE=false;
+const SOON=(cls='primary sm')=>`<span class="${cls} soon" aria-disabled="true">Coming soon</span>`;
+const codeB=(code,label)=>AFF_LIVE?`<button class="ghost sm pcode" data-code="${code}">${label}</button>`:'';
 const PARTNERS=[
  {id:'prop1',cat:'Prop firms',name:'Prop Firm Partner A',tag:'Get funded up to $100K. Pass the challenge, keep up to 90% of profits.',code:'LOS20',deal:'20% off any challenge',url:'https://example.com/prop-firm-a',col:'#22c06e',ic:'🏆'},
  {id:'prop2',cat:'Prop firms',name:'Prop Firm Partner B',tag:'One-step evaluation with no time limit.',code:'LOS15',deal:'15% off plus a free retry',url:'https://example.com/prop-firm-b',col:'#4ea3ff',ic:'💼'},
@@ -2165,9 +2169,9 @@ const SPONSOR={p:'prop1',prize:'A free $50K funded challenge',runner:'2nd to 5th
 const PM=Object.fromEntries(PARTNERS.map(x=>[x.id,x]));
 function affUrl(id,slot){const pt=PM[id];const u=new URL(pt.url);u.searchParams.set('ref',AFF_TAG);u.searchParams.set('utm_source',AFF_TAG);u.searchParams.set('utm_medium','game');u.searchParams.set('utm_campaign',slot);u.searchParams.set('code',pt.code);return u.toString()}
 function affClick(id,slot){P.aff=P.aff||{};const k=slot+':'+id;P.aff[k]=(P.aff[k]||0)+1;saveP()}
-const affA=(id,slot,label,cls='primary sm')=>`<a class="${cls} affa" href="${esc(affUrl(id,slot))}" target="_blank" rel="noopener sponsored" data-aff="${id}" data-slot="${slot}">${label}</a>`;
+const affA=(id,slot,label,cls='primary sm')=>!AFF_LIVE?SOON(cls):`<a class="${cls} affa" href="${esc(affUrl(id,slot))}" target="_blank" rel="noopener sponsored" data-aff="${id}" data-slot="${slot}">${label}</a>`;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-aff]');if(a)affClick(a.dataset.aff,a.dataset.slot);const c=e.target.closest('[data-code]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.dataset.code).then(()=>toast(`<div><b>Code ${esc(c.dataset.code)} copied</b><span>Paste it at checkout</span></div>`)).catch(()=>{})}});
-const offerCard=(id,slot,head,sub)=>{const pt=PM[id];return `<div class="offer" style="--oc:${pt.col}"><span class="adl">Partner</span><div class="oi">${pt.ic}</div><div class="ot"><b>${head}</b><span>${esc(pt.name)} · ${esc(sub||pt.deal)}</span></div><button class="ghost sm pcode" data-code="${pt.code}">Code ${pt.code}</button>${affA(id,slot,'Check it out')}</div>`};
+const offerCard=(id,slot,head,sub)=>{const pt=PM[id];return `<div class="offer" style="--oc:${pt.col}"><span class="adl">Partner</span><div class="oi">${pt.ic}</div><div class="ot"><b>${head}</b><span>${esc(pt.name)} · ${AFF_LIVE?esc(sub||pt.deal):'Coming soon'}</span></div>${codeB(pt.code,`Code ${pt.code}`)}${affA(id,slot,'Check it out')}</div>`};
 
 /* contextual offer after a strong game */
 function strongOffer(m,pr){
@@ -2192,9 +2196,9 @@ function renderTools(){
   const cats=[...new Set(PARTNERS.map(x=>x.cat))],rw=P.rw||{};
   $('#tlBox').innerHTML=`<h1 class="pt">Pro Tools</h1><p class="lead">Tools and deals from our partners for when you take your chart reading to real markets. Codes are exclusive to Long or Short players.</p>
   ${tourCard(true)}
-  <h2 class="sh">Earn t-bits from offers</h2><div class="rwo">${REWARDED.map((o,i)=>{const pt=PM[o.p],st=rw[i];return `<div class="rwc" style="--oc:${pt.col}"><div class="oi">${pt.ic}</div><div class="ot"><b>${esc(o.t)}</b><span>${esc(pt.name)}</span></div><div class="rwb">${COIN}<b>+${nf(o.bits)}</b></div>${st==='done'?'<span class="st">Claimed</span>':st==='go'?`<button class="primary sm" data-rwc="${i}">Claim ${nf(o.bits)}</button>`:`<a class="primary sm affa" href="${esc(affUrl(o.p,'rewarded'))}" target="_blank" rel="noopener sponsored" data-aff="${o.p}" data-slot="rewarded" data-rwgo="${i}">Start offer</a>`}</div>`}).join('')}</div>
-  <p class="st">Rewards land after the partner confirms your sign-up. In this demo, the Claim button appears once you open the offer.</p>
-  ${cats.map(c=>`<h2 class="sh">${esc(c)}</h2><div class="ptg">${PARTNERS.filter(x=>x.cat===c).map(x=>`<div class="ptc" style="--oc:${x.col}"><div class="oi big">${x.ic}</div><h3>${esc(x.name)}</h3><p>${esc(x.tag)}</p><div class="deal">${esc(x.deal)}</div><div class="btns"><button class="ghost sm pcode" data-code="${x.code}">Copy code ${x.code}</button>${affA(x.id,'protools','Visit')}</div></div>`).join('')}</div>`).join('')}
+  <h2 class="sh">Earn t-bits from offers</h2><div class="rwo">${REWARDED.map((o,i)=>{const pt=PM[o.p],st=rw[i];return `<div class="rwc" style="--oc:${pt.col}"><div class="oi">${pt.ic}</div><div class="ot"><b>${esc(o.t)}</b><span>${esc(pt.name)}</span></div><div class="rwb">${COIN}<b>+${nf(o.bits)}</b></div>${st==='done'?'<span class="st">Claimed</span>':!AFF_LIVE?SOON():st==='go'?`<button class="primary sm" data-rwc="${i}">Claim ${nf(o.bits)}</button>`:`<a class="primary sm affa" href="${esc(affUrl(o.p,'rewarded'))}" target="_blank" rel="noopener sponsored" data-aff="${o.p}" data-slot="rewarded" data-rwgo="${i}">Start offer</a>`}</div>`}).join('')}</div>
+  <p class="st">${AFF_LIVE?'Rewards land after the partner confirms your sign-up.':'Partner offers are coming soon.'}</p>
+  ${cats.map(c=>`<h2 class="sh">${esc(c)}</h2><div class="ptg">${PARTNERS.filter(x=>x.cat===c).map(x=>`<div class="ptc" style="--oc:${x.col}"><div class="oi big">${x.ic}</div><h3>${esc(x.name)}</h3><p>${esc(x.tag)}</p><div class="deal">${esc(x.deal)}</div><div class="btns">${codeB(x.code,`Copy code ${x.code}`)}${affA(x.id,'protools','Visit')}</div></div>`).join('')}</div>`).join('')}
   <p class="st disc">Partner links may earn Long or Short a commission.</p>`;
 }
 $('#tlBox').addEventListener('click',e=>{const g=e.target.closest('[data-rwgo]');if(g){P.rw=P.rw||{};P.rw[g.dataset.rwgo]='go';saveP();setTimeout(renderTools,300)}const c=e.target.closest('[data-rwc]');if(c){const i=+c.dataset.rwc,o=REWARDED[i];P.rw[i]='done';setBits(o.bits);P.s.earned+=o.bits;saveP();toast(`<div><b>+${nf(o.bits)} t-bits</b><span>Thanks for checking out ${esc(PM[o.p].name)}</span></div>`);if(BG3)BG3.pulse('#ffb020');renderTools()}});
