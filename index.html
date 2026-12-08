@@ -1008,7 +1008,7 @@ function finish(){
   else if(c==='trivia')rc=rate(c,(8-pr.rank)/7,G.bots.reduce((a,p)=>a+p.rating,0)/7);
   if(rc){stats.unshift([RT_NAME[c]+' rating',`${rc.from} → ${rc.to} (${rc.d>=0?'+':''}${rc.d})`]);const a=rank(rc.from),b2=rank(rc.to);if(a.n!==b2.n){const up=rc.to>rc.from;sub+=up?` Promoted to ${b2.n}!`:` Dropped to ${b2.n}.`;if(up)toast(`<div><b>Rank up: ${b2.n}</b><span>${RT_NAME[c]} rating ${rc.to}</span></div>`)}}
   const xpg=postGame(m,pr),base=G.mm&&G.mm.private?privPay(pr):payout(m.k,pr),boosted=P.boost>0,earn=boosted?base*2:base;if(boosted){P.boost--;saveP()}setBits(earn);
-  $('#resBox').innerHTML=`<div class="resh">${ringAv(myLook(),80)}<h1>${esc(title)}</h1></div><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}<span class="xpg">+${xpg} pass XP</span></div><div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():''}${replayStrip()}${strongOffer(m,pr)}${adSlot()}<div class="btns"><button class="primary" id="again">${m.daily?'Open the Daily tab':'Play again'}</button><button class="ghost" id="back">Back to modes</button></div>${mp}`;
+  $('#resBox').innerHTML=`<div class="resh">${ringAv(myLook(),80)}<h1>${esc(title)}</h1></div><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}<span class="xpg">+${xpg} pass XP</span></div><div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():''}${replayStrip()}${strongOffer(m,pr)}${adSlot()}<div class="btns">${rewardBtn()}<button class="primary" id="again">${m.daily?'Open the Daily tab':'Play again'}</button><button class="ghost" id="back">Back to modes</button></div>${mp}`;
   recGame(m.k,pr,title,earn);$('#again').onclick=()=>start(m.k);$('#back').onclick=toMenu;
   show('result');$('#again').focus();requestAnimationFrame(()=>{drawStrip();wireShare()});
   if(!P.welcome)setTimeout(()=>welcome(m,title),700);
@@ -1690,14 +1690,36 @@ function subCheckout(id,k,cont){if(LIVE){realBuy(id==='life'?'lifetime':'adfree1
     P.sub={plan:'life',until:0};saveP();toast('<div><b>Lifetime membership active</b><span>Unlimited games, no ads</span></div>');
     grant(APM.founder);grant(APM.vault);P.av=Object.assign(myLook(),{hat:'founder',bgi:'vault'});saveP();refreshAv();toast(`<div><b>Founder's Crown and Golden Vault unlocked</b><span>Already on your avatar</span></div>`);openChest(CH.find(x=>x.id==='g'),true,then)};
 }
+/* ---------- Google AdSense (H5 Games Ads). Paste your IDs here once AdSense approves the site. ---------- */
+const ADS={client:'',banner:'',rewardBits:500,rewardPerDay:5};
+const adsOn=()=>!!ADS.client&&/(^|\.)longorshort\.win$/.test(location.hostname);
+if(adsOn()){window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=function(o){adsbygoogle.push(o)};
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.client;sc.setAttribute('data-ad-frequency-hint','30s');document.head.appendChild(sc);
+  adConfig({preloadAdBreaks:'on',sound:'on'});
+  new MutationObserver(()=>document.querySelectorAll('ins.adsbygoogle:not([data-pushed])').forEach(el=>{el.dataset.pushed=1;try{adsbygoogle.push({})}catch(e){}})).observe(document.body,{childList:true,subtree:true});
+}
 function showAd(k,cont){
+  const go=()=>{ADPASS=true;cont?cont():start(k)};
+  if(adsOn()){adBreak({type:'start',name:'pregame',adBreakDone:go});return}
   const ov=$('#ov');ov.hidden=false;let n=5;
   ov.innerHTML=`<div class="ovb adv"><span class="adl">Advertisement</span><div class="adbox"><b>Your brand here</b><span>Video or display ad · 300×250</span></div><p class="st" id="adt">Your game starts in ${n}</p><div class="btns" style="justify-content:center"><button class="primary" id="adgo" disabled>Start game</button><button class="ghost" id="adno">Remove ads</button></div></div>`;
   const iv=setInterval(()=>{n--;const t=$('#adt');if(!t){clearInterval(iv);return}if(n>0)t.textContent=`Your game starts in ${n}`;else{clearInterval(iv);t.textContent='Thanks for watching';$('#adgo').disabled=false;$('#adgo').focus()}},1000);
-  $('#adgo').onclick=()=>{clearInterval(iv);ov.hidden=true;ADPASS=true;cont?cont():start(k)};
+  $('#adgo').onclick=()=>{clearInterval(iv);ov.hidden=true;go()};
   $('#adno').onclick=()=>{clearInterval(iv);paywall(k,cont)};
 }
-const adSlot=()=>adFree()?'':`<div class="adslot"><span class="adl">Ad</span><div class="adc"><b>Banner ad space</b><span>728×90</span></div><button class="ghost sm" data-noads="1">Remove ads</button></div>`;
+/* rewarded video: "Watch an ad for +500 t-bits", a few times a day */
+function rwLeft(){const d=new Date().toDateString();P.rwad=P.rwad&&P.rwad.d===d?P.rwad:{d,n:0};return ADS.rewardPerDay-P.rwad.n}
+function rewardAd(btn){
+  if(!adsOn()||rwLeft()<=0)return;btn.disabled=true;
+  adBreak({type:'reward',name:'bonus-tbits',
+    beforeReward:show=>show(),
+    adViewed:()=>{P.rwad.n++;saveP();setBits(ADS.rewardBits);P.s.earned+=ADS.rewardBits;saveP();toast(`<div><b>+${nf(ADS.rewardBits)} t-bits</b><span>Thanks for watching</span></div>`);btn.remove()},
+    adDismissed:()=>{btn.disabled=false},
+    adBreakDone:i=>{if(i&&i.breakStatus!=='viewed'&&i.breakStatus!=='dismissed'){btn.textContent='No ad right now, try later'}}});
+}
+const rewardBtn=()=>adsOn()&&rwLeft()>0?`<button class="ghost sm" data-rwad="1">▶ Watch an ad for +${nf(ADS.rewardBits)} t-bits</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rwad]');if(b)rewardAd(b)});
+const adSlot=()=>adFree()?'':adsOn()&&ADS.banner?`<div class="adslot"><span class="adl">Ad</span><ins class="adsbygoogle" style="display:block;flex:1;min-height:90px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.banner}" data-ad-format="horizontal" data-full-width-responsive="true"></ins><button class="ghost sm" data-noads="1">Remove ads</button></div>`:`<div class="adslot"><span class="adl">Ad</span><div class="adc"><b>Banner ad space</b><span>728×90</span></div><button class="ghost sm" data-noads="1">Remove ads</button></div>`;
 document.addEventListener('click',e=>{if(e.target.closest('[data-noads]'))paywall(null)});
 function welcome(m,title){
   const rb2=P.invitedBy&&!P.refPaid?20000:0;if(rb2)P.refPaid=1;P.welcome=1;saveP();setBits(10000+rb2);P.s.earned+=10000+rb2;saveP();
