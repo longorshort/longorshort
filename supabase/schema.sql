@@ -42,3 +42,10 @@ end;
 $$;
 revoke all on function public.claim_purchase(text) from public;
 grant execute on function public.claim_purchase(text) to authenticated;
+
+-- New Supabase projects don't grant table access to the API roles by default
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on public.saves to service_role;
+grant select, insert, update, delete on public.purchases to service_role;
+grant select, insert, update on public.saves to authenticated;
+grant select on public.purchases to authenticated;
