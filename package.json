@@ -1,0 +1,9 @@
+{
+  "name": "longorshort",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "stripe": "^23.2.0"
+  }
+}

@@ -1,0 +1,44 @@
+-- Long or Short: run once in Supabase -> SQL Editor -> New query -> Run
+
+-- Cloud saves: one row per player holding their whole game save
+create table if not exists public.saves (
+  user_id uuid primary key references auth.users on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.saves enable row level security;
+drop policy if exists "own save read" on public.saves;
+drop policy if exists "own save insert" on public.saves;
+drop policy if exists "own save update" on public.saves;
+create policy "own save read"   on public.saves for select using (auth.uid() = user_id);
+create policy "own save insert" on public.saves for insert with check (auth.uid() = user_id);
+create policy "own save update" on public.saves for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Purchases: written only by the Stripe webhook (service key), read by the player
+create table if not exists public.purchases (
+  id text primary key,                 -- Stripe Checkout Session id
+  user_id uuid not null references auth.users on delete cascade,
+  sku text not null,
+  amount_cents integer,
+  created_at timestamptz not null default now(),
+  claimed_at timestamptz
+);
+alter table public.purchases enable row level security;
+drop policy if exists "own purchases read" on public.purchases;
+create policy "own purchases read" on public.purchases for select using (auth.uid() = user_id);
+
+-- The game calls this after it has added a purchase to the player's save
+create or replace function public.claim_purchase(pid text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.purchases set claimed_at = now()
+   where id = pid and user_id = auth.uid() and claimed_at is null;
+  return found;
+end;
+$$;
+revoke all on function public.claim_purchase(text) from public;
+grant execute on function public.claim_purchase(text) to authenticated;
