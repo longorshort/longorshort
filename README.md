@@ -5,7 +5,7 @@ Chart-calling game at https://longorshort.win
 - `index.html`, `data.json`, `three.min.js`, `supabase.js`: the game (static)
 - `api/`: Vercel functions (`checkout`, `stripe-webhook`, `config`)
 - `lib/`: price catalog and Supabase helpers
-- `supabase/schema.sql`: run once in the Supabase SQL editor
+- `supabase/schema.sql`: run once in the Supabase SQL editor (`supabase/events.sql` adds the usage events table on its own)
 - `terms.html`, `privacy.html`: legal pages
 
 Vercel environment variables:
