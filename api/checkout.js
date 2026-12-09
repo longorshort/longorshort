@@ -37,6 +37,7 @@ export async function POST(request) {
       mode: 'payment',
       line_items: [{ price: await priceFor(sku), quantity: 1 }],
       managed_payments: { enabled: true },
+      allow_promotion_codes: true,
       client_reference_id: user.id,
       customer_email: user.email || undefined,
       metadata: { sku, user_id: user.id },

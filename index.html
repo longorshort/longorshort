@@ -2303,11 +2303,38 @@ function signInDlg(why){
 }
 function acctDlg(){
   if(!USER)return signInDlg();const ov=$('#ov'),ts=localStorage.getItem('los_ts');ov.hidden=false;
-  ov.innerHTML=`<div class="ovb"><h2>Your account</h2><p>${esc(USER.email||'')}</p><p class="st">${ts?'Last saved '+new Date(ts).toLocaleString():'Saving…'}. Progress saves automatically.</p><div class="btns" style="justify-content:center"><button class="primary" id="acS">Save now</button><button class="ghost" id="acO">Sign out</button><button class="ghost" id="acX">Close</button></div></div>`;
+  ov.innerHTML=`<div class="ovb"><h2>Your account</h2><p>${esc(USER.email||'')}</p><p class="st">${ts?'Last saved '+new Date(ts).toLocaleString():'Saving…'}. Progress saves automatically.</p><div class="btns" style="justify-content:center"><button class="primary" id="acS">Save now</button><button class="ghost" id="acO">Sign out</button><button class="ghost" id="acX">Close</button></div><div id="acOw"></div></div>`;
   $('#acX').onclick=()=>ov.hidden=true;
+  isOwner().then(o=>{const el=$('#acOw');if(o&&el){el.innerHTML='<button class="ghost sm" id="acT" style="margin-top:12px">Owner tools</button>';$('#acT').onclick=ownerDlg}});
   $('#acS').onclick=async()=>{await pushSave(true);acctDlg()};
   $('#acO').onclick=async()=>{await pushSave(true);await SB.auth.signOut();USER=null;ov.hidden=true;renderAcct();toast('<div><b>Signed out</b><span>Your progress is saved to your account</span></div>')};
 }
+/* owner tools: only the owner's account gets a yes from /api/owner, and the server re-checks every grant */
+let OWNER=null;
+async function authHdr(){const {data:{session}}=await SB.auth.getSession();return {'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)}}
+async function isOwner(){if(!SB||!USER)return false;if(OWNER&&OWNER.id===USER.id)return OWNER.ok;
+  try{const j=await (await fetch('/api/owner',{headers:await authHdr()})).json();OWNER={id:USER.id,ok:!!j.owner}}catch(e){return false}return OWNER.ok}
+const OWNER_ITEMS=[['starter','Starter Pack'],['adfree10','10 ad-free games'],['lifetime','Lifetime membership'],['pass_s1','Premium Battle Pass']];
+function ownerDlg(){
+  const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="ovb signin"><h2>Owner tools</h2><p class="st">Only your account sees this. Everything lands through the normal purchase path and saves to the cloud.</p>
+    <form id="owF"><input id="owN" type="number" min="1" step="1" inputmode="numeric" placeholder="How many t-bits?"><button class="primary" type="submit">Add t-bits</button></form>
+    <div class="btns" style="justify-content:center;flex-wrap:wrap">${[10000,100000,1000000].map(n=>`<button class="ghost sm" data-owb="${n}">+${nf(n)}</button>`).join('')}</div>
+    <p class="st" style="margin-top:14px">Give a paid item</p>
+    <div class="btns" style="justify-content:center;flex-wrap:wrap">${OWNER_ITEMS.map(([k,n])=>`<button class="ghost sm" data-ows="${k}">${n}</button>`).join('')}</div>
+    <p class="st" id="owM"></p><button class="ghost" id="owX">Close</button></div>`;
+  $('#owX').onclick=()=>ov.hidden=true;
+  const give=async body=>{$('#owM').textContent='Adding…';
+    try{const j=await (await fetch('/api/owner',{method:'POST',headers:await authHdr(),body:JSON.stringify(body)})).json();
+      if(!j.ok){$('#owM').textContent=j.error||'That didn\'t work';return}
+      await claimPurchases();if($('#owM'))$('#owM').textContent='Done. Balance: '+nf(store.get('bits',0))+' t-bits';
+    }catch(e){$('#owM').textContent='Check your connection and try again'}};
+  $('#owF').onsubmit=e=>{e.preventDefault();const n=Math.floor(+$('#owN').value);if(n>0)give({bits:n})};
+  ov.querySelectorAll('[data-owb]').forEach(b=>b.onclick=()=>give({bits:+b.dataset.owb}));
+  ov.querySelectorAll('[data-ows]').forEach(b=>b.onclick=()=>give({sku:b.dataset.ows}));
+}
+function ownerFill(sku){const m=/^grant:(\d+)$/.exec(sku||'');if(!m)return null;
+  return()=>{const n=+m[1];setBits(n);saveP();toast(`<div><b>+${nf(n)} t-bits</b><span>Owner grant</span></div>`);if(BG3)BG3.pulse('#ffe14d')}}
 function renderAcct(){const b=$('#acct');if(!b)return;if(!SB){b.hidden=true;return}b.hidden=false;b.classList.toggle('in',!!USER);b.innerHTML=USER?'<span class="dot"></span>Saved':'Sign in'}
 
 /* real-money purchases: the server sets the price; the webhook records the sale; we add it here */
@@ -2334,7 +2361,7 @@ async function claimPurchases(){
   if(!SB||!USER||claiming)return 0;claiming=true;let n=0;
   try{const {data}=await SB.from('purchases').select('id,sku').is('claimed_at',null);
     P.paid=P.paid||[];
-    for(const row of data||[]){if(!P.paid.includes(row.id)&&FULFILL[row.sku]){FULFILL[row.sku]();P.paid.push(row.id);saveP();n++}
+    for(const row of data||[]){const ful=FULFILL[row.sku]||ownerFill(row.sku);if(!P.paid.includes(row.id)&&ful){ful();P.paid.push(row.id);saveP();n++}
       await SB.rpc('claim_purchase',{pid:row.id})}
     if(n){await pushSave(true);const on=document.querySelector('.screen.on');if(on&&on.id==='shop')renderShop();if(on&&on.id==='pass')renderPass()}
   }finally{claiming=false}return n;

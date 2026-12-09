@@ -25,7 +25,8 @@ export async function POST(request) {
   }
   try {
     const s = event.data.object;
-    if (event.type === 'checkout.session.completed' && s.payment_status === 'paid') await record(s);
+    // 'no_payment_required' is a $0 order, e.g. a 100%-off promo code
+    if (event.type === 'checkout.session.completed' && ['paid', 'no_payment_required'].includes(s.payment_status)) await record(s);
     if (event.type === 'checkout.session.async_payment_succeeded') await record(s);
   } catch (e) {
     console.error(e);
