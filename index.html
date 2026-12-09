@@ -818,7 +818,7 @@ const best=store.get('best',{});
 function saveBest(k,val,label,lowerBetter){const b=best[k];if(!b||(lowerBetter?val<b.v:val>b.v)){best[k]={v:val,label};store.set('best',best);return true}return false}
 function renderHome(){
   const groups={};for(const k in MODES)if(!MODES[k].hide)(groups[MODES[k].g]=groups[MODES[k].g]||[]).push(k);
-  const sub={Solo:'Just you and the charts',Versus:'Rivals are bots in this version',Trivia:'Know your markets'};
+  const sub={Solo:'Just you and the charts',Versus:'Live players first, bots fill the rest',Trivia:'Know your markets'};
   $('#groups').innerHTML=homeTop()+tourCard(false)+adSlot()+Object.keys(groups).map(g=>`<div class="group"><h2>${g}</h2><div class="cards">${groups[g].map(k=>`<button class="card" data-mode="${k}">${ICONS[k]||''}<h3>${MODES[k].name}</h3><p>${MODES[k].desc}</p><span class="tagline">${PAY[k]}</span>${RT_OF[k]?`<span class="best">${RT_NAME[RT_OF[k]]} ${badge(rt(RT_OF[k]))} ${rt(RT_OF[k])}${prov(RT_OF[k])?' (provisional)':''}</span>`:''}${best[k]?`<span class="best">Best: ${esc(best[k].label)}</span>`:''}</button>`).join('')}</div></div>`).join('');
 }
 $('#qp').onclick=()=>start('classic');$('#qr').onclick=()=>start('royale');
@@ -835,7 +835,7 @@ function demoLoop(){
 /* ---------- screens ---------- */
 let G=null,TICK=0;
 function show(id){if(typeof BG3!=='undefined'&&BG3)BG3.slow(id==='game');if(id!=='avatar'&&typeof AV3!=='undefined'&&AV3)AV3.stopLive();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('#menuBtn').hidden=id!=='game';$('#tabs').hidden=id==='game';for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===id||(id==='result'&&b.dataset.tab==='home'));window.scrollTo(0,0)}
-function toMenu(){stopSpec();if(G)G.over=true;G=null;clearInterval(TICK);show('home');renderHome();demoLoop()}
+function toMenu(){stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);show('home');renderHome();demoLoop()}
 $('#menuBtn').onclick=toMenu;
 
 function start(k,mm){
@@ -843,16 +843,16 @@ function start(k,mm){
   if(RT_OF[k]&&!mm){matchmake(k,x=>start(k,x));return}
   const m=MODES[k];clearInterval(TICK);clearTimeout(demo.timer);
   if(!m.daily)P.started=(P.started||0)+1;saveP();
-  G={mm,k,m,round:0,score:0,correct:0,calls:0,times:[],lives:m.lives||0,tape:[],over:false,last:performance.now()};
+  G={mm,k,m,round:0,score:0,correct:0,calls:0,times:[],lives:m.lives||0,tape:[],over:false,net:mm&&mm.net||null,last:performance.now()};
   if(m.clock)G.clockLeft=m.clock*1000;
   if(m.daily){G.dch=dailyCharts();G.day=dk()}
-  if(m.opp){const o=mm.opp;G.opp={name:o.name,look:o.look,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
-  if(m.royale){G.players=[{name:'You',you:true,lives:3,skill:0}];mm.lobby.forEach(o=>G.players.push({name:o.name,rating:o.rating,lives:3,skill:accFor(o.rating)-rnd(.02,.08)}))}
-  if(m.trivia){G.qs=pickQs(10);if(m.party){G.bots=[];mm.lobby.forEach(o=>G.bots.push({name:o.name,rating:o.rating,acc:Math.min(.92,accFor(o.rating)+rnd(-.08,.08)),score:0,correct:0}))}}
+  if(m.opp){const o=mm.opp;G.opp={id:o.id,name:o.name,look:o.look,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
+  if(m.royale){G.players=[{id:G.net?G.net.me:'me',name:'You',you:true,lives:3,skill:0}];mm.lobby.forEach(o=>G.players.push({id:o.id,name:o.name,rating:o.rating,lives:3,skill:o.sk??(accFor(o.rating)-rnd(.02,.08))}))}
+  if(m.trivia){G.qs=G.net?mpQs(G.net.seed):pickQs(10);if(m.party){G.bots=[];mm.lobby.forEach(o=>G.bots.push({id:o.id,name:o.name,rating:o.rating,acc:o.sk??Math.min(.92,accFor(o.rating)+rnd(-.08,.08)),score:0,correct:0}))}}
   $('#chartArea').hidden=!!m.trivia;$('#qbox').hidden=!m.trivia;
   $('#gwrap').className='gwrap'+(m.opp||m.royale||m.party?'':' solo');
   show('game');
-  if(m.trivia)nextQ();else nextRound();
+  if(G.net)mpReady();else if(m.trivia)nextQ();else nextRound();
   TICK=setInterval(tick,100);
 }
 function tick(){
@@ -860,7 +860,7 @@ function tick(){
   if(G.freezeUntil&&now<G.freezeUntil&&!G.locked){if(G.deadline)G.deadline+=dt;G.t0+=dt;if(G.m.clock){updateTimer();return}}
   if(G.m.clock&&!G.locked){G.clockLeft-=dt;if(G.clockLeft<=0){G.clockLeft=0;finish();return}}
   if(!G.locked&&G.deadline&&now>=G.deadline){G.m.trivia?answerQ(null):answer(null)}
-  if(G.m.opp==='same'&&!G.oppDone&&now>=G.oppAt){G.oppDone=true;renderSide();if(G.locked)doReveal()}
+  if(G.m.opp==='same'&&!G.net&&!G.oppDone&&now>=G.oppAt){G.oppDone=true;renderSide();if(G.locked)doReveal()}
   updateTimer();
 }
 function updateTimer(){
@@ -892,33 +892,35 @@ function setBtns(on){for(const b of [$('#bL'),$('#bS')]){b.disabled=!on;b.classL
 function setVerdict(txt,cls,sub){const v=$('#verdict');v.className='verdict'+(txt?' on '+cls:'');v.innerHTML=txt?esc(txt)+(sub?`<small>${esc(sub)}</small>`:''):''}
 function nextRound(){
   if(!G||G.over)return;
-  G.round++;G.locked=false;G.revealing=false;G.dir=undefined;
-  const ch=G.m.daily?G.dch[G.round-1]:newChart();G.view=viewOf(ch);G.used={};G.freezeUntil=0;$('#tbar').classList.remove('frozen');G.t0=performance.now();
+  G.round++;G.locked=false;G.revealing=false;G.dir=undefined;G.settled=false;G.pend=0;G.res=null;
+  const ch=G.m.daily?G.dch[G.round-1]:G.net?mpChart(G.net.seed,G.round,G.m.k==='duel'?G.net.me:0):newChart();G.view=viewOf(ch);G.used={};G.freezeUntil=0;$('#tbar').classList.remove('frozen');G.t0=performance.now();
   G.lim=G.m.royale?Math.max(4,10-(G.round-1)*.5):(G.m.limit||0);G.deadline=G.lim?G.t0+G.lim*1000:0;
-  if(G.m.opp==='same'){G.oppDone=false;G.oppAt=G.t0+rnd(1.8,7.5)*1000;G.oppDir=Math.random()<G.opp.acc?ch.ans:flip(ch.ans)}
+  if(G.m.opp==='same'){G.oppDone=false;G.oppDir=null;if(!G.net){G.oppAt=G.t0+rnd(1.8,7.5)*1000;G.oppDir=Math.random()<G.opp.acc?ch.ans:flip(ch.ans)}}
   setVerdict('');setBtns(true);drawChart(cv,G.view);updateHud();renderSide();renderPUBar();
   if(G.m.flash){const g=G,v=G.view;$('.fig').classList.add('flashing');setTimeout(()=>{$('.fig').classList.remove('flashing');if(G!==g||G.view!==v||G.locked)return;v.blind=true;drawChart(cv,v)},1000)}
 }
 function answer(dir){
   if(!G||G.locked||G.m.trivia)return;G.locked=true;
-  G.dir=dir;G.dt=(performance.now()-G.t0)/1000;G.ok=dir===G.view.ch.ans;
+  G.dir=dir;G.dt=+((performance.now()-G.t0)/1000).toFixed(2);G.ok=dir===G.view.ch.ans;
   setBtns(false);if(dir)$(dir==='long'?'#bL':'#bS').classList.add('pick');renderPUBar();
+  if(G.net){mpSend(G.net,'call',{id:G.net.me,n:G.round,dir,dt:+G.dt.toFixed(2),ok:G.ok});if(G.res)mpResLocal(G.net,G.res);else if(G.m.k==='h2h'||G.m.k==='flashvs')renderSide();else setVerdict('Locked in','ok','Waiting for the other players');return}
   if(G.m.opp==='same'&&!G.oppDone){G.oppAt=Math.min(G.oppAt,performance.now()+rnd(300,1300));renderSide();return}
   doReveal();
 }
 function doReveal(){if(!G||G.revealing)return;G.revealing=true;const g=G;animateReveal(cv,G.view,()=>{if(G===g)settle()})}
 const pts=(ok,dt)=>ok?100+Math.max(0,Math.round(100*(1-dt/10))):0;
 function settle(){
+  if(G.net&&G.res){const x=G.res.c[G.net.me];if(x){if(!x.ok&&G.ok){G.ok=false;G.dir=null}if(x.ok)G.dt=x.dt}}
   const ch=G.view.ch,ok=G.ok,m=G.m,mv=`${ch.sym} ${ch.move>0?'+':''}${ch.move.toFixed(1)}%`;let over=false,extra='',p=0;
   G.calls++;if(ok){G.correct++;G.times.push(G.dt)}recCall(ch.sym,ok,G.dt);
   (G.hist=G.hist||[]).push({ch,dir:G.dir,ok,dt:G.dt});if(ok){qEvent('right',1);if(['crypto','fx','meme'].includes(ch.k))qEvent(ch.k,1);if(ch.mo)qEvent('moment',1)}qEvent('streak',P.s.streak,1);
   if(m.k==='classic'||m.k==='flash'||m.daily){p=pts(ok,G.dt);G.score+=p;over=G.round>=m.rounds}
   else if(m.k==='strikes'){if(ok)G.score++;else G.lives--;over=G.lives<=0}
   else if(m.k==='trial'){if(ok)G.score++;else{G.clockLeft=Math.max(0,G.clockLeft-5000);extra='−5 seconds'}over=G.clockLeft<=0}
-  else if(m.k==='h2h'||m.k==='flashvs'){p=pts(ok,G.dt);G.score+=p;G.oppOk=G.oppDir===ch.ans;const op=pts(G.oppOk,(G.oppAt-G.t0)/1000);G.opp.score+=op;extra=`${G.opp.name} ${G.oppOk?'+'+op:'missed'}`;over=G.round>=m.rounds}
-  else if(m.k==='duel'){if(ok)G.score++;else G.lives--;G.oppOk=Math.random()<G.opp.acc;if(G.oppOk)G.opp.correct++;else G.opp.lives--;extra=`${G.opp.name} ${G.oppOk?'called theirs':'lost a life'}`;over=G.lives<=0||G.opp.lives<=0}
+  else if(m.k==='h2h'||m.k==='flashvs'){p=pts(ok,G.dt);G.score+=p;const ox=G.net&&G.res?G.res.c[G.opp.id]||{}:null;G.oppOk=ox?!!ox.ok:G.oppDir===ch.ans;const op=ox?(ox.ok?pts(true,ox.dt):0):pts(G.oppOk,(G.oppAt-G.t0)/1000);G.opp.score+=op;extra=`${G.opp.name} ${G.oppOk?'+'+op:'missed'}`;over=G.round>=m.rounds}
+  else if(m.k==='duel'){if(ok)G.score++;else G.lives--;G.oppOk=G.net&&G.res?!!(G.res.c[G.opp.id]||{}).ok:Math.random()<G.opp.acc;if(G.oppOk)G.opp.correct++;else G.opp.lives--;extra=`${G.opp.name} ${G.oppOk?'called theirs':'lost a life'}`;over=G.lives<=0||G.opp.lives<=0}
   else if(m.royale){
-    const alive=G.players.filter(q=>q.lives>0),res=alive.map(q=>q.you?ok:Math.random()<q.skill);let out=0;
+    const alive=G.players.filter(q=>q.lives>0),res=alive.map(q=>q.you?ok:G.net&&G.res?!!(G.res.c[q.id]||{}).ok:Math.random()<q.skill);let out=0;
     if(res.some(Boolean)){alive.forEach((q,i)=>{if(!res[i]){q.lives--;if(!q.lives)out++}});extra=`${out} knocked out`}else extra='Nobody called it. Round voided.';
     const left=G.players.filter(q=>q.lives>0).length;G.score=G.round;
     if(!G.players[0].lives){G.place=left+1;over=true}else if(left===1){G.place=1;over=true}
@@ -929,7 +931,7 @@ function settle(){
   if(BG3)BG3.pulse(ok?colors().up:colors().dn);
   setVerdict(word+(p?` +${p}`:''),ok?'ok':'bad',[mv,extra].filter(Boolean).join(' · '));
   updateHud();renderSide();
-  const g=G;setTimeout(()=>{if(G!==g||G.over)return;over?finish():nextRound()},m.clock?900:1500);
+  const g=G;setTimeout(()=>{if(G!==g||G.over)return;if(over)finish();else if(G.net){G.settled=true;if(G.pend){G.round=G.pend-1;nextRound()}}else nextRound()},m.clock?900:1500);
 }
 
 /* ---------- trivia ---------- */
@@ -941,7 +943,7 @@ function pickQs(n){
   const out=shuffle(fresh).slice(0,n);out.forEach(q=>seen.add(key(q)));P.tseen=[...seen];saveP();return out;
 }
 function nextQ(){
-  if(!G||G.over)return;G.round++;G.locked=false;const q=G.qs[G.round-1];
+  if(!G||G.over)return;G.round++;G.locked=false;G.gotRes=false;G.res=null;const q=G.qs[G.round-1];
   G.opts=shuffle([0,1,2,3]);G.t0=performance.now();G.lim=15;G.deadline=G.t0+15000;
   $('#qcat').textContent=`Question ${G.round} of 10 · ${q[5]||'Trading Basics'}`;$('#qtext').textContent=q[0];
   $('#opts').innerHTML=G.opts.map((o,i)=>`<button data-i="${i}"><span class="k">${i+1}</span><span>${esc(q[o+1])}</span></button>`).join('');
@@ -949,13 +951,14 @@ function nextQ(){
 }
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answerQ(+b.dataset.i)});
 function answerQ(i){
-  if(!G||G.locked||!G.m.trivia)return;G.locked=true;const dt=(performance.now()-G.t0)/1000,ok=i!=null&&G.opts[i]===0,p=ok?100+Math.max(0,Math.round(100*(1-dt/15))):0;
+  if(!G||G.locked||!G.m.trivia)return;G.locked=true;const dt=+((performance.now()-G.t0)/1000).toFixed(2),ok=i!=null&&G.opts[i]===0,p=ok?100+Math.max(0,Math.round(100*(1-dt/15))):0;
   G.score+=p;G.calls++;if(ok){G.correct++;G.times.push(dt);P.s.trivRight++;saveP();qEvent('triv',1)}
   [...$('#opts').children].forEach((b,j)=>{b.disabled=true;if(G.opts[j]===0)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
-  if(G.bots)for(const b of G.bots){const bo=Math.random()<b.acc;if(bo){b.correct++;b.score+=100+Math.max(0,Math.round(100*(1-rnd(2,12)/15)))}}
+  if(G.bots&&!G.net)for(const b of G.bots){const bo=Math.random()<b.acc;if(bo){b.correct++;b.score+=100+Math.max(0,Math.round(100*(1-rnd(2,12)/15)))}}
+  if(G.net)mpSend(G.net,'call',{id:G.net.me,n:G.round,ok,dt:+dt.toFixed(2)});
   if(BG3)BG3.pulse(ok?colors().up:colors().dn);
   $('#qcat').innerHTML=(i==null?'Time\'s up':ok?`<b class="up">Correct +${p}</b>`:'<b class="dn">Wrong</b>');
-  updateHud();renderSide();const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.round>=10?finish():nextQ()},1500);
+  updateHud();renderSide();if(G.net){if(G.res)mpTrivRes(G.res);return}const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.round>=10?finish():nextQ()},1500);
 }
 
 /* ---------- side panels ---------- */
@@ -996,16 +999,19 @@ function finish(){
   else if(m.k==='duel'){let r;if(G.lives>0&&G.opp.lives<=0)r='You win';else if(G.lives<=0&&G.opp.lives>0)r='You lose';else r=G.score>G.opp.correct?'You win':G.score<G.opp.correct?'You lose':'Draw';title=r;pr.res=r;sub=G.lives<=0&&G.opp.lives<=0?'Both out in the same round, so right calls decided it.':`${G.opp.name} ${r==='You win'?'ran out of lives first':'outlasted you'}.`;S('Rounds',G.round);S('Your right calls',G.score);S('Rival right calls',G.opp.correct);const w=store.get('w_duel',0)+(r==='You win'?1:0);store.set('w_duel',w);best.duel={v:w,label:`${w} win${w===1?'':'s'}`};store.set('best',best)}
   else if(m.royale){
     if(G.place===1){title='Last trader standing';sub=`You outlasted ${G.players.length-1} traders over ${G.round} rounds.`}
+    else if(G.net){title=`#${G.place} of ${G.players.length}`;sub=`Out in round ${G.round}. ${G.place-1} trader${G.place-1===1?' is':'s are'} still in it.`}
     else{const {w,r}=simRest();title=`#${G.place} of ${G.players.length}`;sub=`Out in round ${G.round}. ${w?w.name+' went on to win in round '+r+'.':''}`}
     S('Place',`#${G.place}`);S('Rounds survived',G.players[0].lives?G.round:G.round-1);S('Hit rate',acc+'%');nb=saveBest(m.k,G.place,`#${G.place} of ${G.players.length}`,true);
   }
   else if(m.trivia&&!m.party){title=`${G.correct}/10 right`;sub=`${G.score} points.`;S('Score',G.score);S('Right',`${G.correct}/10`);S('Avg time on right answers',avg);nb=saveBest(m.k,G.score,`${G.score} pts`)}
-  else if(m.party){const rows=[{name:'You',score:G.score,correct:G.correct,me:1},...G.bots].sort((a,b)=>b.score-a.score),rk=rows.findIndex(r=>r.me)+1;pr.rank=rk;title=rk===1?'You win the room':`#${rk} of 8`;sub=`${G.correct}/10 right, ${G.score} points.`;table=`<table><thead><tr><th>#</th><th>Player</th><th class="r">Right</th><th class="r">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="r num">${r.correct}</td><td class="r num">${r.score}</td></tr>`).join('')}</tbody></table>`;nb=saveBest(m.k,9-rk,`#${rk} of 8`)}
-  const mp=m.opp||m.royale||m.party?`<div class="mp">Opponents are bots matched to your rating, and higher-rated bots call more charts right. Real players would need a game server holding the shared chart and clock, live matchmaking, and accounts.</div>`:'';
+  else if(m.party){const rows=[{name:'You',score:G.score,correct:G.correct,me:1},...G.bots].sort((a,b)=>b.score-a.score),rk=rows.findIndex(r=>r.me)+1;pr.rank=rk;title=rk===1?'You win the room':`#${rk} of ${rows.length}`;sub=`${G.correct}/10 right, ${G.score} points.`;table=`<table><thead><tr><th>#</th><th>Player</th><th class="r">Right</th><th class="r">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="r num">${r.correct}</td><td class="r num">${r.score}</td></tr>`).join('')}</tbody></table>`;nb=saveBest(m.k,rows.length+1-rk,`#${rk} of ${rows.length}`)}
+  const mp=!(m.opp||m.royale||m.party)?'':`<div class="mp">${G.net?mpNote(G):'Opponents were bots matched to your rating.'}</div>`;
   let rc=null;const c=G.mm&&G.mm.private?null:RT_OF[m.k];
-  if(c==='versus')rc=rate(c,pr.res==='You win'?1:pr.res==='Draw'?.5:0,G.opp.rating);
-  else if(c==='royale')rc=rate(c,(100-G.place)/99,G.players.slice(1).reduce((a,p)=>a+p.rating,0)/99);
-  else if(c==='trivia')rc=rate(c,(8-pr.rank)/7,G.bots.reduce((a,p)=>a+p.rating,0)/7);
+  let rS=0,rO=0;
+  if(c==='versus'){rS=pr.res==='You win'?1:pr.res==='Draw'?.5:0;rO=G.opp.rating}
+  else if(c==='royale'){const N=G.players.length;rS=(N-G.place)/(N-1);rO=G.players.slice(1).reduce((a,p)=>a+p.rating,0)/(N-1)}
+  else if(c==='trivia'){const N=G.bots.length;rS=(N+1-pr.rank)/N;rO=G.bots.reduce((a,p)=>a+p.rating,0)/N}
+  if(c){rc=rate(c,rS,rO);mpReport(c,G.net?G.net.f.mid:rid(),rc,rS,rO,G.mm&&G.mm.humans)}
   if(rc){stats.unshift([RT_NAME[c]+' rating',`${rc.from} → ${rc.to} (${rc.d>=0?'+':''}${rc.d})`]);const a=rank(rc.from),b2=rank(rc.to);if(a.n!==b2.n){const up=rc.to>rc.from;sub+=up?` Promoted to ${b2.n}!`:` Dropped to ${b2.n}.`;if(up)toast(`<div><b>Rank up: ${b2.n}</b><span>${RT_NAME[c]} rating ${rc.to}</span></div>`)}}
   const xpg=postGame(m,pr),base=G.mm&&G.mm.private?privPay(pr):payout(m.k,pr),boosted=P.boost>0,earn=boosted?base*2:base;if(boosted){P.boost--;saveP()}setBits(earn);
   $('#resBox').innerHTML=`<div class="resh">${ringAv(myLook(),80)}<h1>${esc(title)}</h1></div><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}<span class="xpg">+${xpg} pass XP</span></div><div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():''}${replayStrip()}${strongOffer(m,pr)}${adSlot()}<div class="btns"><button class="primary" id="again">${m.daily?'Open the Daily tab':'Play again'}</button><button class="ghost" id="back">Back to modes</button></div>${mp}`;
@@ -1164,8 +1170,8 @@ let boardCat='rating';
 const CATS={rating:['Versus rating',x=>x.rating,String],earned:['Lifetime t-bits',x=>x.earned,nf],classic:['Classic best',x=>x.classic,nf],royale:['Battle Royale wins',x=>x.royale,String],hit:['Hit rate (50+ calls)',x=>x.calls>=50?x.hit:-1,v=>v<0?'—':Math.round(v*100)+'%'],streak:['Best streak',x=>x.streak,String]};
 function renderBoard(){
   const s=P.s,me={rating:rt('versus'),look:myLook(),name:clanTag()+P.name,title:P.title,earned:s.earned,classic:s.classicBest,royale:s.wins.royale||0,hit:s.calls?s.right/s.calls:0,calls:s.calls,streak:s.bestStreak,me:1};
-  const [lab,f,fm]=CATS[boardCat],rows=[...BOARDf(),me].sort((a,b)=>f(b)-f(a)),pos=rows.findIndex(x=>x.me)+1;
-  $('#lbBox').innerHTML=`<h1 class="pt">Leaderboard</h1><p class="lead">You're #${pos} of ${rows.length} for ${lab.toLowerCase()}. Bot traders hold the other spots until real players join.</p>
+  const [lab,f,fm]=CATS[boardCat],rows=[...BOARDf(),...(boardCat==='rating'?realBoard():[]),me].sort((a,b)=>f(b)-f(a)),pos=rows.findIndex(x=>x.me)+1;
+  $('#lbBox').innerHTML=`<h1 class="pt">Leaderboard</h1><p class="lead">You're #${pos} of ${rows.length} for ${lab.toLowerCase()}. Live players and bot traders share the board.</p>
   <div class="chips">${Object.entries(CATS).map(([k,[l]])=>`<button data-cat="${k}" class="${k===boardCat?'on':''}">${l}</button>`).join('')}</div>
   <table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">${lab}</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.look,28)}<span>${nameH(x.name,x.look)}${x.title?` <span class="st">${esc(x.title)}</span>`:''}${x.me?' <span class="st">(you)</span>':''}</span></td><td class="r num">${boardCat==='rating'?badge(x.rating)+' ':''}${fm(f(x))}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -1716,7 +1722,7 @@ function rt(c){P.rt=P.rt||{};P.rtN=P.rtN||{};P.rtH=P.rtH||{};return P.rt[c]??120
 const accFor=r=>Math.max(.45,Math.min(.84,.4+r/6000));
 function rate(c,S,opp){const me=rt(c),E=1/(1+10**((opp-me)/400)),K=(P.rtN[c]||0)<20?40:24,d=Math.round(K*(S-E));P.rt[c]=Math.max(100,me+d);P.rtN[c]=(P.rtN[c]||0)+1;(P.rtH[c]=P.rtH[c]||[me]).push(P.rt[c]);P.rtH[c]=P.rtH[c].slice(-30);saveP();return {c,from:me,to:P.rt[c],d}}
 const prov=c=>(P.rtN&&P.rtN[c]||0)<10;
-function matchmake(k,cb){
+function botMatchmake(k,cb){
   const c=RT_OF[k],me=rt(c),ov=$('#ov');let win=50,t=0,n=1;ov.hidden=false;
   const big=k==='royale',total=big?100:k==='party'?8:2;
   const paint=(found)=>{ov.innerHTML=`<div class="ovb mm"><div class="vs"><div>${ringAv(myLook(),84)}<b>${nameH(P.name,myLook())}</b><span class="num">${me}${prov(c)?'?':''}</span>${badge(me)}</div>${big||k==='party'?'':`<i>vs</i><div>${found?ringAv(found.look,84)+`<b>${nameH(found.name,found.look)}</b><span class="num">${found.rating}</span>${badge(found.rating)}`:'<div class="q">?</div><b>Searching</b><span>&nbsp;</span>'}</div>`}</div>
@@ -1800,12 +1806,13 @@ function addPU(k,n){P.pu=P.pu||{};P.pu[k]=(P.pu[k]||0)+n;saveP()}
 if(!P.pu){P.pu={zoom:2,peek:2,freeze:2};saveP()}
 function renderPUBar(){
   const el=$('#pubar');if(!el)return;if(!G||G.m.trivia||G.m.daily){el.hidden=true;return}el.hidden=false;
-  el.innerHTML=Object.entries(PU).map(([k,p])=>{const off=!puN(k)||G.locked||(G.used&&G.used[k])||(k==='zoom'&&!(G.view&&G.view.ch.pre||[]).length)||(k==='freeze'&&!G.deadline&&!G.m.clock)||(G.m.flash&&k!=='freeze');return `<button data-use="${k}" ${off?'disabled':''} title="${p.d} Key: ${p.key}" class="${G.used&&G.used[k]?'used':''}">${p.ic}<span>${p.n}</span><b class="num">${puN(k)}</b></button>`}).join('')+`<button class="pushop" data-pushop="1" title="Get more power-ups">+</button>`;
+  el.innerHTML=Object.entries(PU).map(([k,p])=>{const off=!puN(k)||G.locked||(G.used&&G.used[k])||(k==='zoom'&&!(G.view&&G.view.ch.pre||[]).length)||(k==='freeze'&&(G.net||!G.deadline&&!G.m.clock))||(G.m.flash&&k!=='freeze');return `<button data-use="${k}" ${off?'disabled':''} title="${p.d} Key: ${p.key}" class="${G.used&&G.used[k]?'used':''}">${p.ic}<span>${p.n}</span><b class="num">${puN(k)}</b></button>`}).join('')+`<button class="pushop" data-pushop="1" title="Get more power-ups">+</button>`;
 }
 function usePU(k){
   if(!G||G.over||G.locked||G.m.trivia||G.m.daily||!puN(k)||!G.view)return;G.used=G.used||{};if(G.used[k])return;
   const v=G.view,ch=v.ch;
   if(G.m.flash&&k!=='freeze')return;
+  if(G.net&&k==='freeze')return;
   if(k==='zoom'){if(!(ch.pre||[]).length)return;const z=Object.assign({},ch,{c:ch.pre.concat(ch.c),N:ch.N+ch.pre.length,pre:[]});G.view=viewOf(z);if(v.peek){G.view.peek=1;const [lo,hi]=rangeOf(z,z.N+1);G.view.lo=lo;G.view.hi=hi}}
   if(k==='peek'){v.peek=1;const [lo,hi]=rangeOf(ch,ch.N+1);v.lo=lo;v.hi=hi}
   if(k==='freeze'){G.freezeUntil=performance.now()+8000;$('#tbar').classList.add('frozen');const g=G;setTimeout(()=>{if(G===g)$('#tbar').classList.remove('frozen')},8000)}
@@ -2026,7 +2033,7 @@ function renderSocial(){
   const tabs=[['friends','Friends'],['lobby','Private lobby'],['watch','Watch live'],['clans','Clans']];
   let body='';
   if(socTab==='friends')body=socFriends();else if(socTab==='lobby')body=socLobby();else if(socTab==='watch')body=socWatch();else body=socClans();
-  $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans. Other players are bots until accounts and a game server are live.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
+  $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans. Private lobbies and Watch live connect you with real players.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
 }
 const stDot=st=>`<span class="sdot ${st.s}"></span>${esc(st.t)}`;
 function socFriends(){
@@ -2045,24 +2052,26 @@ let LOBBY=null;const LMODES={h2h:'Head to Head',duel:'Survival Duel',party:'Triv
 const lcode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 function socLobby(){
   if(!LOBBY)return `<div class="lb2"><div class="lbx"><h2>Host a private lobby</h2><p>Pick a mode, invite friends, then start when everyone's in. Private games are unrated and pay 150 t-bits for a win, 50 otherwise.</p><button class="mega" id="lnew">Create lobby</button></div><div class="lbx"><h2>Join with a code</h2><p>Got a code from a friend? Enter it here.</p><div class="addf"><input id="lcode" placeholder="5-letter code" maxlength="5" autocomplete="off" style="text-transform:uppercase"><button class="primary" id="ljoin">Join</button></div>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}</div></div>`;
-  const L=LOBBY,joined=L.m.filter(x=>x.st==='in'),need=L.mode==='h2h'||L.mode==='duel'?1:1,cap=L.mode==='h2h'||L.mode==='duel'?1:L.mode==='party'?7:99,ok=L.host?joined.length>=need||(L.fill&&(L.mode==='party'||L.mode==='royale')):false;
-  return `<div class="lobby"><div class="lbh"><div><span class="kick">${L.host?'Your private lobby':esc(L.hostName)+'\'s lobby'}</span><h2 class="code">${L.code}</h2><button class="ghost sm" id="lcopy">Copy code</button></div><div class="lmodes">${Object.entries(LMODES).map(([k,l])=>`<button data-lmode="${k}" class="${k===L.mode?'on':''}" ${L.host?'':'disabled'}>${ICONS[k]||''}<span>${l}</span></button>`).join('')}</div></div>
+  if(LOBBY.net&&!LOBBY.host&&!LOBBY.found)return `<div class="lobby"><h2>Joining lobby ${LOBBY.code}…</h2><p class="st">Connecting to your friend's lobby.</p><div class="btns"><button class="ghost" id="lleave">Cancel</button></div></div>`;
+  const L=LOBBY,joined=L.m.filter(x=>x.st==='in'),need=L.mode==='h2h'||L.mode==='duel'?1:1,cap=L.mode==='h2h'||L.mode==='duel'?1:L.mode==='party'?7:99,ok=L.host?(joined.length>=need||(L.fill&&(L.mode==='party'||L.mode==='royale')))&&joined.length<=cap:false;
+  return `<div class="lobby"><div class="lbh"><div><span class="kick">${L.host?'Your private lobby':esc(L.hostName)+'\'s lobby'}</span><h2 class="code">${L.code}</h2><button class="ghost sm" id="lcopy">Copy code</button>${L.net?'<button class="ghost sm" id="llink">Copy invite link</button>':''}</div><div class="lmodes">${Object.entries(LMODES).map(([k,l])=>`<button data-lmode="${k}" class="${k===L.mode?'on':''}" ${L.host?'':'disabled'}>${ICONS[k]||''}<span>${l}</span></button>`).join('')}</div></div>
   <div class="lgrid"><div><h3>Players <span class="st">${joined.length+1} in${L.mode==='h2h'||L.mode==='duel'?' · needs exactly 2':''}</span></h3><div class="fl">
   <div class="fr2">${ringAv(myLook(),36)}<div class="fi"><b>${nameH(P.name,myLook())}</b><span class="st">${L.host?'Host':'Ready'}</span></div></div>
   ${L.m.map(x=>`<div class="fr2${x.st==='in'?'':' dim'}">${ringAv(x.look,36)}<div class="fi"><b>${nameH(x.name,x.look)}</b><span class="st">${x.st==='in'?(x.name===L.hostName?'Host':'Joined'):x.st==='off'?'Invited · offline':'Invite sent…'}</span></div>${L.host?`<div class="fa"><button class="ghost sm" data-lkick="${esc(x.name)}">Remove</button></div>`:''}</div>`).join('')}</div>
   ${(L.mode==='party'||L.mode==='royale')&&L.host?`<label class="tog"><input type="checkbox" id="lfill" ${L.fill?'checked':''}> Fill empty spots with bots (up to ${L.mode==='party'?8:100} players)</label>`:''}</div>
-  ${L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,32)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} will start the game in a few seconds.</p></div>`}</div>
+  ${L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,32)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} ${L.net?'starts the game when everyone\'s in.':'will start the game in a few seconds.'}</p></div>`}</div>
   <div class="btns">${L.host?`<button class="mega" id="lstart" ${ok?'':'disabled'}>Start ${LMODES[L.mode]}</button>`:''}<button class="ghost" id="lleave">${L.host?'Close lobby':'Leave lobby'}</button></div></div>`;
 }
-function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};L.m.push(e);
-  if(st.s!=='off')setTimeout(()=>{if(LOBBY!==L||!L.m.includes(e))return;e.st='in';toast(`<div><b>${esc(p.name)} joined your lobby</b><span>${L.code}</span></div>`);if($('#social').classList.contains('on')&&socTab==='lobby')renderSocial()},st.s==='on'?rnd(1200,3200):rnd(5000,9000))}
+function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};(L.net?L.bm:L.m).push(e);if(L.net)netLobbyMembers(L);
+  if(st.s!=='off')setTimeout(()=>{if(LOBBY!==L||!(L.net?L.bm:L.m).includes(e))return;e.st='in';if(L.net)netLobbyMembers(L);toast(`<div><b>${esc(p.name)} joined your lobby</b><span>${L.code}</span></div>`);if($('#social').classList.contains('on')&&socTab==='lobby')renderSocial()},st.s==='on'?rnd(1200,3200):rnd(5000,9000))}
 function lobbyStart(){
-  const L=LOBBY;if(!L)return;const k=L.mode,joined=L.m.filter(x=>x.st==='in'),c=RT_OF[k],bot=()=>({name:botName(),rating:Math.round(rt(c)+gauss()*120),look:randLook()});
+  const L=LOBBY;if(!L)return;if(L.net)return netLobbyStart(L);const k=L.mode,joined=L.m.filter(x=>x.st==='in'),c=RT_OF[k],bot=()=>({name:botName(),rating:Math.round(rt(c)+gauss()*120),look:randLook()});
   if(!gate(k,lobbyStart))return;
   if(k==='h2h'||k==='duel'){if(!joined.length)return;const o=joined[0];LOBBY=null;start(k,{opp:{name:o.name,look:o.look,rating:o.rating},private:true});return}
   const lob=joined.map(x=>({name:x.name,rating:x.rating,look:x.look})),cap=k==='party'?7:99;if(L.fill)while(lob.length<cap)lob.push(bot());if(!lob.length)return;LOBBY=null;start(k,{lobby:lob,private:true});
 }
 function lobbyJoin(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){socMsg='Codes are 5 letters or numbers.';return}
+  if(SB){if(LOBBY&&LOBBY.net)netLobbyClose();socMsg='';LOBBY={code,host:false,hostName:'',mode:'party',fill:true,m:[],bm:[],peers:[],net:true};netLobbyOpen(LOBBY);return}
   const fr=friends(),r=mulberry(hashS(code)),h=fr.length?fr[Math.floor(r()*fr.length)]:PLf()[0],mode=['party','royale','h2h'][Math.floor(r()*3)],L={code,host:false,hostName:h.name,mode,fill:true,m:[{name:h.name,look:h.look,rating:h.rating,st:'in'}]};
   if(mode==='party')for(const p of PLf().slice(40,40+Math.floor(r()*4)))L.m.push({name:p.name,look:p.look,rating:p.rating,st:'in'});
   LOBBY=L;socMsg='';const L0=L;setTimeout(()=>{if(LOBBY!==L0||!$('#social').classList.contains('on'))return;if(!gate(mode)){LOBBY=null;return}LOBBY=null;
@@ -2074,15 +2083,15 @@ function liveGames(){const r=mulberry(hashS('live'+Math.floor(Date.now()/24e4)))
   for(const p of friends()){const st=pStat(p);if(st.s==='game'&&(st.t.includes('Head')||st.t.includes('Duel')))out.push({a:p,b:pl[Math.floor(r()*pl.length)],mode:'Head to Head',v:Math.floor(3+r()*40),fr:1})}
   const top=pl.slice().sort((a,b)=>b.rating-a.rating);for(let i=0;i<4;i++)out.push({a:top[i*2],b:top[i*2+1],mode:'Head to Head',v:Math.floor(80+r()*900),feat:1});
   return out.filter(g=>g.a&&g.b&&g.a!==g.b)}
-function socWatch(){const L=liveGames();return `<p class="lead">Pick a live game to watch. You see the same chart the players see, their calls as they lock in, and the reveal.</p><div class="lvs">${L.map((g,i)=>`<div class="lv"><div class="lvp">${ringAv(g.a.look,44)}<span class="vs">VS</span>${ringAv(g.b.look,44)}</div><div class="fi"><b>${nameH(g.a.name,g.a.look)} vs ${nameH(g.b.name,g.b.look)}</b><span class="st">${esc(g.mode)} · ${badge(g.a.rating)} ${g.a.rating} vs ${g.b.rating}</span><span class="st"><span class="sdot live"></span>${g.v} watching${g.fr?' · your friend':''}${g.feat?' · featured':''}</span></div><button class="primary sm" data-watch="${i}">Watch</button></div>`).join('')}</div>`}
+function socWatch(){const L=liveGames();return `<p class="lead">Pick a live game to watch. You see the same chart the players see, their calls as they lock in, and the reveal.</p>${SB?netWatch():''}<div class="lvs">${L.map((g,i)=>`<div class="lv"><div class="lvp">${ringAv(g.a.look,44)}<span class="vs">VS</span>${ringAv(g.b.look,44)}</div><div class="fi"><b>${nameH(g.a.name,g.a.look)} vs ${nameH(g.b.name,g.b.look)}</b><span class="st">${esc(g.mode)} · ${badge(g.a.rating)} ${g.a.rating} vs ${g.b.rating}</span><span class="st"><span class="sdot live"></span>${g.v} watching${g.fr?' · your friend':''}${g.feat?' · featured':''}</span></div><button class="primary sm" data-watch="${i}">Watch</button></div>`).join('')}</div>`}
 function startSpec(g){
   stopSpec();SPEC={a:g.a,b:g.b,mode:g.mode,v:g.v,round:0,sa:0,sb:0,T:[],tape:[]};
   $('#specHead').innerHTML=`<div class="mode">Watching</div><div class="it">${esc(g.mode)}</div><div class="it"><span class="sdot live"></span><b>${g.v+1}</b> watching</div><button class="ghost" id="specx">Stop watching</button>`;
   $('#specx').onclick=()=>{stopSpec();go('social')};show('spec');specRound();
 }
-function stopSpec(){if(!SPEC)return;SPEC.T.forEach(clearTimeout);SPEC=null}
+function stopSpec(){if(!SPEC)return;SPEC.T.forEach(clearTimeout);if(SPEC.net)SB.removeChannel(SPEC.net);SPEC=null}
 const spT=(f,ms)=>{const S=SPEC;const id=setTimeout(()=>{if(SPEC===S)f()},ms);S.T.push(id)};
-function specSide(){const S=SPEC;if(!S)return;const row=(p,sc,call,done)=>`<div class="row spr">${ringAv(p.look,40)}<span class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} ${p.rating}</span><span class="st">${call?(done?`Called <b class="${call==='long'?'up':'dn'}">${call==='long'?'Long':'Short'}</b>`:'Locked in'):'Thinking…'}</span></span><span class="num big2">${sc}</span></div>`;
+function specSide(){const S=SPEC;if(!S)return;const row=(p,sc,call,done)=>`<div class="row spr">${ringAv(p.look,40)}<span class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} ${p.rating}</span><span class="st">${call==='none'?(done?'No call':'Thinking…'):call?(done?`Called <b class="${call==='long'?'up':'dn'}">${call==='long'?'Long':'Short'}</b>`:'Locked in'):'Thinking…'}</span></span><span class="num big2">${sc}</span></div>`;
   $('#specSide').innerHTML=`<h3>Round ${S.round} of 10</h3>${row(S.a,S.sa,S.ca,S.rev)}${row(S.b,S.sb,S.cb,S.rev)}<ul class="tape">${S.tape.slice(0,6).map(t=>`<li><span>${esc(t.sym)}</span><span class="${t.up?'up':'dn'}">${pct(t.mv)}</span></li>`).join('')}</ul>`}
 function specRound(){
   const S=SPEC;if(!S)return;S.round++;S.ca=S.cb=null;S.rev=false;const ch=newChart({cat:'all'});S.v=viewOf(ch);S.t0=performance.now();
@@ -2131,20 +2140,23 @@ $('#soBox').addEventListener('click',e=>{
   if(d.chal){challenge(d.chal);return}
   if(d.watchf){const g=liveGames().find(x=>x.a.name===d.watchf);const p=plByName(d.watchf);startSpec(g||{a:p,b:PLf()[(hashS(p.name)%60)+1],mode:'Head to Head',v:7});return}
   if(d.watch){startSpec(liveGames()[+d.watch]);return}
-  if(b.id==='lnew'){LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socMsg='';renderSocial();return}
+  if(b.id==='lnew'){if(SB)netLobbyNew();else LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socMsg='';renderSocial();return}
   if(b.id==='ljoin'){lobbyJoin($('#lcode').value);renderSocial();return}
-  if(d.lmode&&LOBBY){LOBBY.mode=d.lmode;const cap=d.lmode==='h2h'||d.lmode==='duel'?1:d.lmode==='party'?7:99;LOBBY.m=LOBBY.m.slice(0,cap);renderSocial();return}
-  if(d.linv){if(!LOBBY){LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socTab='lobby'}lobbyInvite(d.linv);renderSocial();return}
-  if(d.lkick&&LOBBY){LOBBY.m=LOBBY.m.filter(x=>x.name!==d.lkick);renderSocial();return}
+  if(d.lmode&&LOBBY){LOBBY.mode=d.lmode;const cap=d.lmode==='h2h'||d.lmode==='duel'?1:d.lmode==='party'?7:99;if(LOBBY.net){LOBBY.bm=LOBBY.bm.slice(0,Math.max(0,cap-LOBBY.peers.length));netLobbyMembers(LOBBY);netLobbyTrack(LOBBY)}else LOBBY.m=LOBBY.m.slice(0,cap);renderSocial();return}
+  if(d.linv){if(!LOBBY){if(SB)netLobbyNew();else LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socTab='lobby'}lobbyInvite(d.linv);renderSocial();return}
+  if(d.lkick&&LOBBY){if(LOBBY.net){const x=LOBBY.peers.find(p=>p.name===d.lkick);if(x)LOBBY.ch.send({type:'broadcast',event:'kick',payload:{id:x.id}});LOBBY.bm=LOBBY.bm.filter(x=>x.name!==d.lkick);netLobbyMembers(LOBBY)}else LOBBY.m=LOBBY.m.filter(x=>x.name!==d.lkick);renderSocial();return}
   if(b.id==='lcopy'&&LOBBY){navigator.clipboard&&navigator.clipboard.writeText(LOBBY.code).then(()=>toast('<div><b>Code copied</b><span>Send it to a friend</span></div>')).catch(()=>{});return}
+  if(b.id==='llink'&&LOBBY){navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/#lobby-'+LOBBY.code).then(()=>toast('<div><b>Invite link copied</b><span>Anyone who opens it joins your lobby</span></div>')).catch(()=>{});return}
+  if(d.wnet){const e=LIVEL.find(x=>x.mid===d.wnet);if(e)startNetSpec(e);return}
   if(b.id==='lstart'){lobbyStart();return}
-  if(b.id==='lleave'){LOBBY=null;renderSocial();return}
+  if(b.id==='lleave'){if(LOBBY&&LOBBY.net)netLobbyClose();LOBBY=null;renderSocial();return}
   if(b.id==='cnew'){clanForm=true;renderSocial();return}
   if(d.ccol){clanCol=d.ccol;const nm=$('#cname').value,tg=$('#ctag').value;renderSocial();$('#cname').value=nm;$('#ctag').value=tg;return}
   if(b.id==='cmake'){const nm=$('#cname').value.trim(),tg=$('#ctag').value.trim().toUpperCase();if(nm.length<3){socMsg='Pick a name with at least 3 characters.';renderSocial();return}if(!/^[A-Z0-9]{2,4}$/.test(tg)){socMsg='Tags are 2 to 4 letters or numbers.';const v=nm;renderSocial();$('#cname').value=v;return}if(store.get('bits',0)<5000)return;setBits(-5000);P.s.spent+=5000;P.clan={own:1,name:nm,tag:tg,col:clanCol,at:Date.now()};saveP();socMsg='';clanForm=false;toast(`<div><b>Clan created: ${esc(nm)}</b><span>Players will start joining over the next few hours</span></div>`);if(BG3)BG3.pulse(clanCol);renderSocial();return}
   if(d.cjoin){P.clan={id:d.cjoin};saveP();const c=myClan();toast(`<div><b>You joined ${esc(c.name)}</b><span>Your games now add to the clan's weekly points</span></div>`);renderSocial();return}
   if(b.id==='cleave'){if(!leaveConfirm){leaveConfirm=true;renderSocial();return}leaveConfirm=false;P.clan=null;saveP();renderSocial();return}
 });
+$('#soBox').addEventListener('change',e=>{if(e.target.id==='lfill'&&LOBBY){LOBBY.fill=e.target.checked;if(LOBBY.net)netLobbyTrack(LOBBY);renderSocial()}});
 $('#soBox').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fname'){addFriend(e.target.value);renderSocial()}if(e.target.id==='lcode'){lobbyJoin(e.target.value);renderSocial()}});
 const clanTag=()=>{const c=myClan();return c?`[${c.tag}] `:''};
 const hearts=(n,max)=>`<span class="hearts">${Array.from({length:max},(_,i)=>`<svg viewBox="0 0 24 22" class="${i<n?'':'x'}" aria-hidden="true"><path d="M12 21 L3 12 Q-1 7 3 3 Q7 -1 12 4 Q17 -1 21 3 Q25 7 21 12Z"/></svg>`).join('')}</span>`;
@@ -2246,7 +2258,7 @@ $('#bits').onclick=()=>{shopTab='bits';go('shop')};
 $('#meAv').onclick=()=>go('avatar');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
 function go(id){
-  stopSpec();if(G)G.over=true;G=null;clearInterval(TICK);
+  stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);
   if(id==='home'){toMenu();return}
   ({avatar:renderAvatar,shop:renderShop,chests:renderChests,trophies:renderTrophies,stats:renderStats,board:renderBoard,invite:renderInvite,daily:renderDaily,pass:renderPass,social:renderSocial,contact:renderContact,tools:renderTools})[id]();show(id);
 }
@@ -2264,7 +2276,7 @@ document.addEventListener('keydown',e=>{
 const CFG=window.LOS_CFG||{},LIVE=!!CFG.live;
 const SB=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null;
 let USER=null,lastPushed='';
-const NOSYNC=['los_uid','los_ts','los_age','los_cookie'];
+const NOSYNC=['los_uid','los_ts','los_age','los_cookie','los_gid'];
 const saveSnap=()=>{const o={};for(const k of Object.keys(localStorage))if(k.startsWith('los_')&&!NOSYNC.includes(k))o[k]=localStorage.getItem(k);return o};
 const bitsOf=o=>{try{return JSON.parse(o.los_bits||'0')||0}catch(e){return 0}};
 const gamesOf=o=>{try{const p=JSON.parse(o.los_prof||'{}');return Object.values((p.s&&p.s.games)||{}).reduce((a,b)=>a+b,0)}catch(e){return 0}};
@@ -2346,7 +2358,7 @@ async function waitForPaid(){
 }
 if(SB){
   SB.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;renderAcct();
-    if(USER&&USER.id!==was)setTimeout(async()=>{await pullSave();await claimPurchases()},0)});
+    if(USER&&USER.id!==was)setTimeout(async()=>{await pullSave();await claimPurchases();await syncRatings()},0)});
   setInterval(()=>pushSave(),20000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pushSave()});
   const q=new URLSearchParams(location.search);
@@ -2356,6 +2368,277 @@ if(SB){
 }
 renderAcct();
 $('#acct')&&$('#acct').addEventListener('click',acctDlg);
+
+/* ---------- real multiplayer: live matchmaking with bot fill, shared matches, private lobbies, watch live ----------
+   Transport is Supabase Realtime (presence + broadcast). One player in each match is the host: it starts the
+   rounds, plays the bots and sends each round's result, so every screen shows the same outcome. If the host
+   leaves, the next live player takes over. Charts and questions come from a shared seed, so nobody sends charts. */
+const MP_CAP={h2h:2,flashvs:2,duel:2,royale:100,party:8};
+const MP_WAIT={h2h:10,flashvs:10,duel:10,royale:15,party:15};
+const MP_LIM={h2h:15,flashvs:10,duel:12,party:15};
+const mpLim=(k,n)=>k==='royale'?Math.max(4,10-(n-1)*.5):MP_LIM[k];
+const netOn=()=>!!(SB&&SB.channel&&DATA);
+const mpVer=()=>'v1-'+(DATA?DATA.length:0)+'-'+QS.length;
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function mpId(){if(USER)return USER.id;let g=localStorage.getItem('los_gid');if(!g){g='g'+rid();localStorage.setItem('los_gid',g)}return g}
+const mpMe=c=>({id:mpId(),name:P.name,look:myLook(),r:rt(c)});
+const mpChart=(seed,n,id)=>realChart({rng:mulberry((seed+n*7919+(id?hashS(id):0))>>>0),cat:'all'});
+const mpQs=seed=>{const r=mulberry(seed>>>0),a=QS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* matchmaking queue: everyone searching for a mode shares one presence channel. The longest-waiting player
+   forms the match: right away when it's full (or a duel finds anyone), otherwise when the wait runs out. */
+let MQ=null;
+function mpQueueLeave(){const Q=MQ;if(!Q)return;MQ=null;Q.done=true;clearInterval(Q.iv);clearTimeout(Q.to);try{Q.ch.untrack()}catch(e){}setTimeout(()=>SB.removeChannel(Q.ch),1500)}
+function mpQueue(k,ui,onForm,onFail){
+  mpQueueLeave();
+  const c=RT_OF[k],me=Object.assign(mpMe(c),{t:Date.now()}),cap=MP_CAP[k],W=MP_WAIT[k];
+  const ch=SB.channel('los-q-'+k+'-'+mpVer(),{config:{presence:{key:me.id},broadcast:{self:false}}});
+  const Q={k,me,ch,list:[me],done:false,ok:false};MQ=Q;
+  const got=f=>{if(Q.done)return;mpQueueLeave();onForm(f)};
+  const form=ps=>{const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps:ps.map(({id,name,look,r})=>({id,name,look,r})),host:me.id};ch.send({type:'broadcast',event:'form',payload:f});got(f)};
+  const lead=()=>{
+    if(Q.done||!Q.ok)return;const age=(Date.now()-me.t)/1000,L=Q.list.slice().sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+    ui(L.length,age,W);
+    if(L[0].id!==me.id&&age<W+4)return;
+    const win=200+age*60,cands=L.filter(p=>p.id!==me.id&&Math.abs(p.r-me.r)<=win).slice(0,cap-1);
+    if(cands.length+1>=cap||age>=W||(cap===2&&cands.length))form([me,...cands]);
+  };
+  ch.on('presence',{event:'sync'},()=>{Q.list=Object.values(ch.presenceState()).map(a=>a&&a[0]).filter(p=>p&&p.id);if(!Q.list.find(p=>p.id===me.id))Q.list.push(me)});
+  ch.on('broadcast',{event:'form'},({payload:f})=>{if(f&&f.ids&&f.ids.includes(me.id))got(f)});
+  ch.subscribe(st=>{if(Q.done)return;if(st==='SUBSCRIBED'){Q.ok=true;ch.track(me)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){mpQueueLeave();onFail()}});
+  Q.iv=setInterval(lead,400);
+  Q.to=setTimeout(()=>{if(!Q.ok){mpQueueLeave();onFail()}},7000);
+  return Q;
+}
+function matchmake(k,cb){if(netOn()&&MP_CAP[k])return mpMatchmake(k,cb);botMatchmake(k,cb)}
+function mpMatchmake(k,cb){
+  const c=RT_OF[k],me=rt(c),ov=$('#ov'),duo=MP_CAP[k]===2,total=MP_CAP[k];let closed=false;ov.hidden=false;
+  const paint=s=>{
+    const opp=s.f&&s.f.ps.find(p=>p.id!==mpId()),live=s.f?s.f.ps.length:0;
+    const h2=s.f?(duo?(opp?'Live match found':'Match found'):`${plural(live,'live player')} in · filling to ${total}`):duo?'Finding an opponent':`Finding players · ${s.n} searching`;
+    const p=s.f?(duo?(opp?`You're up against a live player.`:'No live player came up in time, so a bot matched to your rating steps in.'):`Bots matched to your rating fill the other ${total-live} spots.`):`${RT_NAME[c]} rating ${me}. Live players get first pick. ${s.n>1?`${plural(s.n,'player')} searching now. `:''}Bots fill any empty spots in ${s.left}s.`;
+    ov.innerHTML=`<div class="ovb mm"><div class="vs"><div>${ringAv(myLook(),84)}<b>${nameH(P.name,myLook())}</b><span class="num">${me}${prov(c)?'?':''}</span>${badge(me)}</div>${duo?`<i>vs</i><div>${opp?ringAv(opp.look,84)+`<b>${nameH(opp.name,opp.look)}</b><span class="num">${opp.r}</span>${badge(opp.r)}`:s.f?'<div class="q">?</div><b>Bot opponent</b><span>&nbsp;</span>':'<div class="q">?</div><b>Searching</b><span>&nbsp;</span>'}</div>`:''}</div>
+    <h2>${h2}</h2><p class="st">${p}</p>${s.f?'':'<button class="ghost" id="mmx">Cancel</button>'}</div>`;
+    const x=$('#mmx');if(x)x.onclick=()=>{closed=true;mpQueueLeave();ov.hidden=true}};
+  paint({n:1,left:MP_WAIT[k]});
+  mpQueue(k,(n,age,W)=>{if(!closed)paint({n,left:Math.max(0,Math.ceil(W-age))})},
+    f=>{if(closed)return;paint({f});mpJoin(f,mm=>{if(closed)return;ov.hidden=true;cb(mm)},()=>{if(!closed){ov.hidden=true;botMatchmake(k,cb)}})},
+    ()=>{if(closed)return;ov.hidden=true;botMatchmake(k,cb)});
+}
+
+/* one match = one broadcast channel. M.st mirrors the match for everyone, so any live player can take over as host. */
+let MP=null;
+const mpSend=(M,ev,p)=>{if(!M.dead)M.ch.send({type:'broadcast',event:ev,payload:p})};
+const mpT=(M,f,ms)=>{const id=setTimeout(()=>{if(!M.dead)f()},ms);M.T.push(id);return id};
+const mpAlive=(M,id)=>M.k==='royale'||M.k==='duel'?M.st.lives[id]>0:true;
+function mpLeave(){const M=MP;if(!M)return;MP=null;M.dead=true;M.T.forEach(clearTimeout);clearInterval(M.iv);mpLive(M,false);try{M.ch.untrack()}catch(e){}setTimeout(()=>SB.removeChannel(M.ch),1000)}
+function mpJoin(f,onStart,onFail){
+  mpLeave();
+  const me=mpId(),ch=SB.channel('los-m-'+f.mid,{config:{presence:{key:me},broadcast:{self:true}}});
+  const M={f,k:f.k,ch,me,host:f.host,seed:f.seed,roster:null,st:null,calls:{},T:[],pres:new Set([me]),cur:0,rt0:0,t0:Date.now(),onStart};MP=M;
+  ch.on('presence',{event:'sync'},()=>{if(M.dead)return;M.pres=new Set(Object.keys(ch.presenceState()));M.pres.add(me);mpHostCheck(M)});
+  for(const ev of ['start','round','call','res'])ch.on('broadcast',{event:ev},({payload})=>{if(!M.dead&&payload)mpOn(M,ev,payload)});
+  ch.subscribe(s=>{if(M.dead)return;if(s==='SUBSCRIBED'){M.sub=true;ch.track({id:me});if(M.host===me)mpHostBoot(M)}});
+  M.iv=setInterval(()=>mpHostCheck(M),1000);
+  mpT(M,()=>{if(!M.roster&&!M.sub){mpLeave();onFail&&onFail()}},8000);
+  return M;
+}
+function mpHostBoot(M){
+  if(M.booting||M.roster)return;M.booting=true;const t0=Date.now();
+  const go=()=>{if(M.dead||M.roster||M.host!==M.me)return;if(!M.f.ids.every(id=>M.pres.has(id))&&Date.now()-t0<4000){mpT(M,go,250);return}mpSendStart(M)};go();
+}
+function mpSendStart(M){
+  const f=M.f,k=f.k,cap=MP_CAP[k];
+  const ros=f.ps.filter(p=>p.id===M.me||M.pres.has(p.id)).slice(0,cap).map(p=>({id:p.id,name:p.name,look:p.look,r:p.r,h:1}));
+  (f.bots||[]).forEach((b,i)=>{if(ros.length<cap)ros.push({id:'f'+i,name:b.name,look:b.look,r:b.r})});
+  const avg=ros.reduce((a,p)=>a+p.r,0)/ros.length,need=f.priv&&!f.fill&&cap>2?ros.length:cap,used=new Set(ros.map(p=>p.name));let i=0;
+  while(ros.length<need){let nm=botName();while(used.has(nm))nm=botName();used.add(nm);ros.push({id:'b'+(i++),name:nm,look:randLook(),r:Math.max(100,Math.round(avg+(f.priv?gauss()*120:rnd(-150,150))))})}
+  ros.forEach(p=>{if(!p.h)p.sk=+(k==='royale'?accFor(p.r)-rnd(.02,.08):k==='party'?Math.min(.92,accFor(p.r)+rnd(-.08,.08)):accFor(p.r)).toFixed(3)});
+  mpSend(M,'start',{ros,h:M.me});
+}
+function mpOn(M,ev,p){
+  if(p.h&&ev!=='call'){if(M.host===M.me&&p.h!==M.me){if(p.h<M.me)M.host=p.h}else M.host=p.h}
+  if(ev==='start'){
+    if(M.roster)return;M.roster=p.ros;M.st={n:0,lives:{},sc:{},cor:{},over:false};
+    M.roster.forEach(q=>{M.st.lives[q.id]=3;M.st.sc[q.id]=0;M.st.cor[q.id]=0});
+    if(M.host===M.me){mpLive(M,true);mpT(M,()=>mpHostRound(M),2400)}
+    const cb=M.onStart;M.onStart=null;if(cb)cb(mpMM(M));return;
+  }
+  if(!M.roster)return;
+  if(ev==='round'){if(p.n<=M.st.n)return;M.cur=p.n;M.rt0=performance.now();M.calls[p.n]=M.calls[p.n]||{};mpRoundLocal(M,p.n);return}
+  if(ev==='call'){const cs=M.calls[p.n]=M.calls[p.n]||{};if(!cs[p.id]||'ok' in p)cs[p.id]=p;if(M.host===M.me)mpHostMaybe(M);mpCallLocal(M,p);return}
+  if(ev==='res'){
+    if(p.n<=M.st.n)return;mpApply(M,p);mpResLocal(M,p);
+    if(M.st.over){mpLive(M,false);setTimeout(()=>{if(MP===M&&(!G||G.net!==M||G.over))mpLeave()},6000)}
+    else if(M.host===M.me)mpT(M,()=>mpHostRound(M),M.k==='party'?1800:2900);
+  }
+}
+function mpApply(M,res){
+  const S=M.st,k=M.k,c=res.c||{},ok=id=>!!(c[id]&&c[id].ok),alive=M.roster.filter(q=>mpAlive(M,q.id));S.n=res.n;
+  if(k==='h2h'||k==='flashvs'||k==='party'){M.roster.forEach(q=>{const x=c[q.id];if(x&&x.ok){S.sc[q.id]+=k==='party'?100+Math.max(0,Math.round(100*(1-x.dt/15))):pts(true,x.dt);S.cor[q.id]++}});S.over=S.n>=10}
+  else if(k==='duel'){alive.forEach(q=>{if(ok(q.id))S.cor[q.id]++;else S.lives[q.id]--});S.over=M.roster.some(q=>S.lives[q.id]<=0)}
+  else if(k==='royale'){if(alive.some(q=>ok(q.id)))alive.forEach(q=>{if(!ok(q.id))S.lives[q.id]--});S.over=M.roster.filter(q=>S.lives[q.id]>0).length<=1}
+}
+function mpBots(M,n){
+  const k=M.k,lim=mpLim(k,n),ch=k==='h2h'||k==='flashvs'?mpChart(M.seed,n):null;M.hb={};
+  M.roster.forEach(q=>{if(q.h||!mpAlive(M,q.id))return;const ok=Math.random()<q.sk,dt=+(k==='party'?rnd(2,12):rnd(1.8,Math.min(7.5,lim-.5))).toFixed(2);
+    M.hb[q.id]={ok,dt,dir:ch?(ok?ch.ans:flip(ch.ans)):null};
+    if(MP_CAP[k]===2)mpT(M,()=>{if(M.hn===n&&!M.hres&&!M.hq)mpSend(M,'call',{id:q.id,n,lk:1})},dt*1000)});
+}
+function mpHostRound(M){
+  if(M.dead||M.st.over||M.host!==M.me)return;
+  const n=M.st.n+1;M.hn=n;M.hres=false;M.hq=0;M.hst=performance.now();mpBots(M,n);mpSend(M,'round',{n,h:M.me});
+  M.hdl=mpT(M,()=>mpHostResolve(M,n),(mpLim(M.k,n)+1.5)*1000);
+}
+function mpHostMaybe(M){
+  const n=M.hn;if(!n||M.hres||M.hq||M.cur!==n)return;const cs=M.calls[n]||{};
+  if(M.roster.some(q=>q.h&&mpAlive(M,q.id)&&M.pres.has(q.id)&&!(cs[q.id]&&'ok' in cs[q.id])))return;
+  const el=(performance.now()-M.hst)/1000,d=MP_CAP[M.k]===2?rnd(.3,1.3):.4;
+  Object.values(M.hb).forEach(b=>{if(b.dt>el)b.dt=+(el+d).toFixed(2)});
+  M.hq=1;mpT(M,()=>mpHostResolve(M,n),d*1000);
+}
+function mpHostResolve(M,n){
+  if(M.dead||M.hres||M.hn!==n||M.host!==M.me)return;M.hres=true;clearTimeout(M.hdl);
+  const cs=M.calls[n]||{},c={};
+  M.roster.forEach(q=>{if(!mpAlive(M,q.id))return;if(q.h){const x=cs[q.id];c[q.id]=x&&'ok' in x?{ok:!!x.ok,dt:+x.dt||0,dir:x.dir||null}:{ok:false,dt:0,dir:null}}else if(M.hb[q.id])c[q.id]=M.hb[q.id]});
+  mpSend(M,'res',{n,c,h:M.me,sc0:Object.assign({},M.st.sc)});
+}
+/* host gone: the live player with the lowest id takes over and carries on from the shared state */
+function mpHostCheck(M){
+  if(M.dead||(M.st&&M.st.over)||M.pres.has(M.host))return;
+  if(!M.roster&&Date.now()-M.t0<5000)return;
+  const ids=(M.roster?M.roster.filter(q=>q.h):M.f.ps).map(q=>q.id).filter(id=>M.pres.has(id)).sort();
+  if(ids[0]!==M.me)return;
+  M.host=M.me;
+  if(!M.roster){mpHostBoot(M);return}
+  mpLive(M,true);
+  if(M.cur>M.st.n){const n=M.cur;M.hn=n;M.hres=false;M.hq=0;M.hst=M.rt0;mpBots(M,n);M.hdl=mpT(M,()=>mpHostResolve(M,n),Math.max(500,(mpLim(M.k,n)+1.5)*1000-(performance.now()-M.rt0)));mpHostMaybe(M)}
+  else mpT(M,()=>mpHostRound(M),1500);
+}
+function mpMM(M){
+  const toO=q=>({id:q.id,name:q.name,look:q.look,rating:q.r,h:q.h,sk:q.sk}),others=M.roster.filter(q=>q.id!==M.me);
+  const mm={net:M,c:RT_OF[M.k],private:!!M.f.priv,humans:M.roster.filter(q=>q.h).length};
+  if(MP_CAP[M.k]===2)mm.opp=toO(others[0]);else mm.lobby=others.map(toO);return mm;
+}
+/* the local game follows the host's messages */
+function mpRoundLocal(M,n){
+  if(!G||G.over||G.net!==M)return;
+  if(G.m.trivia){G.round=n-1;nextQ();return}
+  if(G.revealing&&!G.settled){G.pend=n;return}
+  G.round=n-1;nextRound();
+}
+function mpCallLocal(M,p){
+  if(!G||G.over||G.net!==M||p.id===M.me||p.n!==G.round)return;
+  if(G.opp&&p.id===G.opp.id&&!G.oppDone){G.oppDone=true;renderSide()}
+}
+function mpResLocal(M,res){
+  if(!G||G.over||G.net!==M||res.n!==G.round)return;G.res=res;
+  if(G.m.trivia){if(!G.locked)answerQ(null);mpTrivRes(res);return}
+  if(G.revealing)return;
+  if(!G.locked){G.locked=true;G.dir=null;G.dt=G.lim;G.ok=false;setBtns(false);renderPUBar()}
+  if(G.opp){const x=res.c[G.opp.id]||{};G.oppDone=true;G.oppDir=x.dir}
+  doReveal();
+}
+function mpTrivRes(res){
+  if(!G||G.gotRes)return;G.gotRes=true;
+  if(G.bots)for(const b of G.bots){const x=res.c[b.id];if(x&&x.ok){b.correct++;b.score+=100+Math.max(0,Math.round(100*(1-x.dt/15)))}}
+  updateHud();renderSide();const g=G;if(G.round>=10)setTimeout(()=>{if(G===g&&!G.over)finish()},1500);
+}
+
+/* ratings: rated games are saved to the player's account so the leaderboard and matchmaking use real numbers */
+async function mpReport(c,mid,rc,S,opp,humans){
+  if(!SB||!USER||!rc)return;
+  try{const {data,error}=await SB.rpc('report_result',{p_mid:String(mid),p_cat:c,p_score:+S.toFixed(4),p_opp:Math.round(opp),p_humans:humans||1,p_from:rc.from,p_name:P.name,p_look:myLook()});
+    const d=Array.isArray(data)?data[0]:data;if(!error&&d&&d.rating){P.rt[c]=d.rating;P.rtN[c]=Math.max(P.rtN[c]||0,d.games);saveP()}}catch(e){}
+}
+async function syncRatings(){
+  if(!SB||!USER)return;
+  try{const {data,error}=await SB.from('ratings').select('cat,rating,games').eq('user_id',USER.id);if(error||!data)return;rt('versus');
+    for(const r of data){P.rt[r.cat]=r.rating;P.rtN[r.cat]=Math.max(P.rtN[r.cat]||0,r.games)}if(data.length)saveP()}catch(e){}
+}
+let REALB=null,REALT=0;
+function realBoard(){
+  if(!SB||Date.now()-REALT<60000)return REALB||[];REALT=Date.now();
+  SB.from('ratings').select('user_id,name,look,rating').eq('cat','versus').order('rating',{ascending:false}).limit(50).then(({data,error})=>{
+    if(error||!data)return;REALB=data.filter(x=>x.name&&(!USER||x.user_id!==USER.id)).map(x=>({name:x.name,look:Object.assign({},AV0,x.look||{}),rating:x.rating,real:1,earned:0,classic:0,royale:0,hit:0,calls:0,streak:0}));
+    if($('#board').classList.contains('on'))renderBoard()});
+  return REALB||[];
+}
+
+/* watch live: hosts list their head-to-head matches on a shared presence channel */
+let LIVEC=null,LIVEL=[],LIVEME=null;
+function liveCh(){
+  if(!SB||!DATA)return null;if(LIVEC)return LIVEC;
+  const ch=SB.channel('los-live-'+mpVer(),{config:{presence:{key:'w'+rid()}}});LIVEC=ch;
+  ch.on('presence',{event:'sync'},()=>{const seen=new Set();LIVEL=Object.values(ch.presenceState()).flat().filter(x=>x&&x.mid&&!seen.has(x.mid)&&seen.add(x.mid));if($('#social').classList.contains('on')&&socTab==='watch'&&!SPEC)renderSocial()});
+  ch.subscribe(s=>{if(s==='SUBSCRIBED'&&LIVEME)ch.track(LIVEME)});return ch;
+}
+function mpLive(M,on){
+  if(!SB||!M.roster)return;
+  if(on&&!M.f.priv&&(M.k==='h2h'||M.k==='flashvs')){LIVEME={mid:M.f.mid,k:M.k,seed:M.seed,ros:M.roster.map(q=>({id:q.id,name:q.name,look:q.look,r:q.r})),t:Date.now()};const ch=liveCh();if(ch&&ch.state==='joined')ch.track(LIVEME)}
+  else if(LIVEME&&LIVEME.mid===M.f.mid){LIVEME=null;if(LIVEC)try{LIVEC.untrack()}catch(e){}}
+}
+function startNetSpec(e){
+  stopSpec();const [a,b]=e.ros,ch=SB.channel('los-m-'+e.mid,{config:{broadcast:{self:false}}});
+  const S=SPEC={net:ch,e,a:{id:a.id,name:a.name,look:a.look,rating:a.r},b:{id:b.id,name:b.name,look:b.look,rating:b.r},mode:e.k==='flashvs'?'Flash Duel':'Head to Head',round:0,sa:0,sb:0,T:[],tape:[]};
+  $('#specHead').innerHTML=`<div class="mode">Watching</div><div class="it">${esc(S.mode)}</div><div class="it"><span class="sdot live"></span><b>Live</b></div><button class="ghost" id="specx">Stop watching</button>`;
+  $('#specx').onclick=()=>{stopSpec();go('social')};show('spec');
+  const cv2=$('#spcv');cv2.getContext('2d').clearRect(0,0,cv2.width,cv2.height);const v=$('#spv');v.className='verdict on ok';v.innerHTML='Waiting for the next chart<small>You join at the start of the next round</small>';specSide();
+  ch.on('broadcast',{event:'round'},({payload:p})=>{if(SPEC!==S)return;S.round=p.n;S.ca=S.cb=null;S.rev=false;S.v=viewOf(mpChart(e.seed,p.n));$('#spv').className='verdict';drawChart(cv2,S.v);specSide()});
+  ch.on('broadcast',{event:'call'},({payload:p})=>{if(SPEC!==S||p.n!==S.round||S.rev)return;if(p.id===S.a.id)S.ca='?';if(p.id===S.b.id)S.cb='?';specSide()});
+  ch.on('broadcast',{event:'res'},({payload:p})=>{if(SPEC!==S||!S.v||p.n!==S.round)return;const ch2=S.v.ch,xa=p.c[S.a.id]||{},xb=p.c[S.b.id]||{},pa=xa.ok?pts(true,xa.dt):0,pb=xb.ok?pts(true,xb.dt):0;
+    animateReveal(cv2,S.v,()=>{if(SPEC!==S)return;S.ca=xa.dir||'none';S.cb=xb.dir||'none';S.rev=true;S.sa=(p.sc0&&p.sc0[S.a.id]||0)+pa;S.sb=(p.sc0&&p.sc0[S.b.id]||0)+pb;S.tape.unshift({sym:ch2.sym,mv:ch2.move,up:ch2.move>=0});
+      const vv=$('#spv');vv.className='verdict on '+(pa>=pb?'ok':'bad');vv.innerHTML=`${esc(pa>pb?S.a.name:pb>pa?S.b.name:'Even round')}${pa!==pb?' takes it':''}<small>${esc(ch2.sym+' · '+(ch2.name||''))} ${pct(ch2.move)}</small>`;specSide();if(BG3)BG3.pulse(ch2.ans==='long'?colors().up:colors().dn);
+      if(p.n>=10)specEnd()})});
+  ch.subscribe();
+}
+
+/* private lobbies with real players: one presence channel per code */
+function netLobbyNew(){LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[],bm:[],peers:[],net:true};netLobbyOpen(LOBBY)}
+function netLobbyOpen(L){
+  const me=mpId(),ch=SB.channel('los-l-'+L.code,{config:{presence:{key:me},broadcast:{self:false}}});L.ch=ch;L.me=me;L.peers=L.peers||[];L.bm=L.bm||[];L.m=L.m||[];
+  ch.on('presence',{event:'sync'},()=>{if(LOBBY!==L)return;const all=Object.values(ch.presenceState()).map(a=>a&&a[0]).filter(x=>x&&x.id),h=all.find(x=>x.host);
+    if(!L.host){if(h){if(!L.found)toast(`<div><b>You joined ${esc(h.name)}'s lobby</b><span>${L.code}</span></div>`);L.found=true;L.hostName=h.name;L.mode=h.mode;L.fill=!!h.fill}else if(L.found){netLobbyClose();socMsg='The host closed the lobby.';if(onSocLobby())renderSocial();return}}
+    else if(L.peers.length<all.length-1){const nw=all.filter(x=>x.id!==me&&!L.peers.find(y=>y.id===x.id));nw.forEach(x=>toast(`<div><b>${esc(x.name)} joined your lobby</b><span>${L.code}</span></div>`))}
+    L.peers=all.filter(x=>x.id!==me);netLobbyMembers(L);if(onSocLobby())renderSocial()});
+  ch.on('broadcast',{event:'go'},({payload:f})=>{if(LOBBY===L&&f&&f.ids&&f.ids.includes(me))netLobbyGo(L,f)});
+  ch.on('broadcast',{event:'kick'},({payload:p})=>{if(LOBBY===L&&p&&p.id===me){netLobbyClose();socMsg='The host removed you from the lobby.';if(onSocLobby())renderSocial()}});
+  ch.subscribe(s=>{if(s==='SUBSCRIBED'&&LOBBY===L)netLobbyTrack(L)});
+  if(!L.host)setTimeout(()=>{if(LOBBY===L&&!L.found){netLobbyClose();socMsg=`No open lobby with code ${L.code}. Check the code and try again.`;if(onSocLobby())renderSocial()}},6000);
+}
+const onSocLobby=()=>$('#social').classList.contains('on')&&socTab==='lobby';
+function netLobbyMembers(L){L.m=[...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,rating:x.r,st:'in',real:1})),...L.bm]}
+function netLobbyTrack(L){if(!L.ch)return;try{L.ch.track({id:L.me,name:P.name,look:myLook(),r:rt(RT_OF[L.mode]),host:L.host?1:0,mode:L.mode,fill:L.fill?1:0})}catch(e){}}
+function netLobbyClose(){const L=LOBBY;LOBBY=null;if(L&&L.ch){const ch=L.ch;try{ch.untrack()}catch(e){}setTimeout(()=>SB.removeChannel(ch),1200)}}
+function netLobbyStart(L){
+  const k=L.mode,cap=MP_CAP[k],bots=L.bm.filter(x=>x.st==='in'),me=mpMe(RT_OF[k]);
+  if(L.peers.length+1>cap){toast(`<div><b>Too many players for ${LMODES[k]}</b><span>It takes ${cap}. Remove someone or pick another mode.</span></div>`);return}
+  if(cap===2&&!L.peers.length&&!bots.length)return;
+  if(!gate(k,()=>netLobbyStart(L)))return;
+  const ps=[me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))];
+  const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps,host:me.id,priv:1,fill:L.fill||cap===2?1:0,bots:bots.map(b=>({name:b.name,look:b.look,r:b.rating}))};
+  L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);
+}
+function netLobbyGo(L,f){
+  netLobbyClose();if(f.host!==mpId()&&!gate(f.k,()=>{})){socMsg='';if(onSocLobby())renderSocial();return}
+  const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="ovb mm"><h2>Starting ${LMODES[f.k]}</h2><p class="st">${plural(f.ps.length,'live player')} in this private game.</p></div>`;
+  mpJoin(f,mm=>{ov.hidden=true;start(f.k,mm)},()=>{ov.innerHTML='<div class="ovb"><h2>Couldn\'t connect to the game</h2><p class="st">Check your connection and try again.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true});
+}
+function mpReady(){
+  setBtns(false);
+  if(G.m.trivia){$('#qcat').textContent='Get ready';$('#qtext').textContent='The first question is on its way.';$('#opts').innerHTML=''}
+  else{const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);G.view=null}
+  setVerdict('Get ready','ok',G.mm.humans>1?`${plural(G.mm.humans,'live player')} in this match`:'First one is coming up');
+  updateHud();renderSide();renderPUBar();
+}
+function mpNote(g){const h=g.mm.humans||1,t=g.net.roster.length;return h>1?`${plural(h-1,'other live player')} in this match${t>h?`, and bots matched to your rating filled the other ${plural(t-h,'spot')}`:''}.`:'No other live players were searching just then, so bots matched to your rating filled the match.'}
+function netWatch(){
+  liveCh();const mine=LIVEME&&LIVEME.mid,L=LIVEL.filter(x=>x.mid!==mine&&x.ros&&x.ros.length===2);
+  return `<h2 class="sh">Live now <span class="st">${L.length?L.length+' match'+(L.length===1?'':'es'):''}</span></h2>${L.length?`<div class="lvs">${L.map(e=>{const [a,b]=e.ros;return `<div class="lv"><div class="lvp">${ringAv(a.look,44)}<span class="vs">VS</span>${ringAv(b.look,44)}</div><div class="fi"><b>${nameH(a.name,a.look)} vs ${nameH(b.name,b.look)}</b><span class="st">${e.k==='flashvs'?'Flash Duel':'Head to Head'} · ${badge(a.r)} ${a.r} vs ${b.r}</span><span class="st"><span class="sdot live"></span>Live now</span></div><button class="primary sm" data-wnet="${esc(e.mid)}">Watch</button></div>`}).join('')}</div>`:'<p class="st">No live head-to-head matches right now. They show up here the moment one starts.</p>'}<h2 class="sh">Featured</h2>`;
+}
+function mpHash(){const x=/^#lobby-([A-Za-z0-9]{5})$/.exec(location.hash);if(!x||!SB)return;history.replaceState(null,'',location.pathname+location.search);socTab='lobby';go('social');lobbyJoin(x[1]);renderSocial()}
+
 
 /* first-visit gates: 18+ and cookie notice */
 (function gates(){
@@ -2378,7 +2661,8 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-foot]');if
 if(/(^|\.)longorshort\.win$|\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
 if(/^#ref-[a-z0-9]+$/.test(location.hash)&&location.hash.slice(5)!==P.ref&&!P.invitedBy){P.invitedBy=location.hash.slice(5);saveP();setTimeout(()=>toast(`<div><b>You were invited by a friend</b><span>Finish your first game and you both get 20,000 t-bits</span></div>`),1200)}
 checkSeason();renderHome();applySkin(store.get('skin','floor'));setBits(0);refreshAv();setTimeout(checkLogin,900);
-fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d.map(decode);if($('#home').classList.contains('on'))renderHome();$('#dataNote').textContent='Charts are real daily and weekly prices: 43 big US companies, 6 indexes, Bitcoin and crypto stocks, 8 forex pairs, 10 meme stocks and 20 famous market moments. Names and dates stay hidden until you call it.'}).catch(()=>{$('#dataNote').textContent='Real price data could not load, so charts are simulated for now.'}).finally(()=>demoLoop());
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d.map(decode);if($('#home').classList.contains('on'))renderHome();$('#dataNote').textContent='Charts are real daily and weekly prices: 43 big US companies, 6 indexes, Bitcoin and crypto stocks, 8 forex pairs, 10 meme stocks and 20 famous market moments. Names and dates stay hidden until you call it.'}).catch(()=>{$('#dataNote').textContent='Real price data could not load, so charts are simulated for now.'}).finally(()=>{demoLoop();mpHash()});
+addEventListener('hashchange',()=>{if(DATA)mpHash()});
 document.fonts&&document.fonts.ready.then(()=>{if(demo.v)drawChart(demo.cv,demo.v)});
 }
 </script>
