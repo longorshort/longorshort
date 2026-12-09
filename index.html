@@ -1089,6 +1089,7 @@ function recCall(sym,ok,dt){
   saveP();checkTrophies();
 }
 function recGame(k,pr,title,earn){
+  if(window.losTrack)window.losTrack('game',k);
   const s=P.s;s.games[k]=(s.games[k]||0)+1;s.earned+=earn;
   const win=(pr.res==='You win')||(k==='party'&&pr.rank===1)||(k==='royale'&&pr.place===1);if(win)s.wins[k]=(s.wins[k]||0)+1;
   if(k==='classic'){s.classicBest=Math.max(s.classicBest,pr.score||0);if(pr.grade==='S')s.classicS++;if(pr.grade==='S'||pr.grade==='A')s.classicA++}
@@ -1678,6 +1679,7 @@ function gate(k,cont){cont=cont||(()=>start(k));if(ADPASS){ADPASS=false;return t
   if((P.started||0)<FREE_GAMES)return true;if(P.ads){showAd(k,cont);return false}paywall(k,cont);return false}
 const lockSvg='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="6" fill="#f5c542"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28" stroke="#f5c542" stroke-width="6" fill="none"/><circle cx="32" cy="42" r="5" fill="#7a5510"/><rect x="30" y="44" width="4" height="8" fill="#7a5510"/></svg>';
 function paywall(k,cont){
+  if(window.losTrack)window.losTrack('paywall',k?'gate':'menu');
   const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="ovb pw">${lockSvg}
   <h2>${k?`You've played your ${FREE_GAMES} free games`:'Go ad-free'}</h2><p class="st">${k?'Go ad-free, or keep playing with ads.':'Play every mode with no ads.'}</p>
@@ -2276,7 +2278,10 @@ document.addEventListener('keydown',e=>{
 const CFG=window.LOS_CFG||{},LIVE=!!CFG.live;
 const SB=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null;
 let USER=null,lastPushed='';
-const NOSYNC=['los_uid','los_ts','los_age','los_cookie','los_gid'];
+const NOSYNC=['los_uid','los_ts','los_age','los_cookie','los_gid','los_anon'];
+/* Usage events for the owner's growth tracker: finished games and paywall views, with a random per-browser id (no personal data). */
+const anonId=()=>{try{let a=localStorage.getItem('los_anon');if(!a){a=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('los_anon',a)}return a}catch(e){return null}};
+window.losTrack=(kind,mode)=>{if(!SB||!LIVE)return;try{SB.from('events').insert({kind,mode:mode?String(mode).slice(0,24):null,anon_id:anonId(),user_id:USER?USER.id:null}).then(()=>{},()=>{})}catch(e){}};
 const saveSnap=()=>{const o={};for(const k of Object.keys(localStorage))if(k.startsWith('los_')&&!NOSYNC.includes(k))o[k]=localStorage.getItem(k);return o};
 const bitsOf=o=>{try{return JSON.parse(o.los_bits||'0')||0}catch(e){return 0}};
 const gamesOf=o=>{try{const p=JSON.parse(o.los_prof||'{}');return Object.values((p.s&&p.s.games)||{}).reduce((a,b)=>a+b,0)}catch(e){return 0}};
