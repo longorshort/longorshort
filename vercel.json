@@ -1,7 +1,14 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/c/:mode/:seed", "destination": "/api/challenge?mode=:mode&seed=:seed" }
+  ],
+  "functions": {
+    "api/og.js": { "includeFiles": "{lib/fonts/**,logo.svg}" }
+  },
   "headers": [
     { "source": "/data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/og/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
