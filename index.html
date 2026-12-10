@@ -19,6 +19,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px var(--disp),sans-serif}
+header.top .logo{cursor:pointer;user-select:none}
 .logo svg{width:28px;height:28px}
 .ghost{padding:10px 16px;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--mute)}
 .ghost:hover{color:var(--ink);border-color:var(--mute)}
@@ -840,6 +841,8 @@ let PV_LAST='';const PV_NAMES={home:'',pass:'battle-pass',board:'leaderboard',to
 function show(id){trackView(id);if(typeof BG3!=='undefined'&&BG3)BG3.slow(id==='game');if(id!=='avatar'&&typeof AV3!=='undefined'&&AV3)AV3.stopLive();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('#menuBtn').hidden=id!=='game';$('#tabs').hidden=id==='game';for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===id||(id==='result'&&b.dataset.tab==='home'));window.scrollTo(0,0)}
 function toMenu(){stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);show('home');renderHome();demoLoop()}
 $('#menuBtn').onclick=toMenu;
+/* header logo and name: back to the main menu from any other screen */
+{const lg=$('header.top .logo');lg.setAttribute('role','link');lg.tabIndex=0;lg.setAttribute('aria-label','Long or Short, back to menu');const back=()=>{if(!$('#home').classList.contains('on'))toMenu()};lg.onclick=back;lg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();back()}}}
 
 function start(k,mm){
   if(MODES[k].daily){if(!DATA){toast('<div><b>Charts still loading</b><span>Try again in a second</span></div>');return}if(todayDaily()){go('daily');return}}else if(!mm&&!gate(k))return;
