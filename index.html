@@ -626,7 +626,7 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
     <div class="cta"><button class="mega" id="qp">Quick play</button><button class="mega alt" id="qr">Battle Royale</button></div></div>
   <div class="demo"><canvas id="demo"></canvas><div class="tag" id="demoTag"></div></div></div>
   <div id="groups"></div>
-  <p class="note">Keys: <kbd>↑</kbd> or <kbd>L</kbd> for Long, <kbd>↓</kbd> or <kbd>S</kbd> for Short, <kbd>1</kbd> to <kbd>4</kbd> for trivia answers, <kbd>Esc</kbd> for the menu. Rivals and the battle royale lobby are bots for now.</p><p class="note" id="dataNote">Loading real price history…</p>
+  <p class="note">Keys: <kbd>↑</kbd> or <kbd>L</kbd> for Long, <kbd>↓</kbd> or <kbd>S</kbd> for Short, <kbd>1</kbd> to <kbd>4</kbd> for trivia answers, <kbd>Esc</kbd> for the menu.</p><p class="note" id="dataNote">Loading real price history…</p>
 </div></section>
 
 <section class="screen" id="game"><div class="band">
@@ -820,7 +820,7 @@ const best=store.get('best',{});
 function saveBest(k,val,label,lowerBetter){const b=best[k];if(!b||(lowerBetter?val<b.v:val>b.v)){best[k]={v:val,label};store.set('best',best);return true}return false}
 function renderHome(){
   const groups={};for(const k in MODES)if(!MODES[k].hide)(groups[MODES[k].g]=groups[MODES[k].g]||[]).push(k);
-  const sub={Solo:'Just you and the charts',Versus:'Live players first, bots fill the rest',Trivia:'Know your markets'};
+  const sub={Solo:'Just you and the charts',Versus:'Take on other traders',Trivia:'Know your markets'};
   $('#groups').innerHTML=homeTop()+tourCard(false)+adSlot()+Object.keys(groups).map(g=>`<div class="group"><h2>${g}</h2><div class="cards">${groups[g].map(k=>`<button class="card" data-mode="${k}">${ICONS[k]||''}<h3>${MODES[k].name}</h3><p>${MODES[k].desc}</p><span class="tagline">${PAY[k]}</span>${RT_OF[k]?`<span class="best">${RT_NAME[RT_OF[k]]} ${badge(rt(RT_OF[k]))} ${rt(RT_OF[k])}${prov(RT_OF[k])?' (provisional)':''}</span>`:''}${best[k]?`<span class="best">Best: ${esc(best[k].label)}</span>`:''}</button>`).join('')}</div></div>`).join('');
 }
 $('#qp').onclick=()=>start('classic');$('#qr').onclick=()=>start('royale');
@@ -1011,7 +1011,7 @@ function finish(){
   }
   else if(m.trivia&&!m.party){title=`${G.correct}/10 right`;sub=`${G.score} points.`;S('Score',G.score);S('Right',`${G.correct}/10`);S('Avg time on right answers',avg);nb=saveBest(m.k,G.score,`${G.score} pts`)}
   else if(m.party){const rows=[{name:'You',score:G.score,correct:G.correct,me:1},...G.bots].sort((a,b)=>b.score-a.score),rk=rows.findIndex(r=>r.me)+1;pr.rank=rk;title=rk===1?'You win the room':`#${rk} of ${rows.length}`;sub=`${G.correct}/10 right, ${G.score} points.`;table=`<table><thead><tr><th>#</th><th>Player</th><th class="r">Right</th><th class="r">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.me?'':otag(r)}</td><td class="r num">${r.correct}</td><td class="r num">${r.score}</td></tr>`).join('')}</tbody></table>`;nb=saveBest(m.k,rows.length+1-rk,`#${rk} of ${rows.length}`)}
-  const mp=!(m.opp||m.royale||m.party)?'':`<div class="mp">${G.net?mpNote(G):'Opponents were bots matched to your rating.'}</div>`;
+  const mp=!(m.opp||m.royale||m.party)?'':OTAG()?`<div class="mp">${G.net?mpNote(G):'Opponents were bots matched to your rating.'}</div>`:'';
   let rc=null;const c=G.mm&&G.mm.private?null:RT_OF[m.k];
   let rS=0,rO=0;
   if(c==='versus'){rS=pr.res==='You win'?1:pr.res==='Draw'?.5:0;rO=G.opp.rating}
@@ -1181,7 +1181,7 @@ const CATS={rating:['Versus rating',x=>x.rating,String],earned:['Lifetime t-bits
 function renderBoard(){
   const s=P.s,me={rating:rt('versus'),look:myLook(),name:clanTag()+P.name,title:P.title,earned:s.earned,classic:s.classicBest,royale:s.wins.royale||0,hit:s.calls?s.right/s.calls:0,calls:s.calls,streak:s.bestStreak,me:1};
   const [lab,f,fm]=CATS[boardCat],rows=[...BOARDf(),...(boardCat==='rating'?realBoard():[]),me].sort((a,b)=>f(b)-f(a)),pos=rows.findIndex(x=>x.me)+1;
-  $('#lbBox').innerHTML=`<h1 class="pt">Leaderboard</h1><p class="lead">You're #${pos} of ${rows.length} for ${lab.toLowerCase()}. Live players and bot traders share the board.</p>
+  $('#lbBox').innerHTML=`<h1 class="pt">Leaderboard</h1><p class="lead">You're #${pos} of ${rows.length} for ${lab.toLowerCase()}.</p>
   <div class="chips">${Object.entries(CATS).map(([k,[l]])=>`<button data-cat="${k}" class="${k===boardCat?'on':''}">${l}</button>`).join('')}</div>
   <table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">${lab}</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.look,28)}<span>${nameH(x.name,x.look)}${x.me?'':otag({h:x.real})}${x.title?` <span class="st">${esc(x.title)}</span>`:''}${x.me?' <span class="st">(you)</span>':''}</span></td><td class="r num">${boardCat==='rating'?badge(x.rating)+' ':''}${fm(f(x))}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -2077,7 +2077,7 @@ function renderSocial(){
   const tabs=[['friends','Friends'],['lobby','Private lobby'],['watch','Watch live'],['clans','Clans']];
   let body='';
   if(socTab==='friends')body=socFriends();else if(socTab==='lobby')body=socLobby();else if(socTab==='watch')body=socWatch();else body=socClans();
-  $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans. Private lobbies and Watch live connect you with real players.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
+  $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
 }
 const stDot=st=>`<span class="sdot ${st.s}"></span>${esc(st.t)}`;
 function socFriends(){
@@ -2102,7 +2102,7 @@ function socLobby(){
   <div class="lgrid"><div><h3>Players <span class="st">${joined.length+1} in${L.mode==='h2h'||L.mode==='duel'?' · needs exactly 2':''}</span></h3><div class="fl">
   <div class="fr2">${ringAv(myLook(),36)}<div class="fi"><b>${nameH(P.name,myLook())}</b><span class="st">${L.host?'Host':'Ready'}</span></div></div>
   ${L.m.map(x=>`<div class="fr2${x.st==='in'?'':' dim'}">${ringAv(x.look,36)}<div class="fi"><b>${nameH(x.name,x.look)}</b><span class="st">${x.st==='in'?(x.name===L.hostName?'Host':'Joined'):x.st==='off'?'Invited · offline':'Invite sent…'}</span></div>${L.host?`<div class="fa"><button class="ghost sm" data-lkick="${esc(x.name)}">Remove</button></div>`:''}</div>`).join('')}</div>
-  ${(L.mode==='party'||L.mode==='royale')&&L.host?`<label class="tog"><input type="checkbox" id="lfill" ${L.fill?'checked':''}> Fill empty spots with bots (up to ${L.mode==='party'?8:100} players)</label>`:''}</div>
+  ${(L.mode==='party'||L.mode==='royale')&&L.host?`<label class="tog"><input type="checkbox" id="lfill" ${L.fill?'checked':''}> Fill empty spots (up to ${L.mode==='party'?8:100} players)</label>`:''}</div>
   ${L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,32)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} ${L.net?'starts the game when everyone\'s in.':'will start the game in a few seconds.'}</p></div>`}</div>
   <div class="btns">${L.host?`<button class="mega" id="lstart" ${ok?'':'disabled'}>Start ${LMODES[L.mode]}</button>`:''}<button class="ghost" id="lleave">${L.host?'Close lobby':'Leave lobby'}</button></div></div>`;
 }
@@ -2490,9 +2490,9 @@ function mpMatchmake(k,cb){
   const c=RT_OF[k],me=rt(c),ov=$('#ov'),duo=MP_CAP[k]===2,total=MP_CAP[k];let closed=false;ov.hidden=false;
   const paint=s=>{
     const opp=s.f&&s.f.ps.find(p=>p.id!==mpId()),live=s.f?s.f.ps.length:0;
-    const h2=s.f?(duo?(opp?'Live match found':'Match found'):`${plural(live,'live player')} in · filling to ${total}`):duo?'Finding an opponent':`Finding players · ${s.n} searching`;
-    const p=s.f?(duo?(opp?`You're up against a live player.`:'No live player came up in time, so a bot matched to your rating steps in.'):`Bots matched to your rating fill the other ${total-live} spots.`):`${RT_NAME[c]} rating ${me}. Live players get first pick. ${s.n>1?`${plural(s.n,'player')} searching now. `:''}Bots fill any empty spots in ${s.left}s.`;
-    ov.innerHTML=`<div class="ovb mm"><div class="vs"><div>${ringAv(myLook(),84)}<b>${nameH(P.name,myLook())}</b><span class="num">${me}${prov(c)?'?':''}</span>${badge(me)}</div>${duo?`<i>vs</i><div>${opp?ringAv(opp.look,84)+`<b>${nameH(opp.name,opp.look)}</b><span class="num">${opp.r}</span>${badge(opp.r)}`:s.f?'<div class="q">?</div><b>Bot opponent</b><span>&nbsp;</span>':'<div class="q">?</div><b>Searching</b><span>&nbsp;</span>'}</div>`:''}</div>
+    const h2=s.f?(duo?'Match found':`Lobby full · ${total} traders`):duo?'Finding an opponent':'Finding players';
+    const p=s.f?'Get ready.':`${RT_NAME[c]} rating ${me}. Matching you with traders near your rating.`;
+    ov.innerHTML=`<div class="ovb mm"><div class="vs"><div>${ringAv(myLook(),84)}<b>${nameH(P.name,myLook())}</b><span class="num">${me}${prov(c)?'?':''}</span>${badge(me)}</div>${duo?`<i>vs</i><div>${opp?ringAv(opp.look,84)+`<b>${nameH(opp.name,opp.look)}</b><span class="num">${opp.r}</span>${badge(opp.r)}`:s.f?'<div class="q">?</div><b>Opponent</b><span>&nbsp;</span>':'<div class="q">?</div><b>Searching</b><span>&nbsp;</span>'}</div>`:''}</div>
     <h2>${h2}</h2><p class="st">${p}</p>${s.f?'':'<button class="ghost" id="mmx">Cancel</button>'}</div>`;
     const x=$('#mmx');if(x)x.onclick=()=>{closed=true;mpQueueLeave();ov.hidden=true}};
   paint({n:1,left:MP_WAIT[k]});
@@ -2696,14 +2696,14 @@ function netLobbyStart(L){
 }
 function netLobbyGo(L,f){
   netLobbyClose();if(f.host!==mpId()&&!gate(f.k,()=>{})){socMsg='';if(onSocLobby())renderSocial();return}
-  const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="ovb mm"><h2>Starting ${LMODES[f.k]}</h2><p class="st">${plural(f.ps.length,'live player')} in this private game.</p></div>`;
+  const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="ovb mm"><h2>Starting ${LMODES[f.k]}</h2><p class="st">Get ready.</p></div>`;
   mpJoin(f,mm=>{ov.hidden=true;start(f.k,mm)},()=>{ov.innerHTML='<div class="ovb"><h2>Couldn\'t connect to the game</h2><p class="st">Check your connection and try again.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true});
 }
 function mpReady(){
   setBtns(false);
   if(G.m.trivia){$('#qcat').textContent='Get ready';$('#qtext').textContent='The first question is on its way.';$('#opts').innerHTML=''}
   else{const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);G.view=null}
-  setVerdict('Get ready','ok',G.mm.humans>1?`${plural(G.mm.humans,'live player')} in this match`:'First one is coming up');
+  setVerdict('Get ready','ok','First one is coming up');
   updateHud();renderSide();renderPUBar();
 }
 function mpNote(g){const h=g.mm.humans||1,t=g.net.roster.length;return h>1?`${plural(h-1,'other live player')} in this match${t>h?`, and bots matched to your rating filled the other ${plural(t-h,'spot')}`:''}.`:'No other live players were searching just then, so bots matched to your rating filled the match.'}
