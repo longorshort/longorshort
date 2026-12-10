@@ -835,7 +835,9 @@ function demoLoop(){
 
 /* ---------- screens ---------- */
 let G=null,TICK=0;
-function show(id){if(typeof BG3!=='undefined'&&BG3)BG3.slow(id==='game');if(id!=='avatar'&&typeof AV3!=='undefined'&&AV3)AV3.stopLive();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('#menuBtn').hidden=id!=='game';$('#tabs').hidden=id==='game';for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===id||(id==='result'&&b.dataset.tab==='home'));window.scrollTo(0,0)}
+/* virtual page views: each screen switch counts as its own page in Vercel Analytics (no reload, no URL change) */
+let PV_LAST='';const PV_NAMES={home:'',pass:'battle-pass',board:'leaderboard',tools:'pro-tools',spec:'spectate'};function trackView(id){const k=(id==='game'||id==='result')&&typeof G!=='undefined'&&G&&G.k?'/'+(id==='game'?'play':'result')+'/'+G.k:'/'+(PV_NAMES[id]??id);if(k===PV_LAST)return;PV_LAST=k;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};try{window.va('pageview',{route:k,path:k})}catch(e){}}
+function show(id){trackView(id);if(typeof BG3!=='undefined'&&BG3)BG3.slow(id==='game');if(id!=='avatar'&&typeof AV3!=='undefined'&&AV3)AV3.stopLive();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('#menuBtn').hidden=id!=='game';$('#tabs').hidden=id==='game';for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===id||(id==='result'&&b.dataset.tab==='home'));window.scrollTo(0,0)}
 function toMenu(){stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);show('home');renderHome();demoLoop()}
 $('#menuBtn').onclick=toMenu;
 
@@ -2727,9 +2729,9 @@ function mpHash(){const x=/^#lobby-([A-Za-z0-9]{5})$/.exec(location.hash);if(!x|
 })();
 
 document.addEventListener('click',e=>{const f=e.target.closest('[data-foot]');if(f){e.preventDefault();go(f.dataset.foot);scrollTo(0,0)}});
-if(/(^|\.)longorshort\.win$|\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
+if(/(^|\.)longorshort\.win$|\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.dataset.disableAutoTrack='1';sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
 if(/^#ref-[a-z0-9]+$/.test(location.hash)&&location.hash.slice(5)!==P.ref&&!P.invitedBy){P.invitedBy=location.hash.slice(5);saveP();setTimeout(()=>toast(`<div><b>You were invited by a friend</b><span>Finish your first game and you both get 20,000 t-bits</span></div>`),1200)}
-checkSeason();renderHome();applySkin(store.get('skin','floor'));setBits(0);refreshAv();setTimeout(checkLogin,900);
+trackView('home');checkSeason();renderHome();applySkin(store.get('skin','floor'));setBits(0);refreshAv();setTimeout(checkLogin,900);
 fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d.map(decode);if($('#home').classList.contains('on'))renderHome();$('#dataNote').textContent='Charts are real daily and weekly prices: 43 big US companies, 6 indexes, Bitcoin and crypto stocks, 8 forex pairs, 10 meme stocks and 53 famous market moments. Names and dates stay hidden until you call it.'}).catch(()=>{$('#dataNote').textContent='Real price data could not load, so charts are simulated for now.'}).finally(()=>{demoLoop();mpHash()});
 addEventListener('hashchange',()=>{if(DATA)mpHash()});
 document.fonts&&document.fonts.ready.then(()=>{if(demo.v)drawChart(demo.cv,demo.v)});
