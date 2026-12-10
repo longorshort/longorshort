@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;color:#eef0e6;font-family:"Chakra Petch",sans-serif;background:radial-gradient(800px 500px at 85% 20%,#1f5a3e 0,transparent 60%),radial-gradient(700px 500px at 0% 100%,#3a1a5a 0,transparent 60%),#0b1a14}
+.brand{position:absolute;left:56px;top:44px;display:flex;align-items:center;gap:14px;font:400 34px "Bungee";}
+.brand svg{width:64px;height:64px}.brand i{font-style:normal;color:#ffcc2e;font-size:.7em}
+.txt{position:absolute;left:56px;top:150px;width:540px}
+.k{font:700 24px "Chakra Petch";color:#ffcc2e;text-transform:uppercase;letter-spacing:.08em}
+h1{font:400 58px/1.05 "Bungee";margin:14px 0 16px;color:#fff;text-shadow:0 0 30px #22c06e66}
+.s{font:700 28px "Chakra Petch";color:#bfd3c5}
+.ch{position:absolute;right:48px;top:110px;width:560px;height:380px;background:#08140fcc;border:2px solid #2d5440;border-radius:20px;padding:0;box-shadow:0 30px 80px #000a,0 0 60px #22c06e22;overflow:hidden}
+.ch svg{width:100%;height:100%}
+.gl{stroke:rgba(239,233,218,.07)}.u line,.u rect{stroke:#22c06e;fill:#22c06e}.d line,.d rect{stroke:#ef4d45;fill:#ef4d45}
+.zone{fill:rgba(239,233,218,.07);stroke:rgba(239,233,218,.35);stroke-dasharray:8 8;stroke-width:2}
+.q{fill:#ffcc2e;font:400 90px "Bungee";text-anchor:middle;dominant-baseline:central}
+.entry{stroke:#efe9da;stroke-dasharray:5 5;opacity:.6}
+.btns{position:absolute;left:56px;bottom:56px;display:flex;gap:16px}
+.btns b{font:400 30px "Bungee";padding:14px 26px;border-radius:16px;color:#fff}
+.btns .l{background:linear-gradient(180deg,#36d985,#169a52);box-shadow:0 6px 0 #0b5c30}
+.btns .sh{background:linear-gradient(180deg,#ff6b63,#c9302a);box-shadow:0 6px 0 #7a1712}
+.url{position:absolute;right:56px;bottom:40px;font:700 26px "Chakra Petch";color:#8fa597}
+body.home h1{font-size:76px}

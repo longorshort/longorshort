@@ -5,8 +5,11 @@ Chart-calling game at https://longorshort.win
 - `index.html`, `data.json`, `three.min.js`, `supabase.js`: the game (static)
 - `api/`: Vercel functions (`checkout`, `stripe-webhook`, `config`)
 - `lib/`: price catalog and Supabase helpers
-- `supabase/schema.sql`: run once in the Supabase SQL editor
+- `supabase/schema.sql`, then `supabase/02_multiplayer.sql`: run once each in the Supabase SQL editor (`supabase/events.sql` adds the usage events table for the growth tracker)
+- Multiplayer runs over Supabase Realtime (no extra server): players queue on a presence channel, lobbies wait 10s (duels) or 15s (Battle Royale, Trivia Party) for live players, then bots fill the rest. One player hosts each match and the next live player takes over if they leave. Ratings are saved by `report_result` in `02_multiplayer.sql`.
 - `terms.html`, `privacy.html`: legal pages
+- SEO pages: `stock-market-game.html`, `guess-the-chart.html`, `trading-game.html`, `candlestick-game.html`, `moments.html` and `moments/*.html` (one per famous moment), plus `sitemap.xml`, `robots.txt` and the preview images in `og/`. They are generated: edit `scripts/seo-copy.mjs` (page copy) or MOMENTS in `index.html`, then run `node scripts/build-seo.mjs` (needs Playwright for the images) and commit the output.
+- Challenge links: `/c/<mode>/<seed>?s=..&n=..` (`api/challenge.js`) gives link previews a score card from `/api/og` and opens the same charts in the game. Game links: `/#play?m=<mode>&cat=<category>&mo=<moment-slug>`.
 
 Vercel environment variables:
 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL`

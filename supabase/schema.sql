@@ -49,3 +49,20 @@ grant select, insert, update, delete on public.saves to service_role;
 grant select, insert, update, delete on public.purchases to service_role;
 grant select, insert, update on public.saves to authenticated;
 grant select on public.purchases to authenticated;
+
+-- Usage events for the growth tracker (same as supabase/events.sql)
+create table if not exists public.events (
+  id bigint generated always as identity primary key,
+  kind text not null check (kind in ('game','paywall')),
+  mode text check (char_length(mode) <= 24),
+  anon_id text check (char_length(anon_id) <= 64),
+  user_id uuid references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists events_created_idx on public.events (created_at);
+alter table public.events enable row level security;
+drop policy if exists "log own events" on public.events;
+create policy "log own events" on public.events for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+grant insert on public.events to anon, authenticated;
+grant select, insert, update, delete on public.events to service_role;
