@@ -611,6 +611,7 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 .sk button.cfm{background:linear-gradient(180deg,#fff27a,#ffb020);color:#2a1400;box-shadow:0 3px 0 #9a5a00,0 0 16px rgba(255,190,40,.6)}
 .shd button{margin-top:4px;padding:8px 14px;border-radius:10px;font-weight:800;color:#2a1400;background:linear-gradient(180deg,#fff27a,#ffb020);box-shadow:0 3px 0 #9a5a00}
 @media(max-width:760px){.tabs button[data-tab=home]{order:-2}.tabs button.shopT{order:-1;margin-left:8px}}
+.otag{display:inline-block;font:700 10px/1 var(--disp),sans-serif;letter-spacing:.06em;padding:3px 6px;border-radius:6px;vertical-align:middle;margin-left:4px}.otag.live{background:#19c37d;color:#04140c}.otag.bot{background:#3a3f4b;color:#c9ced8}
 </style><style id="fx"></style><script src="sfx.js" defer></script></head><body><canvas id="bg3" aria-hidden="true"></canvas>
 <header class="top">
   <div class="logo"><svg class="mark" viewBox="-120 -124 240 248" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb2"/><stop offset="1" stop-color="#16b45a"/></linearGradient><linearGradient id="hdr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a8a"/><stop offset="1" stop-color="#e0303a"/></linearGradient><linearGradient id="hda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".5" stop-color="#ffcc2e"/><stop offset="1" stop-color="#ff9a1a"/></linearGradient><filter id="hdgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M0,-118 L102,-60 L102,60 L0,118 L-102,60 L-102,-60Z" fill="#0b2418" stroke="url(#hda)" stroke-width="10"/><path d="M0,-98 L84,-50 L84,50 L0,98 L-84,50 L-84,-50Z" fill="none" stroke="#ffe14d44" stroke-width="2"/><g transform="rotate(-32)" filter="url(#hdgl)"><rect x="-5" y="-92" width="10" height="184" rx="5" fill="#7dffb2"/><rect x="-24" y="-58" width="48" height="104" rx="8" fill="url(#hdg)" stroke="#063" stroke-width="3"/></g><g transform="rotate(32)" filter="url(#hdgl)"><rect x="-5" y="-92" width="10" height="184" rx="5" fill="#ff9a8a"/><rect x="-24" y="-46" width="48" height="104" rx="8" fill="url(#hdr)" stroke="#600" stroke-width="3"/></g></svg><span class="lt"><b class="l1">Long</b><b class="l2">or</b><b class="l3">Short</b></span></div>
@@ -846,9 +847,9 @@ function start(k,mm){
   G={mm,k,m,round:0,score:0,correct:0,calls:0,times:[],lives:m.lives||0,tape:[],over:false,net:mm&&mm.net||null,last:performance.now()};
   if(m.clock)G.clockLeft=m.clock*1000;
   if(m.daily){G.dch=dailyCharts();G.day=dk()}
-  if(m.opp){const o=mm.opp;G.opp={id:o.id,name:o.name,look:o.look,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
-  if(m.royale){G.players=[{id:G.net?G.net.me:'me',name:'You',you:true,lives:3,skill:0}];mm.lobby.forEach(o=>G.players.push({id:o.id,name:o.name,rating:o.rating,lives:3,skill:o.sk??(accFor(o.rating)-rnd(.02,.08))}))}
-  if(m.trivia){G.qs=G.net?mpQs(G.net.seed):pickQs(10);if(m.party){G.bots=[];mm.lobby.forEach(o=>G.bots.push({id:o.id,name:o.name,rating:o.rating,acc:o.sk??Math.min(.92,accFor(o.rating)+rnd(-.08,.08)),score:0,correct:0}))}}
+  if(m.opp){const o=mm.opp;G.opp={id:o.id,h:o.h,name:o.name,look:o.look,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
+  if(m.royale){G.players=[{id:G.net?G.net.me:'me',name:'You',you:true,lives:3,skill:0}];mm.lobby.forEach(o=>G.players.push({id:o.id,h:o.h,name:o.name,rating:o.rating,lives:3,skill:o.sk??(accFor(o.rating)-rnd(.02,.08))}))}
+  if(m.trivia){G.qs=G.net?mpQs(G.net.seed):pickQs(10);if(m.party){G.bots=[];mm.lobby.forEach(o=>G.bots.push({id:o.id,h:o.h,name:o.name,rating:o.rating,acc:o.sk??Math.min(.92,accFor(o.rating)+rnd(-.08,.08)),score:0,correct:0}))}}
   $('#chartArea').hidden=!!m.trivia;$('#qbox').hidden=!m.trivia;
   $('#gwrap').className='gwrap'+(m.opp||m.royale||m.party?'':' solo');
   show('game');
@@ -966,15 +967,15 @@ function renderSide(){
   const s=$('#side'),m=G.m;
   if(m.k==='h2h'||m.k==='flashvs'){
     const oppState=!G.oppDone?'Thinking…':G.revealing?(G.oppDir==='long'?'Called <b class="up">Long</b>':'Called <b class="dn">Short</b>'):'Locked in';
-    s.innerHTML=`<h3>${m.k==='flashvs'?'Flash duel':'Head to head'}</h3><div class="row me"><span class="pl">${ringAv(myLook(),32)}<span>${nameH(P.name,myLook())}<br>${badge(rt('versus'))}</span></span><span class="num">${G.score}</span></div><div class="row"><span class="pl">${ringAv(G.opp.look,32)}<span>${nameH(G.opp.name,G.opp.look)}<br>${badge(G.opp.rating)} <span class="st">${oppState}</span></span></span><span class="num">${G.opp.score}</span></div><p class="st">Same chart for both of you. Right calls score 100 plus up to 100 for speed.</p>`;
+    s.innerHTML=`<h3>${m.k==='flashvs'?'Flash duel':'Head to head'}</h3><div class="row me"><span class="pl">${ringAv(myLook(),32)}<span>${nameH(P.name,myLook())}<br>${badge(rt('versus'))}</span></span><span class="num">${G.score}</span></div><div class="row"><span class="pl">${ringAv(G.opp.look,32)}<span>${nameH(G.opp.name,G.opp.look)}${otag(G.opp)}<br>${badge(G.opp.rating)} <span class="st">${oppState}</span></span></span><span class="num">${G.opp.score}</span></div><p class="st">Same chart for both of you. Right calls score 100 plus up to 100 for speed.</p>`;
   }else if(m.k==='duel'){
-    s.innerHTML=`<h3>Survival duel</h3><div class="row me"><span>You<br><span class="st">${G.score} right</span></span>${dots(G.lives,3)}</div><div class="row"><span class="pl">${ringAv(G.opp.look,32)}<span>${esc(G.opp.name)} <span class="st">${G.opp.rating}</span><br><span class="st">${G.opp.correct} right</span></span></span>${dots(G.opp.lives,3)}</div><p class="st">Each of you gets a different chart every round.</p>`;
+    s.innerHTML=`<h3>Survival duel</h3><div class="row me"><span>You<br><span class="st">${G.score} right</span></span>${dots(G.lives,3)}</div><div class="row"><span class="pl">${ringAv(G.opp.look,32)}<span>${esc(G.opp.name)}${otag(G.opp)} <span class="st">${G.opp.rating}</span><br><span class="st">${G.opp.correct} right</span></span></span>${dots(G.opp.lives,3)}</div><p class="st">Each of you gets a different chart every round.</p>`;
   }else if(m.royale){
     const left=G.players.filter(p=>p.lives>0).length;
-    s.innerHTML=`<h3>Lobby</h3><div class="big num">${left}<span class="st"> / ${G.players.length} alive</span></div><div class="row"><span>Your hearts</span>${hearts(G.players[0].lives,3)}</div><div class="grid100">${G.players.map(p=>`<i class="${p.lives===0?'d':p.lives===1?'h':p.lives===2?'h2':''}${p.you?' me':''}" title="${esc(p.name)}"></i>`).join('')}</div><p class="st">Bright squares have 3 hearts, dimmer ones have 2 or 1. Your square is outlined. This round's clock: ${G.lim}s.</p>`;
+    s.innerHTML=`<h3>Lobby</h3><div class="big num">${left}<span class="st"> / ${G.players.length} alive</span></div><div class="row"><span>Your hearts</span>${hearts(G.players[0].lives,3)}</div><div class="grid100">${G.players.map(p=>`<i class="${p.lives===0?'d':p.lives===1?'h':p.lives===2?'h2':''}${p.you?' me':''}" title="${esc(p.name)}"></i>`).join('')}</div>${OTAG()?`<p class="st">Live players: ${G.players.filter(p=>p.h&&!p.you).map(p=>esc(p.name)+(p.lives?'':' (out)')).join(', ')||'none, all bots'}</p>`:''}<p class="st">Bright squares have 3 hearts, dimmer ones have 2 or 1. Your square is outlined. This round's clock: ${G.lim}s.</p>`;
   }else if(m.party){
     const rows=[{name:'You',score:G.score,me:1},...G.bots].sort((a,b)=>b.score-a.score);
-    s.innerHTML=`<h3>Scoreboard</h3>`+rows.map((r,i)=>`<div class="row${r.me?' me':''}"><span>${i+1}. ${esc(r.name)}</span><span class="num">${r.score}</span></div>`).join('');
+    s.innerHTML=`<h3>Scoreboard</h3>`+rows.map((r,i)=>`<div class="row${r.me?' me':''}"><span>${i+1}. ${esc(r.name)}${r.me?'':otag(r)}</span><span class="num">${r.score}</span></div>`).join('');
   }else if(m.trivia){
     s.innerHTML=`<h3>This run</h3><div class="row"><span>Right</span><span class="num">${G.correct}/${G.calls}</span></div><div class="row"><span>Score</span><span class="num">${G.score}</span></div>`;
   }else{
@@ -1004,7 +1005,7 @@ function finish(){
     S('Place',`#${G.place}`);S('Rounds survived',G.players[0].lives?G.round:G.round-1);S('Hit rate',acc+'%');nb=saveBest(m.k,G.place,`#${G.place} of ${G.players.length}`,true);
   }
   else if(m.trivia&&!m.party){title=`${G.correct}/10 right`;sub=`${G.score} points.`;S('Score',G.score);S('Right',`${G.correct}/10`);S('Avg time on right answers',avg);nb=saveBest(m.k,G.score,`${G.score} pts`)}
-  else if(m.party){const rows=[{name:'You',score:G.score,correct:G.correct,me:1},...G.bots].sort((a,b)=>b.score-a.score),rk=rows.findIndex(r=>r.me)+1;pr.rank=rk;title=rk===1?'You win the room':`#${rk} of ${rows.length}`;sub=`${G.correct}/10 right, ${G.score} points.`;table=`<table><thead><tr><th>#</th><th>Player</th><th class="r">Right</th><th class="r">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="r num">${r.correct}</td><td class="r num">${r.score}</td></tr>`).join('')}</tbody></table>`;nb=saveBest(m.k,rows.length+1-rk,`#${rk} of ${rows.length}`)}
+  else if(m.party){const rows=[{name:'You',score:G.score,correct:G.correct,me:1},...G.bots].sort((a,b)=>b.score-a.score),rk=rows.findIndex(r=>r.me)+1;pr.rank=rk;title=rk===1?'You win the room':`#${rk} of ${rows.length}`;sub=`${G.correct}/10 right, ${G.score} points.`;table=`<table><thead><tr><th>#</th><th>Player</th><th class="r">Right</th><th class="r">Score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.me?'':otag(r)}</td><td class="r num">${r.correct}</td><td class="r num">${r.score}</td></tr>`).join('')}</tbody></table>`;nb=saveBest(m.k,rows.length+1-rk,`#${rk} of ${rows.length}`)}
   const mp=!(m.opp||m.royale||m.party)?'':`<div class="mp">${G.net?mpNote(G):'Opponents were bots matched to your rating.'}</div>`;
   let rc=null;const c=G.mm&&G.mm.private?null:RT_OF[m.k];
   let rS=0,rO=0;
@@ -1024,6 +1025,9 @@ function finish(){
 /* ---------- t-bits wallet ---------- */
 const COIN='<svg class="coin" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#f5c542"/><circle cx="10" cy="10" r="6.5" fill="none" stroke="#a8791a" stroke-width="1.5"/><path d="M7 7h6M10 7v7" stroke="#7a5510" stroke-width="2" stroke-linecap="round"/></svg>';
 const nf=n=>Math.round(n).toLocaleString('en-US');
+/* owner-only: tag each opponent as a live player or a bot. Everyone else sees nothing. */
+function OTAG(){return !!window.LOS_OWNER}
+function otag(p){return OTAG()?(p&&p.h?' <span class="otag live">LIVE</span>':' <span class="otag bot">BOT</span>'):''}
 function setBits(add){const b=store.get('bits',0)+add;store.set('bits',b);$('#bitsN').textContent=nf(b);if(add){const e=$('#bits');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}return b}
 const PAY={
   classic:'250 t-bits per finish, up to 500 with an S grade',strikes:'15 t-bits per right call',trial:'15 t-bits per right call',
@@ -1174,7 +1178,7 @@ function renderBoard(){
   const [lab,f,fm]=CATS[boardCat],rows=[...BOARDf(),...(boardCat==='rating'?realBoard():[]),me].sort((a,b)=>f(b)-f(a)),pos=rows.findIndex(x=>x.me)+1;
   $('#lbBox').innerHTML=`<h1 class="pt">Leaderboard</h1><p class="lead">You're #${pos} of ${rows.length} for ${lab.toLowerCase()}. Live players and bot traders share the board.</p>
   <div class="chips">${Object.entries(CATS).map(([k,[l]])=>`<button data-cat="${k}" class="${k===boardCat?'on':''}">${l}</button>`).join('')}</div>
-  <table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">${lab}</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.look,28)}<span>${nameH(x.name,x.look)}${x.title?` <span class="st">${esc(x.title)}</span>`:''}${x.me?' <span class="st">(you)</span>':''}</span></td><td class="r num">${boardCat==='rating'?badge(x.rating)+' ':''}${fm(f(x))}</td></tr>`).join('')}</tbody></table>`;
+  <table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">${lab}</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.look,28)}<span>${nameH(x.name,x.look)}${x.me?'':otag({h:x.real})}${x.title?` <span class="st">${esc(x.title)}</span>`:''}${x.me?' <span class="st">(you)</span>':''}</span></td><td class="r num">${boardCat==='rating'?badge(x.rating)+' ':''}${fm(f(x))}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#lbBox').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){boardCat=b.dataset.cat;renderBoard()}});
 
@@ -2363,7 +2367,7 @@ function acctDlg(){
 let OWNER=null;
 async function authHdr(){const {data:{session}}=await SB.auth.getSession();return {'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)}}
 async function isOwner(){if(!SB||!USER)return false;if(OWNER&&OWNER.id===USER.id)return OWNER.ok;
-  try{const j=await (await fetch('/api/owner',{headers:await authHdr()})).json();OWNER={id:USER.id,ok:!!j.owner}}catch(e){return false}return OWNER.ok}
+  try{const j=await (await fetch('/api/owner',{headers:await authHdr()})).json();OWNER={id:USER.id,ok:!!j.owner};window.LOS_OWNER=OWNER.ok}catch(e){return false}return OWNER.ok}
 const OWNER_ITEMS=[['starter','Starter Pack'],['adfree10','10 ad-free games'],['lifetime','Lifetime membership'],['pass_s1','Premium Battle Pass']];
 function ownerDlg(){
   const ov=$('#ov');ov.hidden=false;
@@ -2422,7 +2426,7 @@ async function waitForPaid(){
   ov.innerHTML='<div class="ovb"><h2>Almost there</h2><p class="st">Your payment went through. It can take a minute to show up; it will be added the next time the game loads.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true;
 }
 if(SB){
-  SB.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;renderAcct();
+  SB.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;renderAcct();if(!USER)window.LOS_OWNER=false;else if(USER.id!==was)setTimeout(isOwner,0);
     if(USER&&USER.id!==was)setTimeout(async()=>{await pullSave();await claimPurchases();await syncRatings()},0)});
   setInterval(()=>pushSave(),20000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pushSave()});
