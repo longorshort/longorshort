@@ -2002,7 +2002,7 @@ function linkHash(){
   const m=MODES[q.get('m')]&&!MODES[q.get('m')].hide?q.get('m'):null,cat=CATS2[q.get('cat')]?q.get('cat'):null,mo=q.get('mo')&&MOMENTS.some(o=>moSlug(o)===q.get('mo'))?q.get('mo'):null;
   const seed=parseInt(q.get('seed')||'',36),k=m||'classic';
   const C={seed:SEEDED[k]&&seed>0?seed>>>0:0,cat,mo};
-  const run=()=>{if(!$('#ov').hidden||!(P.login&&P.login.last===dk())){setTimeout(run,700);return}
+  const run=()=>{if(!$('#ov').hidden||document.querySelector('.agegate')||!(P.login&&P.login.last===dk())){setTimeout(run,700);return}
   if(x[1]==='ch'&&q.get('s')!=null){
     C.s=Math.max(0,parseInt(q.get('s'),10)||0);C.n=(q.get('n')||'Your friend').slice(0,20);
     const ov=$('#ov'),nm=esc(C.n),mn=MODES[k].name,exact=!!C.seed;
