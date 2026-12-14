@@ -22,7 +22,7 @@ async function priceFor(sku) {
 export async function POST(request) {
   try {
     const { sku } = await request.json().catch(() => ({}));
-    if (!CATALOG[sku]) return json({ error: 'Unknown item' }, 400);
+    if (!CATALOG[sku] || CATALOG[sku].retired) return json({ error: 'Unknown item' }, 400);
     const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const user = await userFromToken(token);
     if (!user?.id) return json({ error: 'Sign in first' }, 401);
