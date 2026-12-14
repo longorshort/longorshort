@@ -2323,7 +2323,6 @@ const isLive=id=>!!(PM[id]&&PM[id].live);
 const codeB=(id,label)=>{const pt=PM[id];return pt&&pt.live&&pt.code?`<button class="ghost sm pcode" data-code="${pt.code}">${label}</button>`:''};
 const PARTNERS=[
  {id:'ftmo',cat:'Prop firms',name:'FTMO',tag:'Pass the FTMO Challenge and trade an FTMO account up to $200K. Keep up to 90% of the rewards.',code:'',deal:'Start with a free trial',url:'https://join.ftmo.com/ilTbcNVwWUALiGmNmqWl',col:'#1fb8ff',ic:'🏆',live:1},
- {id:'prop1',cat:'Prop firms',name:'Prop Firm Partner A',tag:'Get funded up to $100K. Pass the challenge, keep up to 90% of profits.',code:'LOS20',deal:'20% off any challenge',url:'https://example.com/prop-firm-a',col:'#22c06e',ic:'🏆'},
  {id:'prop2',cat:'Prop firms',name:'Prop Firm Partner B',tag:'One-step evaluation with no time limit.',code:'LOS15',deal:'15% off plus a free retry',url:'https://example.com/prop-firm-b',col:'#4ea3ff',ic:'💼'},
  {id:'chart1',cat:'Charting',name:'TradingView',tag:'The charts traders use everywhere. Indicators, alerts and screeners on every device.',code:'',deal:'Free plan, plus a free trial of paid plans',url:'https://www.tradingview.com/?aff_id=1177377',col:'#2962ff',ic:'📈',live:1},
  {id:'trendspider',cat:'Charting',name:'TrendSpider',tag:'Automated trendlines, pattern recognition, scanners and strategy backtesting.',code:'',deal:'Start with a trial',url:'https://trendspider.com?_go=michaelkruizenga',col:'#ff7a1a',ic:'📊',live:1},
@@ -2332,7 +2331,7 @@ const PARTNERS=[
  {id:'edu1',cat:'Journals and education',name:'Trading Course Partner',tag:'Price action from beginner to pro.',code:'LOSLEARN',deal:'First module free',url:'https://example.com/course',col:'#7df9ff',ic:'🎓'}
 ];
 const REWARDED=[{p:'broker1',t:'Open and fund an account',bits:50000},{p:'chart1',t:'Start a free trial',bits:30000},{p:'journal1',t:'Create a free account',bits:15000}];
-const SPONSOR={p:'prop1',prize:'A free $50K funded challenge',runner:'2nd to 5th win 25,000 t-bits'};
+const SPONSOR={p:'ftmo',prize:'1st wins 50,000 t-bits',runner:'2nd to 5th win 25,000 t-bits'};
 const PM=Object.fromEntries(PARTNERS.map(x=>[x.id,x]));
 /* time-limited partner sale. Shows on Pro Tools and on the partner's card until ends, then hides itself */
 const PROMO={p:'trendspider',ends:'2026-12-14T07:59:00Z',kick:'Fed Week sale · ends Sunday',head:'TrendSpider: 10-day trial for $1',sub:'Plus up to 62% off annual plans.'};
@@ -2353,7 +2352,7 @@ function strongOffer(m,pr){
   else if(pr.res==='You win')head='You beat a real-rated rival.';
   else if(G.calls>=5&&acc>=.7)head=`You called ${G.correct} of ${G.calls} right.`;
   if(!head)return '';
-  return offerCard('prop1','result_strong',head+' Try it with a funded account?','20% off any challenge with code LOS20');
+  return offerCard('ftmo','result_strong',head+' Ready for the FTMO Challenge?','Start with a free trial');
 }
 
 /* ---------- Pro Tools page ---------- */
@@ -2361,7 +2360,7 @@ const testBuy=(title,usd,ok)=>{const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<
 function tourney(){if(!P.tour||P.tour.wk!==WEEK())P.tour={wk:WEEK(),best:0,games:0};return P.tour}
 function tourBoard(){const r=mulberry(hashS('tour'+WEEK())),h=Math.max(1,hrs()),pl=PLf(),rows=[];const n=Math.min(40,Math.floor(8+h/4));for(let i=0;i<n;i++){const p=pl[Math.floor(r()*pl.length)];if(rows.find(x=>x.p===p))continue;rows.push({p,best:Math.max(1,Math.floor(1+r()*r()*r()*40))})}const t=tourney();if(t.best)rows.push({p:{name:P.name,look:myLook()},best:t.best,me:1});return rows.sort((a,b)=>a.best-b.best)}
 function tourCard(full){const t=tourney(),sp=PM[SPONSOR.p],b=tourBoard(),pos=b.findIndex(x=>x.me)+1;
-  return `<div class="tour" style="--oc:${sp.col}"><div class="tl"><span class="kick">Weekly tournament · ends in ${hm(weekLeft())}</span><h2>Prop Firm Royale</h2><p>Sponsored by <b>${esc(sp.name)}</b>. Every Battle Royale you play this week counts, and your best finish is your score.</p><p class="prize">🏆 ${esc(SPONSOR.prize)}<br><span class="st">${esc(SPONSOR.runner)}</span></p><div class="btns"><button class="mega" data-tplay="1">Play Battle Royale</button>${affA(SPONSOR.p,'tournament','About the sponsor','ghost sm')}</div></div>
+  return `<div class="tour" style="--oc:${sp.col}"><div class="tl"><span class="kick">Weekly tournament · ends in ${hm(weekLeft())}</span><h2>Prop Firm Royale</h2><p>Featuring <b>${esc(sp.name)}</b>. Every Battle Royale you play this week counts, and your best finish is your score.</p><p class="prize">🏆 ${esc(SPONSOR.prize)}<br><span class="st">${esc(SPONSOR.runner)}</span></p><div class="btns"><button class="mega" data-tplay="1">Play Battle Royale</button>${affA(SPONSOR.p,'tournament',`Try ${esc(sp.name)}`,'ghost sm')}</div></div>
   <div class="tr2"><div class="row"><span>Your best</span><b>${t.best?'#'+t.best:'Not entered'}</b></div><div class="row"><span>Your standing</span><b>${pos?'#'+pos+' of '+b.length:'—'}</b></div><div class="row"><span>Games this week</span><b>${t.games}</b></div>${full?`<table class="lb"><tbody>${b.slice(0,8).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.p.look,22)}<span>${nameH(x.p.name,x.p.look)}</span></td><td class="r num">#${x.best}</td></tr>`).join('')}</tbody></table>`:''}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-tplay]'))start('royale')});
 function promoCard(){const pt=PM[PROMO.p];return `<div class="promo" style="--oc:${pt.col}"><div class="oi big">${pt.ic}</div><div class="ot"><span class="kick">${esc(PROMO.kick)}</span><b>${esc(PROMO.head)}</b><span>${esc(PROMO.sub)}</span></div>${affA(PROMO.p,'promo','Grab the deal')}</div>`}
