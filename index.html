@@ -2322,6 +2322,7 @@ const SOON=(cls='primary sm')=>`<span class="${cls} soon" aria-disabled="true">C
 const isLive=id=>!!(PM[id]&&PM[id].live);
 const codeB=(id,label)=>{const pt=PM[id];return pt&&pt.live&&pt.code?`<button class="ghost sm pcode" data-code="${pt.code}">${label}</button>`:''};
 const PARTNERS=[
+ {id:'ftmo',cat:'Prop firms',name:'FTMO',tag:'Pass the FTMO Challenge and trade an FTMO account up to $200K. Keep up to 90% of the rewards.',code:'',deal:'Start with a free trial',url:'https://join.ftmo.com/ilTbcNVwWUALiGmNmqWl',col:'#1fb8ff',ic:'🏆',live:1},
  {id:'prop1',cat:'Prop firms',name:'Prop Firm Partner A',tag:'Get funded up to $100K. Pass the challenge, keep up to 90% of profits.',code:'LOS20',deal:'20% off any challenge',url:'https://example.com/prop-firm-a',col:'#22c06e',ic:'🏆'},
  {id:'prop2',cat:'Prop firms',name:'Prop Firm Partner B',tag:'One-step evaluation with no time limit.',code:'LOS15',deal:'15% off plus a free retry',url:'https://example.com/prop-firm-b',col:'#4ea3ff',ic:'💼'},
  {id:'chart1',cat:'Charting',name:'TradingView',tag:'The charts traders use everywhere. Indicators, alerts and screeners on every device.',code:'',deal:'Free plan, plus a free trial of paid plans',url:'https://www.tradingview.com/?aff_id=1177377',col:'#2962ff',ic:'📈',live:1},
