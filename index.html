@@ -682,7 +682,7 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 <section class="screen" id="spec"><div class="band"><div class="hud" id="specHead"></div><div class="gwrap"><div><div class="fig"><canvas id="spcv"></canvas><div class="verdict" id="spv"></div></div></div><aside class="side" id="specSide"></aside></div></div></section>
 <section class="screen" id="tools"><div class="band" id="tlBox"></div></section>
 <section class="screen" id="contact"><div class="band" id="ctBox"></div></section>
-<footer class="sitefoot"><nav><a href="/moments">Famous moments</a><a href="/stock-market-game">Stock market game</a><a href="/guess-the-chart">Guess the chart</a><a href="/trading-game">Trading game</a><a href="/candlestick-game">Candlestick game</a></nav><nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="#" data-foot="contact">Contact</a></nav><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice. T-bits and in-game items have no cash value. Some partner links are affiliate links, and we may earn a commission at no cost to you.</p><p>&copy; 2026 Long or Short</p></footer>
+<footer class="sitefoot"><nav><a href="/moments">Famous moments</a><a href="/stock-market-game">Stock market game</a><a href="/guess-the-chart">Guess the chart</a><a href="/trading-game">Trading game</a><a href="/candlestick-game">Candlestick game</a></nav><nav><a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice. T-bits and in-game items have no cash value. Some partner links are affiliate links, and we may earn a commission at no cost to you.</p><p>&copy; 2026 Long or Short</p></footer>
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
 <section class="screen" id="result"><div class="band res" id="resBox"></div></section>
 
@@ -2844,7 +2844,7 @@ function mpHash(){const x=/^#lobby-([A-Za-z0-9]{5})$/.exec(location.hash);if(!x|
   }
   if(!localStorage.getItem('los_cookie')){
     const c=document.createElement('div');c.className='cookiebar';
-    c.innerHTML='<span>We use your browser\'s storage to keep your game and sign-in, and cookie-free analytics to count visits. No ad tracking. <a href="/privacy">Privacy</a></span><button class="primary sm" id="ckOk">Got it</button>';
+    c.innerHTML='<span>We use your browser\'s storage to keep your game and sign-in, and cookie-free analytics to count visits. Ads are served by Google, which may use cookies. <a href="/privacy">Privacy</a></span><button class="primary sm" id="ckOk">Got it</button>';
     document.body.appendChild(c);c.querySelector('#ckOk').onclick=()=>{localStorage.setItem('los_cookie','1');c.remove()};
   }
 })();

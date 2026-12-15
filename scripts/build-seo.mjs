@@ -65,7 +65,7 @@ ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
 </head><body>
 <header class="top"><a class="logo" href="/">${LOGO}<span>Long <i>or</i> Short</span></a><nav><a href="/moments">Famous moments</a><a href="/stock-market-game">Stock market game</a><a class="play" href="/">Play free</a></nav></header>
 <main>${body}</main>
-<footer><div class="fl"><a href="/">Play Long or Short</a><a href="/moments">Famous market moments</a>${LANDINGS.map(l => `<a href="/${l.slug}">${esc(l.short)}</a>`).join('')}<a href="/terms">Terms</a><a href="/privacy">Privacy</a></div><p>Real price history from 2010 to 2025. Free to play in your browser.</p></footer>
+<footer><div class="fl"><a href="/">Play Long or Short</a><a href="/moments">Famous market moments</a>${LANDINGS.map(l => `<a href="/${l.slug}">${esc(l.short)}</a>`).join('')}<a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div><p>Real price history from 2010 to 2025. Free to play in your browser.</p></footer>
 <script src="/seo.js" defer></script>
 </body></html>
 `;
@@ -145,6 +145,49 @@ ${L.sections.map(([h, p]) => `<section><h2>${h}</h2>${p}</section>`).join('')}
   W(`${L.slug}.html`, page({ url: '/' + L.slug, title: L.title, desc: L.desc, og: `/og/${L.slug}.jpg`, body, ld: [GAME_LD, faqLD(L.faq), crumbs([['Long or Short', '/'], [L.short, '/' + L.slug]])] }));
   ogJobs.push({ file: `og/${L.slug}.jpg`, kicker: L.ogKicker, title: L.ogTitle, sub: 'Real charts · Free to play', ch });
   urls.push(['/' + L.slug, '0.9']);
+}
+
+// about + contact (AdSense asks for both as real, crawlable pages)
+{
+  const n = CH.length;
+  const about = `<nav class="crumbs"><a href="/">Long or Short</a> / <span>About</span></nav>
+<h1>About Long or Short</h1>
+<p class="lead">Long or Short is a free browser game about reading price charts. A real chart appears with the name and date hidden, you call whether price goes up (long) or down (short), and then the hidden candles play out so you see what really happened.</p>
+<p><a class="btn big" href="/">Play free now</a></p>
+<section><h2>Why we built it</h2><p>Most people learn to read charts by staring at them after the fact, when the answer is already obvious. Long or Short flips that around. You only ever see what a trader would have seen in the moment, you commit to a call, and you get the answer right away. A few hundred charts in, you start to notice which setups tend to keep going and which ones tend to reverse. It is practice with instant feedback, packaged as a game you can play in a few minutes.</p></section>
+<section><h2>The charts are real</h2><p>Every chart in the game uses real daily or weekly price history from 2010 to 2025: large US companies like Apple, Microsoft, Nvidia and Tesla, major indexes, crypto, forex pairs and well known meme stocks. Nothing is generated or smoothed. The game also has ${n} <a href="/moments">famous market moments</a>, such as the COVID crash, the GameStop squeeze and the FTX collapse, so you can test yourself on the charts that made headlines.</p></section>
+<section><h2>Ways to play</h2><ul>
+<li><b>Solo:</b> Classic (10 charts, scored on accuracy and speed), 3 Strikes, Time Trial, Flash (each chart shows for one second) and a Daily Challenge that is the same for everyone.</li>
+<li><b>Head to head:</b> duel another player on the same charts, with a chess style rating that matches you against players near your level.</li>
+<li><b>Battle Royale:</b> up to 100 players, three hearts each, last one standing wins.</li>
+<li><b>Trivia:</b> market history and trading questions, solo or with friends.</li>
+<li><b>Friends and lobbies:</b> private lobbies, challenge links you can send to anyone, and spectating live matches.</li>
+</ul></section>
+<section><h2>T-bits, avatars and the shop</h2><p>Games pay out t-bits, the in-game currency. You spend them on themes, avatar gear, frames, name colors and chests. T-bits and items are just for fun and have no cash value. There are also stats, trophies, a leaderboard, seasons and a battle pass for players who want to chase progress.</p></section>
+<section><h2>What it is not</h2><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice, and doing well in the game does not mean you will do well trading real money. Some partner links on the in-game Pro Tools page are affiliate links, which means we may earn a commission at no cost to you if you sign up.</p></section>
+<section><h2>Who runs it</h2><p>Long or Short is a small independent game studio based in the United States. We read every message. For support, billing, partnerships or press, see our <a href="/contact">contact page</a> or email <a href="mailto:support@longorshort.win">support@longorshort.win</a>.</p></section>
+<section class="cta"><h2>Think you can read a chart?</h2><p>Free in your browser. No download, no sign up needed to start.</p><a class="btn big" href="/">Play Long or Short</a></section>`;
+  W('about.html', page({ url: '/about', title: 'About Long or Short: The Chart Calling Game', desc: 'Long or Short is a free browser game built on real stock, crypto and forex charts from 2010 to 2025. Learn how it works, what modes there are and who makes it.', og: '/og/home.jpg', body: about, ld: [crumbs([['Long or Short', '/'], ['About', '/about']])] }));
+  urls.push(['/about', '0.5']);
+
+  const contact = `<nav class="crumbs"><a href="/">Long or Short</a> / <span>Contact</span></nav>
+<h1>Contact us</h1>
+<p class="lead">Questions, bug reports, billing help, partnerships or ideas for the game. Every message gets read, and we usually reply within one business day.</p>
+<section><h2>Email</h2><p><a class="btn big" href="mailto:support@longorshort.win">support@longorshort.win</a></p><p>To help us sort it quickly, start the subject with one of these:</p><ul>
+<li><b>Support:</b> sign in problems, lost progress, anything not working.</li>
+<li><b>Bug report:</b> what you did, what you expected, and your device and browser.</li>
+<li><b>Billing:</b> a purchase or refund. Send it from the email on your account and include the date of the purchase.</li>
+<li><b>Data request:</b> to see, correct or delete your account data. Send it from the email on your account.</li>
+<li><b>Partnerships and press:</b> sponsorships, affiliate offers, creators and media.</li>
+</ul></section>
+<section><h2>Follow us</h2><p>New chart clips and challenges go up every day.</p><ul>
+<li><a href="https://www.tiktok.com/@playlongorshort" rel="noopener">TikTok @playlongorshort</a></li>
+<li><a href="https://www.instagram.com/playlongorshort" rel="noopener">Instagram @playlongorshort</a></li>
+<li><a href="https://www.youtube.com/@playlongorshort" rel="noopener">YouTube @playlongorshort</a></li>
+</ul></section>
+<section><h2>More</h2><p>Read <a href="/about">about Long or Short</a>, our <a href="/terms">Terms of Service</a> and our <a href="/privacy">Privacy Policy</a>.</p></section>`;
+  W('contact.html', page({ url: '/contact', title: 'Contact Long or Short', desc: 'Get in touch with Long or Short for support, bug reports, billing, data requests, partnerships or press. Email support@longorshort.win.', og: '/og/home.jpg', body: contact, ld: [crumbs([['Long or Short', '/'], ['Contact', '/contact']])] }));
+  urls.push(['/contact', '0.5']);
 }
 
 // home OG
