@@ -520,6 +520,11 @@ button.sm{min-height:38px;padding:6px 14px;font-size:14px}
 .fig.flashing{box-shadow:0 0 0 3px #ffe14d,0 0 40px rgba(255,225,77,.6);animation:flashin 1s ease-out}
 @keyframes flashin{0%{filter:brightness(1.8)}20%{filter:brightness(1)}}
 .plans.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan .usd s,.salebn s{opacity:.55;font-size:.6em;margin-right:4px;text-decoration-thickness:2px;text-decoration-color:#ff2b6a}
+.plan.onsale{border:2px solid #ff2b6a;box-shadow:0 0 24px rgba(255,43,106,.45)}.plan i.salet{background:#ff2b6a;color:#fff;white-space:nowrap;box-shadow:0 0 12px #ff2b6a}
+.plan .saleclk{font-size:12px;font-weight:700;color:#ff6b96}.plan .saleclk b{font:600 12px "IBM Plex Mono",monospace;color:#fff}
+.salebn{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0 6px;padding:16px 20px;border-radius:18px;border:2px solid #ff2b6a;background:linear-gradient(120deg,rgba(255,43,106,.22),rgba(168,85,247,.18) 60%,rgba(245,197,66,.18));box-shadow:0 0 28px rgba(255,43,106,.35)}
+.salebn .kick{color:#ff6b96}.salebn h3{margin:4px 0}.salebn .shp{display:flex;align-items:baseline;gap:8px;font:600 28px "IBM Plex Mono",monospace}.salebn .shp s{font-size:18px}
 .wads{width:100%;margin-bottom:8px;color:var(--ink)}
 .adl{display:inline-block;font:700 10px var(--disp),sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:2px 6px}
 .adslot{display:flex;align-items:center;gap:14px;margin:22px 0 4px;padding:12px 14px;border-radius:14px;border:1px dashed var(--edge);background:rgba(0,0,0,.18)}
@@ -1574,12 +1579,15 @@ function shopItems(){
   const ap=AP.map(a=>Object.assign({kind:'ap'},a));
   return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
 }
+function saleBanner(){const s=saleUsd('lifetime');if(!s||subActive())return '';const p=PLANS.find(x=>x.id==='life');
+  return `<div class="salebn"><div><span class="kick">Launch sale · this week only</span><h3>Lifetime: unlimited games forever</h3><div class="shp"><s>$${p.usd}</s><b class="num">$${s}</b><span class="off2">-50%</span></div><span class="st">Ends in <b class="num" data-saleclk></b></span></div><button class="mega" data-life="1">Get Lifetime $${s}</button></div>`}
 function renderShop(){
+  setTimeout(tickSale);
   const bal=store.get('bits',0),own=store.get('owned',['floor']),iv=inv(),cur=store.get('skin','floor'),look=myLook();
   let stabs=`<div class="stabs">${[['deals','🔥 Daily Deals'],['themes','Themes'],...Object.entries(SLOTS),['pu','Power-ups'],['bits','Buy T-bits']].map(([k,l])=>`<button data-stab="${k}" class="${k===shopTab?'on':''}${k==='deals'?' hot':k==='bits'?' gold':''}">${l}</button>`).join('')}</div>`;
   const stabs0=stabs;{const dl=deals().slice().sort((a,b)=>b.off-a.off)[0],it=dl&&(dl.ap||dl.th);
   const hero=`<div class="shero"><div class="shc">${[0,1,2,3,4,5,6,7].map(i=>`<i style="--i:${i}">${COIN}</i>`).join('')}</div><div class="sht"><span class="kick">Your vault</span><div class="shb">${COIN}<b class="num">${nf(bal)}</b><span>t-bits</span></div><button class="mega sm" data-stab="bits">Get more t-bits</button></div>${it?`<div class="shd"><span class="kick">Hottest deal today</span><h3>${esc(it.name)}</h3><div class="shp"><s>${nf(dl.price)}</s>${COIN}<b>${nf(dl.now)}</b><span class="off2">-${dl.off}%</span></div><span class="st">Ends in ${hm(untilMidnight())}</span><button data-stab="deals">See all deals</button></div>`:''}</div>`;
-  stabs=hero+stabs0}
+  stabs=hero+saleBanner()+stabs0}
   if(shopTab==='bits'){$('#shopGrid').innerHTML=stabs+renderPacks();return}
   if(shopTab==='pu'){$('#shopGrid').innerHTML=stabs+renderPU();return}
   if(shopTab==='deals'){$('#shopGrid').innerHTML=stabs+renderDeals();return}
@@ -1590,7 +1598,7 @@ function renderShop(){
     const key=(i.kind==='theme'?'t:':'')+i.id,has=i.kind==='theme'?own.includes(i.id):iv.includes(i.id),on=i.kind==='theme'?cur===i.id:look[i.slot]===i.id;let btn;
     if(on)btn=i.kind==='theme'?'<button class="eq" disabled>Equipped</button>':`<button class="eq" data-uneq="${i.slot}">Take off</button>`;
     else if(has)btn=`<button class="eq" data-eq="${key}">${i.kind==='theme'?'Equip':'Wear'}</button>`;
-    else if(i.life)btn='<button data-life="1">Get Lifetime</button>';else if(i.pass)btn='<button data-gopass="1">See battle pass</button>';else if(!i.price)btn='<button disabled>Found in chests</button>';
+    else if(i.life)btn=`<button data-life="1">Get Lifetime${saleUsd('lifetime')?` $${saleUsd('lifetime')}`:''}</button>`;else if(i.pass)btn='<button data-gopass="1">See battle pass</button>';else if(!i.price)btn='<button disabled>Found in chests</button>';
     else if(bal<i.price)btn=`<button disabled>Need ${nf(i.price-bal)} more</button>`;
     else btn=`<button data-buy="${key}" class="${confirmId===key?'cfm':''}">${confirmId===key?'Tap again to buy':'Buy'}</button>`;
     const pv=i.kind==='theme'?preview(i.t):i.slot==='name'?`<div class="npv">${nameH(P.name,{name:i.id})}</div>`:i.slot==='frame'?`<div class="fpv">${framed(avatar(look,130,'full'),{frame:i.id})}</div>`:`<div class="apv">${avatar(Object.assign({},look,{[i.slot]:i.id}),130,'full')}</div>`;
@@ -1701,6 +1709,15 @@ function openShow(c,items,bits,done){
 /* ---------- welcome bonus, memberships ---------- */
 const PLANS=[{id:'pack10',n:'10 Games',usd:'4.99',sub:'10 more games, play them any time',gifts:[]},{id:'life',n:'Lifetime',usd:'19.99',sub:'Unlimited games forever',tag:'Best value',gifts:['Gold Chest',"Founder's Crown (Lifetime only)",'Golden Vault backdrop (Lifetime only)']}];
 /* free players get FREE_GAMES games, then FREE_GAMES more once 24 hours have passed since the first of them */
+/* launch sale: price comes from /api/config (lib/catalog.js SALES). It runs until removed there.
+   The countdown is a weekly cycle that ends every Sunday at midnight local time, then rolls to the next week. */
+const saleUsd=sku=>{const c=((window.LOS_CFG||{}).sales||{})[sku];return c?(c/100).toFixed(2):''};
+const planSku=id=>id==='life'?'lifetime':'games10';
+const planUsd=p=>saleUsd(planSku(p.id))||p.usd;
+function saleLeft(){const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);e.setDate(e.getDate()+(7-e.getDay())%7);return e-n}
+function saleClk(ms){const t=Math.max(0,Math.ceil(ms/1e3)),d=Math.floor(t/86400),h=Math.floor(t/3600)%24,m=Math.floor(t/60)%60,x=t%60,p=v=>String(v).padStart(2,'0');return `${d?d+'d ':''}${p(h)}:${p(m)}:${p(x)}`}
+function tickSale(){clearInterval(tickSale.t);const go=()=>{const els=document.querySelectorAll('[data-saleclk]');if(!els.length){clearInterval(tickSale.t);return}const v=saleClk(saleLeft());els.forEach(el=>el.textContent=v)};go();tickSale.t=setInterval(go,1000)}
+const priceHtml=p=>{const s=saleUsd(planSku(p.id));return s?`<span class="usd num"><s>$${p.usd}</s> $${s}</span>`:`<span class="usd num">$${p.usd}</span>`};
 const FREE_GAMES=3,FREE_WINDOW=864e5;
 const subActive=()=>!!P.sub&&(P.sub.plan==='life'||P.sub.until>Date.now());
 function freeWin(){const f=P.free;if(!f||!f.t||Date.now()-f.t>=FREE_WINDOW)return {t:0,n:0};return f}
@@ -1724,16 +1741,17 @@ function paywall(k,cont){
   ov.innerHTML=`<div class="ovb pw">${lockSvg}
   <h2>${k?`You've played your ${FREE_GAMES} free games`:'Get more games'}</h2><p class="st">${k?'Keep playing now, or wait for your free games to come back.':`Everyone gets ${FREE_GAMES} free games every 24 hours. Want more?`}</p>
   ${!subActive()&&!freeLeft()?`<div class="pwclock"><span>${FREE_GAMES} free games back in</span><b class="num" id="pwclk">${hms(freeBackAt()-Date.now())}</b></div>`:''}
-  <div class="plans two">${PLANS.map(p=>`<button class="plan${p.tag?' best':''}" data-plan="${p.id}">${p.tag?`<i>${p.tag}</i>`:''}<b>${p.n}</b><span class="usd num">$${p.usd}</span><span class="st">${p.sub}</span>${p.gifts.length?`<ul>${p.gifts.map(g=>`<li>${g}</li>`).join('')}</ul>`:''}</button>`).join('')}</div>
+  <div class="plans two">${PLANS.map(p=>`<button class="plan${p.tag?' best':''}${saleUsd(planSku(p.id))?' onsale':''}" data-plan="${p.id}">${saleUsd(planSku(p.id))?'<i class="salet">Launch sale · 50% off</i>':p.tag?`<i>${p.tag}</i>`:''}<b>${p.n}</b>${priceHtml(p)}${saleUsd(planSku(p.id))?'<span class="saleclk">This week only · <b class="num" data-saleclk></b></span>':''}<span class="st">${p.sub}</span>${p.gifts.length?`<ul>${p.gifts.map(g=>`<li>${g}</li>`).join('')}</ul>`:''}</button>`).join('')}</div>
   <button class="ghost" id="pwx">${k?"I'll wait":'Not now'}</button></div>`;
   $('#pwx').onclick=()=>{ov.hidden=true};
   clearInterval(paywall.t);if($('#pwclk'))paywall.t=setInterval(()=>{const el=$('#pwclk');if(!el||ov.hidden){clearInterval(paywall.t);return}const ms=freeBackAt()-Date.now();
     if(ms<=0||freeLeft()>0){clearInterval(paywall.t);ov.hidden=true;toast(`<div><b>${FREE_GAMES} free games are back</b><span>Go get 'em</span></div>`);if($('#home').classList.contains('on'))renderHome();return}el.textContent=hms(ms)},1000);
   ov.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>subCheckout(b.dataset.plan,k,cont));
+  tickSale();
 }
-function subCheckout(id,k,cont){if(LIVE){realBuy(id==='life'?'lifetime':'games10');return}
+function subCheckout(id,k,cont){if(LIVE){realBuy(planSku(id));return}
   const p=PLANS.find(x=>x.id===id),ov=$('#ov');
-  ov.innerHTML=`<div class="ovb"><h2>Checkout</h2><div class="ckrow"><span>${id==='life'?'Lifetime membership':'10 game bundle'}</span><b class="num">$${p.usd}</b></div>${p.gifts.length?`<p class="st">Includes: ${p.gifts.join(', ')}</p>`:''}<p class="st">Card payments aren't connected yet. A test purchase unlocks it without charging anything.</p><div class="btns" style="justify-content:center"><button class="primary" id="ckok">Test purchase</button><button class="ghost" id="ckx">Back</button></div></div>`;
+  ov.innerHTML=`<div class="ovb"><h2>Checkout</h2><div class="ckrow"><span>${id==='life'?'Lifetime membership':'10 game bundle'}</span><b class="num">${planUsd(p)!==p.usd?`<s>$${p.usd}</s> `:''}$${planUsd(p)}</b></div>${p.gifts.length?`<p class="st">Includes: ${p.gifts.join(', ')}</p>`:''}<p class="st">Card payments aren't connected yet. A test purchase unlocks it without charging anything.</p><div class="btns" style="justify-content:center"><button class="primary" id="ckok">Test purchase</button><button class="ghost" id="ckx">Back</button></div></div>`;
   $('#ckx').onclick=()=>paywall(k,cont);
   $('#ckok').onclick=()=>{ov.hidden=true;const then=()=>{if(cont)cont();else if(k)start(k);else if($('#home').classList.contains('on'))renderHome()};
     if(id==='pack10'){P.adfree=(P.adfree||0)+10;saveP();toast(`<div><b>10 games added</b><span>You have ${xg(P.adfree)}</span></div>`);then();return}
