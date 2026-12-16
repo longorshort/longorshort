@@ -1,20 +1,23 @@
 import Stripe from 'stripe';
-import { CATALOG, TAX_CODE } from '../lib/catalog.js';
+import { CATALOG, TAX_CODE, SALES, priceCents } from '../lib/catalog.js';
 import { userFromToken, db } from '../lib/supa.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
 // Find the Stripe price for a sku, creating the product and price the first time.
+// Sale prices live under their own lookup key (e.g. lifetime_sale), so switching a
+// sale on or off never overwrites the regular price.
 async function priceFor(sku) {
-  const item = CATALOG[sku];
-  const found = await stripe.prices.list({ lookup_keys: [sku], active: true, limit: 1 });
+  const item = CATALOG[sku], cents = priceCents(sku);
+  const key = SALES[sku] != null ? `${sku}_sale` : sku;
+  const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
   const p = found.data[0];
-  if (p && p.unit_amount === item.cents) return p.id;
+  if (p && p.unit_amount === cents) return p.id;
   const product = await stripe.products.create({ name: item.name, tax_code: TAX_CODE, metadata: { sku } });
   const price = await stripe.prices.create({
-    product: product.id, unit_amount: item.cents, currency: 'usd',
-    lookup_key: sku, transfer_lookup_key: true,
+    product: product.id, unit_amount: cents, currency: 'usd',
+    lookup_key: key, transfer_lookup_key: true,
   });
   return price.id;
 }
