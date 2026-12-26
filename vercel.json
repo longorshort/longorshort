@@ -4,7 +4,8 @@
     { "source": "/c/:mode/:seed", "destination": "/api/challenge?mode=:mode&seed=:seed" }
   ],
   "functions": {
-    "api/og.js": { "includeFiles": "{lib/fonts/**,logo.svg}" }
+    "api/og.js": { "includeFiles": "{lib/fonts/**,logo.svg}" },
+    "api/cup.js": { "includeFiles": "data.json" }
   },
   "headers": [
     { "source": "/data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
