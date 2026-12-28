@@ -579,8 +579,9 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 .agegate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:20px}
 .agegate .ovb{text-align:center;max-width:440px}.agegate .small{font-size:13px;margin-top:14px}.agegate a,.cookiebar a,.sitefoot a{color:var(--bone)}
 .cookiebar{position:fixed;left:12px;right:12px;bottom:12px;z-index:150;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);font-size:14px;color:var(--mute);max-width:820px;margin:0 auto}
+.homeinfo{max-width:860px;margin:44px 0 0;padding:6px 26px 18px;line-height:1.65;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 88%,transparent)}.homeinfo h2{font:400 22px var(--logo);margin:30px 0 10px;color:var(--bone)}.homeinfo a{color:var(--bone)}.homeinfo li{margin:8px 0}
 .sitefoot{position:relative;z-index:1;padding:28px max(4vw,16px) 40px;margin-top:30px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}
-.sitefoot nav{display:flex;gap:18px;justify-content:center;margin-bottom:10px;font-weight:700}.sitefoot p{max-width:760px;margin:6px auto}
+.sitefoot nav{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-bottom:10px;font-weight:700}.sitefoot p{max-width:760px;margin:6px auto}
 @media(max-width:520px){.acct{padding:7px 9px;font-size:12px}.cookiebar{flex-direction:column;align-items:stretch}}
 /* flashy shop */
 @keyframes shSweep{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
@@ -653,6 +654,22 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
   <div class="demo"><canvas id="demo"></canvas><div class="tag" id="demoTag"></div></div></div>
   <div id="groups"></div>
   <p class="note">Keys: <kbd>↑</kbd> or <kbd>L</kbd> for Long, <kbd>↓</kbd> or <kbd>S</kbd> for Short, <kbd>1</kbd> to <kbd>4</kbd> for trivia answers, <kbd>Esc</kbd> for the menu.</p><p class="note" id="dataNote">Loading real price history…</p>
+  <div class="homeinfo">
+    <h2>How Long or Short works</h2>
+    <p>You see 60 candles from a real chart: a big US stock, an index, a currency pair, Bitcoin or a meme stock. The name and the dates are hidden. Decide whether price will be higher or lower when the hidden candles appear, and press Long or Short. Then the rest of the chart plays out and you find out what it was.</p>
+    <p>A right call is worth 100 points, plus up to 100 more for speed. The bonus drops by 10 points for every second you think, so a fast read beats a slow certainty. In the solo modes you play against the chart. In duels both players get the same charts, and in Battle Royale a wrong call costs one of your three hearts. Our <a href="/learn/scoring-and-strategy">strategy guide</a> goes through the math and every mode.</p>
+    <h2>Get better at reading charts</h2>
+    <p>We counted what really happens on more than 230,000 daily candles, the same ones the game uses, and wrote up the results.</p>
+    <ul>
+      <li><a href="/learn/how-to-read-candlestick-charts">How to read candlestick charts</a>: what the body, the wicks and the gaps between candles tell you.</li>
+      <li><a href="/learn/how-often-do-stocks-go-up">How often do stocks go up?</a> The odds after a day, a week, a month and a quarter, in five markets.</li>
+      <li><a href="/learn/do-candlestick-patterns-work">Do candlestick patterns work?</a> Seven famous patterns, tested on 48 charts.</li>
+      <li><a href="/learn/what-happens-after-a-big-drop">What happens after a stock drops 10% in a day?</a> A bounce, a second dip and then a recovery.</li>
+      <li><a href="/learn">See all the guides and studies</a></li>
+    </ul>
+    <h2>The charts everyone remembers</h2>
+    <p>Fifty three of the charts in the game are famous moments. Each one has its own page with the chart as it looked before the news, the full story and a table of what price did next. Start with the <a href="/moments/the-gamestop-squeeze">GameStop squeeze</a>, the <a href="/moments/the-covid-crash">COVID crash</a>, the <a href="/moments/the-swiss-franc-shock">Swiss franc shock</a> or the day <a href="/moments/the-deepseek-shock">DeepSeek</a> took $590 billion off Nvidia, or <a href="/moments">browse all of them by year</a>.</p>
+  </div>
 </div></section>
 
 <section class="screen" id="game"><div class="band">
@@ -687,7 +704,7 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 <section class="screen" id="spec"><div class="band"><div class="hud" id="specHead"></div><div class="gwrap"><div><div class="fig"><canvas id="spcv"></canvas><div class="verdict" id="spv"></div></div></div><aside class="side" id="specSide"></aside></div></div></section>
 <section class="screen" id="tools"><div class="band" id="tlBox"></div></section>
 <section class="screen" id="contact"><div class="band" id="ctBox"></div></section>
-<footer class="sitefoot"><nav><a href="/moments">Famous moments</a><a href="/stock-market-game">Stock market game</a><a href="/guess-the-chart">Guess the chart</a><a href="/trading-game">Trading game</a><a href="/candlestick-game">Candlestick game</a></nav><nav><a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice. T-bits and in-game items have no cash value. Some partner links are affiliate links, and we may earn a commission at no cost to you.</p><p>&copy; 2026 Long or Short</p></footer>
+<footer class="sitefoot"><nav><a href="/moments">Famous moments</a><a href="/learn">Learn</a><a href="/updates">Updates</a><a href="/stock-market-game">Stock market game</a><a href="/guess-the-chart">Guess the chart</a><a href="/trading-game">Trading game</a><a href="/candlestick-game">Candlestick game</a></nav><nav><a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice. T-bits and in-game items have no cash value. Some partner links are affiliate links, and we may earn a commission at no cost to you.</p><p>&copy; 2026 Long or Short</p></footer>
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
 <section class="screen" id="result"><div class="band res" id="resBox"></div></section>
 
@@ -2072,6 +2089,7 @@ function linkHash(){
 const LOGIN=[{b:250},{b:500},{b:250,pu:{peek:1}},{b:750},{b:500,pu:{freeze:2}},{b:1000},{b:3000,pu:{zoom:1,peek:1,freeze:1}}];
 const rwTxt=rw=>[rw.b?nf(rw.b)+' t-bits':'',...Object.entries(rw.pu||{}).map(([k,n])=>`${n} ${PU[k].n}`)].filter(Boolean).join(' + ');
 function checkLogin(){
+  if(window.AGEWAIT){setTimeout(checkLogin,700);return}
   const t=dk();P.login=P.login||{last:'',n:0};if(P.login.last===t)return;
   P.login.n=P.login.last===yest()?P.login.n+1:1;P.login.last=t;const day=(P.login.n-1)%7,rw=LOGIN[day];
   setBits(rw.b);P.s.earned+=rw.b;for(const k in rw.pu||{})addPU(k,rw.pu[k]);addXP(100,true);saveP();
@@ -2857,12 +2875,19 @@ function mpHash(){const x=/^#lobby-([A-Za-z0-9]{5})$/.exec(location.hash);if(!x|
 /* first-visit gates: 18+ and cookie notice */
 (function gates(){
   if(!LIVE&&!SB)return;
+  /* The home page can be read freely. The question comes up on the first button press, or at once when a link opens a game. */
   if(localStorage.getItem('los_age')!=='18'){
+    window.AGEWAIT=true;
+    const ask=then=>{if(document.querySelector('.agegate'))return;
     const g=document.createElement('div');g.className='agegate';
     g.innerHTML=`<div class="ovb"><svg class="mark" viewBox="-120 -124 240 248" style="width:84px;height:84px">${document.querySelector('.logo .mark').innerHTML}</svg><h2>Are you 18 or older?</h2><p class="st">Long or Short is for players 18 and up.</p><div class="btns" style="justify-content:center"><button class="primary" id="ag18">I'm 18 or older</button><button class="ghost" id="agNo">I'm under 18</button></div><p class="st small">By playing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p></div>`;
     document.body.appendChild(g);
-    g.querySelector('#ag18').onclick=()=>{localStorage.setItem('los_age','18');g.remove()};
+    g.querySelector('#ag18').onclick=()=>{localStorage.setItem('los_age','18');window.AGEWAIT=false;document.removeEventListener('click',first,true);g.remove();checkLogin();const go=()=>{if(!$('#ov').hidden){setTimeout(go,250);return}if(then&&then.isConnected)then.click()};go()};
     g.querySelector('#agNo').onclick=()=>{g.querySelector('.ovb').innerHTML='<h2>Sorry</h2><p class="st">Long or Short is only for players 18 and older.</p>'};
+    };
+    const first=e=>{const b=e.target.closest('button,[role=button]');if(!b||b.closest('.agegate,.cookiebar'))return;e.preventDefault();e.stopImmediatePropagation();ask(b)};
+    document.addEventListener('click',first,true);
+    if(/^#(play|ch|lobby|ref)\b/.test(location.hash))ask();
   }
   if(!localStorage.getItem('los_cookie')){
     const c=document.createElement('div');c.className='cookiebar';

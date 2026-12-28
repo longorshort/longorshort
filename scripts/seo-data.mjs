@@ -11,7 +11,7 @@ export function moments() {
   const a = html.indexOf('const MOMENTS=['), b = html.indexOf('];', a);
   return Function('return ' + html.slice(a + 'const MOMENTS='.length, b + 1))();
 }
-function decode(t) {
+export function decode(t) {
   const dy = []; let c = 0, tm = Date.parse(t.d + 'T00:00:00Z'); const M = t.m || 100;
   for (let i = 0; i < t.c.length; i++) { c += t.c[i]; tm += (+t.g[i]) * 864e5; dy.push({ o: (c + t.o[i]) / M, h: (c + t.h[i]) / M, l: (c + t.l[i]) / M, c: c / M, t: tm }) }
   return { s: t.s, n: t.n, k: t.k || 'big', dp: t.m === 10000 ? 4 : t.m === 1000 ? 3 : 0, dy };
