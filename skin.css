@@ -170,3 +170,6 @@ body:not(.playing) header.top .logo,body:not(.playing) header.top .tabs,#subs{di
 #rail .chase{--cr:11px}#subs .chase{--cr:19px}
 @keyframes chase{from{stroke-dashoffset:calc(var(--l)*1px)}to{stroke-dashoffset:calc(var(--l)*1px - 100px)}}
 @media(prefers-reduced-motion:reduce){.chase rect{animation-duration:9s}}
+/* rarity tags never get squeezed, and long button labels stay inside narrow cards */
+.rb{flex:none;white-space:nowrap}
+.sk.dl .rr{flex-wrap:wrap}.sk.dl .b button{padding:0 8px;font-size:14px}
