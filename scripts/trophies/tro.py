@@ -253,14 +253,33 @@ def coins(n):
             c=cyl(.05*(-1)**i,0,.10+i*.20,.72,.17,metal('G') if i%2==0 else gun(),.04,6,(0,0,.12*i))
         z=n*.20+.62;o=cyl(0,-.05,z,.66,.20,metal('G'),.045,6,(pi/2,pi/6,.25));cyl(0,-.05,z,.52,.24,glass(CIT,.7),.03,6,(pi/2,pi/6,.25));T=[(-.28,.26),(.28,.26),(.28,.12),(.08,.12),(.08,-.30),(-.08,-.30),(-.08,.12),(-.28,.12)];e=ext([T[::-1]],.10,dark(),.012,at=(.04,z+.01),y=-.20);e.rotation_euler=(pi/2,0,.25)
     return f
+def grand(m,t):
+    # the Weekly Cup itself: tall gold cup, crossed candles on the bowl, laurel and a ring of gems
+    p=smooth([(0,.04),(.52,.05),(.54,.14),(.30,.22),(.13,.38),(.17,.56),(.13,.66),(.30,.78),(.60,1.02),(.80,1.44),(.88,2.02)],10)+[(.94,2.06),(.95,2.12),(.90,2.14),(.84,2.10)]+smooth([(.80,2.0),(.72,1.44),(.52,1.08),(0,.92)],8);lathe(p,m)
+    lathe(smooth([(0,2.00),(.40,2.00),(.795,1.985)],3),glass('#c79bff',1.0));tor(0,0,.57,.19,.04,gun(),(0,0,0));tor(0,0,1.93,.885,.022,glow(CIT,2.4),(0,0,0));tor(0,0,.80,.33,.022,glow('#ff9ad5',2.6),(0,0,0))
+    for s in(-1,1):
+        tube(smooth([(s*.80,0,1.84),(s*1.12,0,1.98),(s*1.34,0,1.70),(s*1.20,0,1.28),(s*.88,0,1.12),(s*.62,0,1.04)],6),.065,m);tube(smooth([(s*1.12,0,1.98),(s*1.28,0,2.12),(s*1.20,0,2.24),(s*1.10,0,2.17)],5),.042,m,taper=lambda k:1-.55*k);diamond(s*1.35,0,1.68,.11,gem('#8fe7ff',.5))
+    for a in range(9):q=a*tau/9+.17;diamond(.925*cos(q),.925*sin(q),2.17,.075,gem([ '#ff9ad5','#8fe7ff',CIT][a%3],.5))
+    ext([ngon(.46,6)],.10,dark(),.03,y=-.88,at=(0,1.52));ext([ngon(.47,6),ngon(.40,6)[::-1]],.16,m,.03,y=-.90,at=(0,1.52));cyl(0,-.70,1.52,.12,.3,m,.02,48,(pi/2,0,0))
+    for s,c in((-1,UP),(1,DN)):
+        for w,h,mm,d in((.125,.30,glow(c,1.7),.05),(.028,.52,metal('S'),.03)):box(0,-.955-.012*s,1.52,w,d,h,mm,.012,(0,s*.62,0))
+def medal(tn,g):
+    def f(m,t):
+        mm=metal(tn);ext([ngon(1.0,6),ngon(.83,6)[::-1]],.34,mm,.06,at=(0,1.1));ext([ngon(.84,6)],.16,dark(),.03,at=(0,1.1));ext([ngon(.80,6),ngon(.765,6)[::-1]],.22,glow(g,2.2),.006,at=(0,1.1));b=set(bpy.data.objects);laurel(mm,.56,1.10,.19,-1.15,.95,7)
+        for o in set(bpy.data.objects)-b:o.location.y-=.14
+        ext([star(.40)],.30,mm,.05,at=(0,1.12),y=-.08);diamond(0,-.30,1.13,.13,gem(g,.5))
+    return f
+EX={'cup':(grand,'G'),'m1':(grand,'G'),'m2':(medal('S','#8fe7ff'),'S'),'m3':(medal('B','#ffb27a'),'B')}
 ALL={'first':(first,'B'),'rookie':(rookie,'B'),'quiz':(quiz,'B'),'half':(half,'B'),'rival':(rival,'B'),'shop1':(shop1,'B'),'chest1':(chest1,'B'),'race1':(race1,'S'),'sharp':(sharp,'S'),'roll':(roll,'S'),'speed':(speed,'S'),'top10':(top10,'S'),'brain':(brain,'S'),'clock':(clock,'S'),'iron':(iron,'S'),'host':(host,'S'),'century':(century,'S'),'srank':(srank,'G'),'hot':(hot,'G'),'podium':(podium,'G'),'perfect':(perfect,'G'),'marathon':(marathon,'G'),'roller':(roller,'G'),'collector':(collector,'G'),'drip':(drip,'G'),'champ':(champ,'P'),'golden':(golden,'P'),'legend':(legend,'P'),'all':(everything,'P')}
 for k in IDS or ALL:
-    bare=k[:2]=='q-' or k[0]=='c' and k[1:].isdigit();f,t=(coins(int(k[1:])),'G') if bare and k[0]=='c' else ALL[k[2:] if bare else k];reset();bare or plinth(t);keep=set(bpy.data.objects);f(metal(t),t)
+    bare=k[:2]=='q-' or k in('m1','m2','m3') or k[0]=='c' and k[1:].isdigit();f,t=EX[k] if k in EX else (coins(int(k[1:])),'G') if bare and k[0]=='c' else ALL[k[2:] if bare else k];reset();bare or plinth(t);keep=set(bpy.data.objects);f(metal(t),t)
     e=bpy.data.objects.new('turn',None);bpy.context.collection.objects.link(e);e.rotation_euler=(0,0,-.30)
     for o in list(bpy.data.objects):
         if o not in keep and o is not e and o.parent is None:o.parent=e
     area((-3.4,-4.2,4.6),(0,0,.9),2.6,3.4,420,'#fff4e6');area((4.2,-1.6,2.4),(0,0,.9),.7,4.2,330,'#dfe9ff');area((-3.6,2.8,2.2),(0,0,.9),.8,4.2,420,TIER[t][1]);area((2.8,3.4,3.2),(0,0,1.0),.8,3.4,380,'#ffffff');area((0,-5.5,3.2),(0,0,.9),4.5,.6,70,'#ffffff');area((0,.2,6),(0,0,0),2.6,2.6,170,'#ffffff')
     c=bpy.data.cameras.new('c');c.lens=78;co=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(co);co.location=(0,-8.9,2.45);co.rotation_euler=(Vector((0,0,.70))-co.location).to_track_quat('-Z','Y').to_euler();s=bpy.context.scene;s.camera=co;
+    if k=='cup':c.lens=74;s.render.resolution_y=int(SZ*1.2);co.rotation_euler=(Vector((0,0,.80))-co.location).to_track_quat('-Z','Y').to_euler()
+    if k=='m1':c.lens=92
     if bare:
-        s.render.resolution_y=SZ;n=int(k[1:]) if k[0]=='c' else 0;tz=(n*.2+1.28)/2 if n else 1.10;co.location=(0,-8.9,2.45);co.rotation_euler=(Vector((0,0,tz))-co.location).to_track_quat('-Z','Y').to_euler();c.lens=112 if n else 108
+        s.render.resolution_y=SZ;n=int(k[1:]) if k[0]=='c' and k!='cup' else 0;tz=(n*.2+1.28)/2 if n else 1.10;co.location=(0,-8.9,2.45);co.rotation_euler=(Vector((0,0,tz))-co.location).to_track_quat('-Z','Y').to_euler();c.lens=112 if n else 88 if k=='m1' else 108
     s.render.filepath=f'{OUT}/{k}.png';bpy.ops.render.render(write_still=True)

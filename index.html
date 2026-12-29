@@ -2065,9 +2065,9 @@ function cupRefresh(force){
 const cupToday=()=>CUP&&CUP.me&&CUP.me.runs.find(r=>r.day===CUP.day);
 function cupCta(){
   const r=cupToday();
-  if(!cupIn())return `<button class="mega" data-cupplay="1">Sign in to play</button>`;
+  if(!cupIn())return `<button class="mega irb" data-cupplay="1">Sign in to play</button>`;
   if(r&&r.n>=10)return `<button class="mega" disabled>Next charts in ${cupLeft(CUP.dayEnds)}</button>`;
-  return `<button class="mega" data-cupplay="1">${r?'Finish':'Play'} today's 10</button>`;
+  return `<button class="mega irb" data-cupplay="1">${r?'Finish':'Play'} today's 10</button>`;
 }
 const crownSvg='<svg viewBox="0 0 24 20" width="18" height="15" aria-hidden="true"><path d="M2 5l5 4 5-8 5 8 5-4-2 12H4z" fill="#ffcc2e" stroke="#c98a12" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const cupRow=(x,sz)=>`<tr class="${x.me?'me':''}"><td class="num">${x.place}</td><td class="pl">${ringAv(Object.assign({},AV0,x.look),sz)}<span>${nameH(x.name,x.look)}${x.me?' <span class="st">(you)</span>':''}${x.champ?` <span class="champ">${crownSvg}Cup Champion</span>`:''}</span></td>`;
@@ -2075,22 +2075,39 @@ const cupRow=(x,sz)=>`<tr class="${x.me?'me':''}"><td class="num">${x.place}</td
 function cupCard(){
   cupRefresh();if(!CUP||CUP.off)return '<div id="cupCard" hidden></div>';
   const sp=PM[SPONSOR],me=CUP.me;
-  return `<div class="tour" id="cupCard" style="--oc:${sp.col}"><div class="tl"><span class="kick">Ends in ${cupLeft(CUP.ends)}</span><h2>Weekly Cup</h2><p>10 new charts every day, the same for everyone. Your best ${CUP_BEST} days add up. Free to play.</p><p class="prize">1st wins ${nf(CUP.prizes[0])} t-bits<br><span class="st">Top 10 all get paid</span></p><div class="btns">${cupCta()}<button class="ghost sm" data-cupgo="1">Standings</button></div></div>
+  return `<div class="tour cuc" id="cupCard" style="--oc:${sp.col}"><img class="cuci" src="/trophies/cup.webp" alt="" width="832" height="940" loading="lazy"><div class="tl"><span class="kick">Ends in ${cupLeft(CUP.ends)}</span><h2>Weekly Cup</h2><p>10 new charts every day, the same for everyone. Your best ${CUP_BEST} days add up. Free to play.</p><p class="prize">1st wins ${nf(CUP.prizes[0])} t-bits<br><span class="st">Top 10 all get paid</span></p><div class="btns">${cupCta()}<button class="ghost sm" data-cupgo="1">Standings</button></div></div>
   <div class="tr2">${me&&me.score?`<div class="row"><span>You're ${ord(me.place)} of ${nf(CUP.players)}</span><b>${nf(me.score)} pts</b></div>`:''}${CUP.board.length?`<table class="lb"><tbody>${CUP.board.slice(0,5).map(x=>cupRow(x,22)+`<td class="r num">${nf(x.score)}</td></tr>`).join('')}</tbody></table>`:'<p class="st">Nobody is on the board yet this week. First run takes the top spot.</p>'}<span class="st cupsp">Featuring ${esc(sp.name)} ${affA(SPONSOR,'tournament',`Try ${esc(sp.name)}`,'ghost sm')}</span></div></div>`;
 }
+/* A confirmed Cup sponsor goes here and shows by itself in the hero and on the 1st prize:
+   {name:'Acme',url:'https://…',logo:'/og/acme.svg' (optional),prize:'a $500 …' (optional)}. Leave null until it is signed. */
+const CUP_SPONSOR=null;
+const cupClock=()=>{const t=Math.max(0,CUP.ends-Date.now()-(CUP.skew||0)),d=Math.floor(t/864e5);return (d?d+'d ':'')+hms(t%864e5)};
+let cupIv=0;
 function renderCup(fresh){
-  if(!fresh)cupRefresh(true);const box=$('#cuBox');
-  if(!SB||(CUP&&CUP.off)){box.innerHTML='<h1 class="pt">Weekly Cup</h1><p class="lead">The Cup isn\'t open right now. Check back soon.</p>';return}
-  if(!CUP){box.innerHTML='<h1 class="pt">Weekly Cup</h1><p class="lead">Loading the standings…</p>';return}
-  const me=CUP.me,r=cupToday(),t0=Date.parse(CUP.day)-((new Date(CUP.day).getUTCDay()+6)%7)*864e5,runs=me?me.runs:[];
-  const top=runs.filter(x=>x.score).sort((a,b)=>b.score-a.score||b.correct-a.correct).slice(0,CUP_BEST).map(x=>x.day);
-  const days=Array.from({length:7},(_,i)=>new Date(t0+i*864e5).toISOString().slice(0,10));
-  box.innerHTML=`<h1 class="pt">Weekly Cup</h1><p class="lead">Everyone gets the same 10 charts each day, one try, no power-ups. Right calls score 100, plus up to 100 for speed. Your best ${CUP_BEST} days of the week add up. The Cup ends in ${cupLeft(CUP.ends)}.</p>
-  <div class="cupd">${days.map(d=>{const x=runs.find(q=>q.day===d),now=d===CUP.day;return `<div class="${now?'now ':''}${top.includes(d)?'top':''}"><span>${now?'Today':cupDayName(d)}</span><b class="num">${x?nf(x.score):'–'}</b><i>${top.includes(d)?'Counts':x?`${x.correct}/10 right`:now?'Not played':d<CUP.day?'Missed':'Coming up'}</i></div>`}).join('')}</div>
-  <div class="cupbar">${me&&me.score?`<div><b>${ord(me.place)} of ${nf(CUP.players)}</b><span class="st">${nf(me.score)} points${me.place<=10?`, on track for ${nf(CUP.prizes[me.place-1])} t-bits`:''}</span></div>`:''}<div class="btns">${cupCta()}<button class="ghost" id="cupInv">Challenge a friend</button></div></div>
-  <div class="cupcols"><div><h2 class="sh">Standings <span class="st">${CUP.players} player${CUP.players===1?'':'s'}</span></h2>${CUP.board.length?`<table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">Prize</th><th class="r">Points</th></tr></thead><tbody>${CUP.board.map(x=>cupRow(x,28)+`<td class="r num cupp">${CUP.prizes[x.place-1]?nf(CUP.prizes[x.place-1]):''}</td><td class="r num">${nf(x.score)}</td></tr>`).join('')}</tbody></table>`:'<p class="st">Nobody is on the board yet this week. First run takes the top spot.</p>'}</div>
-  <div><h2 class="sh">Prizes</h2><div class="tr2"><div class="row"><span>1st</span><b>${COIN}${nf(CUP.prizes[0])}</b></div><div class="row"><span>2nd to 5th</span><b>${COIN}${nf(CUP.prizes[1])}</b></div><div class="row"><span>6th to 10th</span><b>${COIN}${nf(CUP.prizes[5])}</b></div></div><p class="st">1st also gets the Cup Champion title, and wears the crown in the standings all next week. Prizes land in your account when the week ends, and every right call pays 50 t-bits on the spot.</p>
-  ${CUP.last?`<h2 class="sh">Last week</h2><table class="lb"><tbody>${CUP.last.winners.slice(0,5).map(x=>cupRow(x.place===1?{...x,champ:1}:x,22)+`<td class="r num">+${nf(x.prize)}</td></tr>`).join('')}</tbody></table>`:''}</div></div>`;
+  if(!fresh)cupRefresh(true);const box=$('#cuBox'),shell=t=>{box.innerHTML=`<section class="cuh plain" id="cuH"><div class="cul"><h1 class="pt">Weekly Cup</h1><p>${t}</p></div><img class="cui" src="/trophies/cup.webp" alt="" width="832" height="940"></section>`;if(window.LOS_SILK)LOS_SILK.into($('#cuH'),{gold:1})};
+  if(!SB||(CUP&&CUP.off)){shell("The Cup isn't open right now. Check back soon.");return}
+  if(!CUP){shell('Loading the standings…');return}
+  const me=CUP.me,t0=Date.parse(CUP.day)-((new Date(CUP.day).getUTCDay()+6)%7)*864e5,runs=me?me.runs:[],sp=CUP_SPONSOR,again=!!$('#cuH:not(.plain)');
+  const best=runs.filter(x=>x.score).sort((a,b)=>b.score-a.score||b.correct-a.correct).slice(0,CUP_BEST),top=best.map(x=>x.day),pz=i=>CUP.prizes[i],
+    days=Array.from({length:7},(_,i)=>new Date(t0+i*864e5).toISOString().slice(0,10)),in3=me&&me.score,
+    who=(x,sz)=>`${ringAv(Object.assign({},AV0,x.look,x.champ&&!(x.look&&x.look.halo)?{halo:'cup'}:{}),sz)}`,nm=x=>`${nameH(x.name,x.look)}${x.me?' <span class="st">(you)</span>':''}`;
+  box.innerHTML=`<section class="cuh${again?' still':''}" id="cuH"><div class="cul"><h1 class="pt">Weekly Cup</h1><h2>Ten charts a day.<br>Best three days win.</h2><p>Everyone gets the same charts, one try, no power-ups. Each right call scores 100, plus up to 100 for speed.</p>
+  <div class="cuw"><img src="/trophies/m1.webp" alt="" width="448" height="448"><span><b class="num">${nf(pz(0))}</b><em>t-bits for 1st place</em></span></div>
+  <div class="btns">${cupCta()}<button class="ghost cug" id="cupInv">Challenge a friend</button></div>${sp?`<a class="cusp" href="${esc(sp.url)}" target="_blank" rel="noopener sponsored"><span>Sponsored by</span>${sp.logo?`<img src="${esc(sp.logo)}" alt="${esc(sp.name)}">`:`<b>${esc(sp.name)}</b>`}</a>`:''}</div>
+  <div class="cuV"><span class="dyc"><small>The Cup ends in</small><b class="num" id="cuT">${cupClock()}</b></span><img class="cui" id="cuI" src="/trophies/cup.webp" alt="The Weekly Cup trophy" width="832" height="940">${in3?`<span class="cum"><b>${ord(me.place)}</b><span>of ${nf(CUP.players)}<br>${nf(me.score)} points</span></span>`:''}</div></section>
+  <div class="dyr"><h2 class="sh">Your week</h2><span>${in3?`${nf(me.score)} points from your best ${best.length===1?'day':best.length+' days'}`:`Your best ${CUP_BEST} days add up`}</span></div>
+  <div class="cuds">${days.map((d,i)=>{const x=runs.find(q=>q.day===d),now=d===CUP.day,t=top.includes(d),c=x?x.correct:0;return `<div class="cud${now?' now':''}${t?' top':''}${!x&&d<CUP.day?' miss':''}" style="--i:${i}"><span class="dln">${now?'Today':cupDayName(d)}</span><div class="cugr" style="--c:${c*36}deg"><b class="num">${x?nf(x.score):'–'}</b></div><em>${x?`${c} of 10 right`:now?'Not played yet':d<CUP.day?'Missed':'Coming up'}</em>${t?'<i>Counts</i>':''}</div>`}).join('')}</div>
+  ${in3&&me.place<=10?`<p class="cuo">${COIN}<span>You're on track for <b>${nf(pz(me.place-1))} t-bits</b>. Hold ${ord(me.place)} until the clock runs out.</span></p>`:''}
+  <div class="dyr"><h2 class="sh">Prizes</h2><span>Paid when the week ends</span></div>
+  <div class="cupz">${[['m1','1st place',0,sp&&sp.prize?`Plus ${esc(sp.prize)} from ${esc(sp.name)}, the Cup Champion title and the crown all next week`:'Plus the Cup Champion title, and the crown in the standings all next week','p1'],['m2','2nd to 5th',1,'Each player','p2'],['m3','6th to 10th',5,'Each player','p3']].map(([im,l,i,t,c])=>`<div class="cupc ${c}"><img src="/trophies/${im}.webp" alt="" width="448" height="448" loading="lazy"><div><span>${l}</span><b class="num">${nf(pz(i))}</b><em>${t}</em></div></div>`).join('')}</div>
+  <p class="st">Every right call also pays 50 t-bits on the spot, win or lose.</p>
+  <div class="cus"><div><div class="dyr"><h2 class="sh">Standings</h2><span>${nf(CUP.players)} player${CUP.players===1?'':'s'}</span></div>
+  <div class="cu3">${[1,0,2].map(i=>{const x=CUP.board[i];return `<div class="cub pd${i+1}${x?'':' vac'}"><div class="cua">${x?who(x,i?88:116):`<span class="cue"></span>`}<i>${ord(i+1)}</i></div><b>${x?nm(x):'Open'}</b>${x&&x.champ?`<span class="champ">${crownSvg}Cup Champion</span>`:''}<div class="cubl"><b class="num">${x?nf(x.score):nf(pz(i))}</b><span>${x?'points':'t-bits up for grabs'}</span></div></div>`}).join('')}</div>
+  ${CUP.board.length>3?`<ol class="cul2">${CUP.board.slice(3).map(x=>`<li class="${x.me?'me':''}" style="--w:${Math.max(4,x.score/CUP.board[0].score*100)}%"><b class="num">${x.place}</b>${who(x,34)}<span>${nm(x)}${x.champ?` <span class="champ">${crownSvg}Cup Champion</span>`:''}</span>${pz(x.place-1)?`<em class="num">${COIN}${nf(pz(x.place-1))}</em>`:''}<strong class="num">${nf(x.score)}</strong></li>`).join('')}</ol>`:!CUP.board.length?'<p class="cuo">Nobody is on the board yet this week. The first run takes the top spot.</p>':''}</div>
+  ${CUP.last&&CUP.last.winners.length?`<aside class="cuL"><div class="dyr"><h2 class="sh">Last week</h2></div><div class="cuch"><img src="/trophies/m1.webp" alt="" width="448" height="448" loading="lazy">${who({...CUP.last.winners[0],champ:1},124)}<b>${nm(CUP.last.winners[0])}</b><span>Cup Champion, won ${nf(CUP.last.winners[0].prize)} t-bits</span></div>${CUP.last.winners.length>1?`<ol class="cul2">${CUP.last.winners.slice(1,5).map(x=>`<li class="${x.me?'me':''}"><b class="num">${x.place}</b>${who(x,30)}<span>${nm(x)}</span><em class="num">${COIN}${nf(x.prize)}</em></li>`).join('')}</ol>`:''}</aside>`:''}</div>`;
+  if(window.LOS_SILK)LOS_SILK.into($('#cuH'),{gold:1});
+  clearInterval(cupIv);cupIv=setInterval(()=>{const e=$('#cuT');if(!e||!e.offsetParent){clearInterval(cupIv);return}e.textContent=cupClock();if(CUP.ends-Date.now()-(CUP.skew||0)<=0){clearInterval(cupIv);setTimeout(()=>cupRefresh(true),4000)}},1000);
+  if(!reduce)$('#cuH').onpointermove=e=>{const b=$('#cuH').getBoundingClientRect(),c=$('#cuI');c.style.setProperty('--ry',((e.clientX-b.left)/b.width*24-12).toFixed(1)+'deg');c.style.setProperty('--rx',(6-(e.clientY-b.top)/b.height*12).toFixed(1)+'deg')};
   $('#cupInv').onclick=()=>{
     const url=`${SITE_URL}/?ref=${refCode()}#cup`,text=me&&me.score?`I'm ${ord(me.place)} in this week's Long or Short Cup with ${nf(me.score)} points. Come beat me.`:'Play the Long or Short Weekly Cup with me. Same charts for everyone.';
     if(navigator.share)navigator.share({title:'Long or Short Weekly Cup',text,url}).catch(()=>{});
