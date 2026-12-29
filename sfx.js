@@ -180,6 +180,7 @@ const SND={
     arp([60,64,67,72,76,79,84,88],t,.03,(f,tt)=>tone(f,tt,.08,{type:'square',vol:.04,lp:5000}));},
   matchSearch(t){tone(N(81),t,.25,{vol:.05,rev:.6});tone(N(93),t,.08,{vol:.015,rev:.6});},
   matchFound(t){thump(t,140,45,.45,.3);noise(t,.3,{f:800,f2:6000,vol:.08,a:.02});[69,73,76,81].forEach(m=>brass(N(m),t+.05,.5,.04));bell(N(93),t+.1,.9,.06);},
+  emote(t,mine){const b=mine?79:74;tone(N(b),t,.07,{to:N(b+7),slide:.05,type:'triangle',vol:.12});tone(N(b+12),t+.06,.14,{type:'triangle',vol:.09,rev:.25});noise(t,.02,{f:3200,vol:.05});},
   newBest(t){arp([88,91,96,100],t,.06,(f,tt)=>tone(f,tt,.3,{vol:.06,rev:.5}));sparkle(t,10,.03);}
 };
 const BIG={victory:1.2,defeat:1.5,chestOpen:1.1,jackpot:1.4,eliminated:1.2,rankUp:1,trophy:.6,gameStart:.5,matchFound:.4,buy:.3};
