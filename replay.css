@@ -71,3 +71,6 @@ body.rpon{overflow:hidden;padding:0}body.rpon header.top,body.rpon #subs,body.rp
 .rp-side{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));max-height:62dvh;z-index:11;border:0;border-top:1px solid var(--bone);transform:translateY(calc(100% + 70px));visibility:hidden;transition:transform .25s,visibility .25s}.rp.sheet .rp-side{transform:none;visibility:visible}.rp-side .bs,.rp .keys{display:none}.rp-side .ip input{font-size:16px}
 .rp-bot .tb button{height:34px;padding:0 10px;font-size:13px}.rp-bot .no{padding:14px 16px}
 .rhh{display:grid;align-items:start}.rhh .rbg{text-align:left}.rrw{padding:26px 16px 40px}.rrw .sts{grid-template-columns:1fr 1fr}.r2{gap:18px 36px}.inl{grid-template-columns:1fr}}
+
+/* where the intraday prices come from */
+.dcr{color:var(--mute);font-size:12.5px;margin-top:14px}.dcr a,.arr .st a,.rp-cr a{color:inherit;text-underline-offset:3px}.rp-cr{grid-area:bot;place-self:end;z-index:2;margin:0 14px 7px 0;padding:2px 6px;border-radius:5px;background:var(--panel);font-size:11px;color:var(--mute);white-space:nowrap}

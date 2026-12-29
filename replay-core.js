@@ -80,12 +80,14 @@ const OPEN=34200,CLOSE=57600;
 /* bars that hold the 9:30 opening bell */
 const opens=(b,m)=>{const o=[];for(let i=0;i<b.length;i++){const s=b[i].n%DAY;if(s<=OPEN&&s+m*60>OPEN&&mktDay(b[i].n))o.push(i)}return o};
 const wall=b=>b.n??b.t;
+/* charts cut to New York hours (r) count their candles from each day's opening bell */
+const sess=(b,m)=>Math.floor(b.n/DAY)*1440+Math.floor((b.n%DAY-OPEN)/(m*60));
 /* which candle a timestamp belongs to */
 function bucket(t,m){if(m===43200){const d=new Date(t*1000);return d.getUTCFullYear()*12+d.getUTCMonth()}if(m===10080)return Math.floor((t/DAY+3)/7);return Math.floor(t/(m*60))}
 function baseTf(b){if(b.length<3)return 1440;const d=[];for(let i=1;i<b.length&&i<600;i++)d.push(b[i].t-b[i-1].t);d.sort((x,y)=>x-y);const m=Math.round(d[Math.floor(d.length*.4)]/60);if(m>=27*1440)return 43200;if(m>=6*1440)return 10080;if(m>=1000)return 1440;return Math.max(1,m)}
 /* bars[0..n) grouped into candles of m minutes. Each keeps i = the last base bar in it. */
 function group(bars,n,m,base){const out=[];if(m<=base){for(let i=0;i<n;i++){const b=bars[i];out.push({t:b.t,n:b.n,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i})}return out}
-  let k=null,c=null;for(let i=0;i<n;i++){const b=bars[i],q=bucket(m>60?wall(b):b.t,m);if(q!==k){k=q;c={t:b.t,n:b.n,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i};out.push(c)}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v;c.i=i}}return out}
+  let k=null,c=null;for(let i=0;i<n;i++){const b=bars[i],q=b.r&&m<1440?sess(b,m):bucket(m>60?wall(b):b.t,m);if(q!==k){k=q;c={t:b.t,n:b.n,r:b.r,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i};out.push(c)}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v;c.i=i}}return out}
 
 /* ---------- indicators: each takes candles and returns arrays the same length, null until ready ---------- */
 const nul=n=>new Array(n).fill(null);
@@ -173,6 +175,6 @@ function recognize(bars,plots){const N=bars.length,from=Math.floor(N*.7),x=bars.
       const amp=Math.max(1e-12,(p.hi-p.lo)||1);for(const [f,s] of [[12,26],[5,35],[8,21],[3,10],[8,17]])if(sc(v,()=>IND.macd.calc(bars,[f,s,9])[0])<amp*.02){out.push({k:'macd',p:[f,s,9],name:p.name});return}
       for(let n=5;n<=21;n++)if(sc(v,()=>atr(bars,n))<amp*.02){out.push({k:'atr',p:[n],c:p.col,name:p.name});return}}});
   const seen=new Set();return out.filter(d=>{const k=d.k+d.p;if(seen.has(k))return false;seen.add(k);return true})}
-const api={ny,nyOff,mktDay,opens,OPEN,CLOSE,recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
+const api={sess,ny,nyOff,mktDay,opens,OPEN,CLOSE,recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LOS_RC=api;
 })(typeof window!=='undefined'?window:globalThis);
