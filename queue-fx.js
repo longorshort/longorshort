@@ -16,12 +16,12 @@ function open(o){
   let kick=0;
   function set(p){Object.assign(S,p);put('.qm',S.title);put('h2',S.head);put('.qlow p',S.sub);const k=S.btns.map(b=>b.label+(b.primary?1:0)).join('|');if(k!==bk){bk=k;$('.btns').innerHTML=S.btns.map((b,i)=>`<button class="${b.primary?'primary':'ghost'}" data-q="${i}"${b.id?` id="${b.id}"`:''}>${b.label}</button>`).join('')}seats()}
   $('.btns').onclick=e=>{const b=e.target.closest('[data-q]');if(b)S.btns[+b.dataset.q].fn()};
-  const size=()=>{D=Math.min(1.5,devicePixelRatio||1);W=el.clientWidth;H=el.clientHeight;cv.width=W*D;cv.height=H*D};const ro=new ResizeObserver(size);ro.observe(el);size();
+  const size=()=>{D=window.GFX&&GFX.low?.7:Math.min(1.5,devicePixelRatio||1);W=el.clientWidth;H=el.clientHeight;cv.width=W*D;cv.height=H*D};const ro=new ResizeObserver(size);ro.observe(el);size();
   /* the tunnel */
-  const R=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const N=W<700?170:300;for(let i=0;i<N;i++)R.push({a:rnd()*TAU,z:rnd()*40,r:3.2+rnd()*3.4,l:.8+rnd()*2.6,w:.05+rnd()*.10,u:rnd()<.5});
+  const R=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const N=window.GFX&&GFX.low?110:W<700?170:300;for(let i=0;i<N;i++)R.push({a:rnd()*TAU,z:rnd()*40,r:3.2+rnd()*3.4,l:.8+rnd()*2.6,w:.05+rnd()*.10,u:rnd()<.5});
   const walk=[];for(let i=0;i<90;i++)walk.push(0);let wv=0,last=performance.now(),sp=6,cam=0,nx=0;
   function frame(now){
-    if(!on)return;if(!cv.isConnected||ov.hidden){kill();return}requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
+    if(!on)return;if(!cv.isConnected||ov.hidden){kill();return}requestAnimationFrame(frame);if(document.hidden)return;if(window.GFX){if(GFX.low){if(now-last<30)return}else GFX.tick('queue',now)}const dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
     const s=Math.floor(t),tt=(s/60|0)+':'+String(s%60).padStart(2,'0');if($('.qt').textContent!==tt)$('.qt').textContent=tt;
     const tgt=hit?46:6+Math.min(12,t*.55);sp+=(tgt-sp)*Math.min(1,dt*(hit?7:1));cam+=dt*(.05+sp*.004);kick*=Math.pow(.02,dt);const q=rm.matches?0:1,cx=W/2+Math.sin(t*.4)*W*.012*q,cy=H*(S.cap>8?.44:.43)+Math.cos(t*.33)*H*.012*q,F=Math.max(W,H)*.52;
     g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.fillStyle='#050608';g.fillRect(0,0,W,H);

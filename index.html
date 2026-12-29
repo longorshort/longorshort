@@ -101,7 +101,7 @@
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
 
 <script src="/api/config"></script><script src="supabase.js"></script>
-<script src="three.min.js"></script><script src="avatar3d.js"></script><script src="pack-show.js"></script><script src="emotes.js"></script><script src="/music.js"></script><script src="/queue-fx.js"></script>
+<script src="gfx.js"></script><script src="three.min.js"></script><script src="avatar3d.js"></script><script src="pack-show.js"></script><script src="emotes.js"></script><script src="/music.js"></script><script src="/queue-fx.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -828,6 +828,7 @@ $('#lbBox').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');
 
 /* ---------- 3D avatars (three.js) ---------- */
 const AV3=window.THREE&&window.LOS_AV3?LOS_AV3({reduce}):null;
+if(window.GFX)GFX.onauto=()=>toast('Switched to Low graphics so the game runs smoothly. You can change it under the speaker button.');
 const BG3=null;
 /* one flat picture per mode, drawn in currentColor on that mode's own color */
 const MCOL={classic:'#35D399',strikes:'#F36B76',trial:'#FFB454',flash:'#FFE14D',race:'#9EE05A',h2h:'#8B85FF',duel:'#FF8A4C',flashvs:'#4CD7F0',royale:'#FF5C8A',trivia:'#58A6FF',party:'#F58BE0',daily:'#FFC45C',cup:'#FFC45C'};

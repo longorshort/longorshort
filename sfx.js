@@ -219,7 +219,7 @@ css.textContent=`.sndb{display:grid;place-items:center;width:44px;height:44px;mi
 .sndp[hidden]{display:none}.sndp h4{margin:0 0 10px;font:700 14px var(--disp),sans-serif;letter-spacing:1px;text-transform:uppercase}
 .sndp .r{display:flex;align-items:center;gap:10px;margin:8px 0}.sndp input[type=range]{flex:1;accent-color:var(--bone)}
 .sndp .tg{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px var(--disp),sans-serif;cursor:pointer}
-.sndp .tg.on{background:var(--bone);color:var(--boneInk);border-color:transparent}.sndp small{color:var(--mute);font-size:12px}
+.sndp h4.gh{margin:16px 0 8px}.sndp .gn{display:block;line-height:1.35}.sndp .tg.on{background:var(--bone);color:var(--boneInk);border-color:transparent}.sndp small{color:var(--mute);font-size:12px}
 @media(max-width:520px){.sndb{width:40px;height:40px;min-height:40px}}`;
 document.head.appendChild(css);
 const ICON_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -229,11 +229,13 @@ function paintBtn(){if(!btn)return;btn.innerHTML=cfg.on&&cfg.vol>0?ICON_ON:ICON_
   if(pop){const t=pop.querySelector('.tg');t.textContent=cfg.on?'Sound on':'Sound off';t.classList.toggle('on',cfg.on);pop.querySelector('input').value=Math.round(cfg.vol*100);pop.querySelector('.pv').textContent=Math.round(cfg.vol*100)+'%'}}
 function mountUI(){
   const hr=document.querySelector('header .hr');if(!hr||document.getElementById('sndBtn'))return;
-  btn=document.createElement('button');btn.id='sndBtn';btn.className='sndb';btn.title='Sound (M)';btn.dataset.sfx='none';
+  btn=document.createElement('button');btn.id='sndBtn';btn.className='sndb';btn.title='Sound and graphics (M mutes)';btn.dataset.sfx='none';
   const bits=document.getElementById('bits');hr.insertBefore(btn,bits||null);
   pop=document.createElement('div');pop.className='sndp';pop.id='sndPop';pop.hidden=true;pop.dataset.sfx='none';
-  pop.innerHTML='<h4>Sound</h4><div class="r"><button class="tg" data-sfx="none"></button></div><div class="r"><small>Volume</small><input type="range" min="0" max="100" step="1" aria-label="Volume"><small class="pv"></small></div><small>Press M any time to mute.</small>';
+  pop.innerHTML='<h4>Sound</h4><div class="r"><button class="tg" data-sfx="none"></button></div><div class="r"><small>Volume</small><input type="range" min="0" max="100" step="1" aria-label="Volume"><small class="pv"></small></div><small>Press M any time to mute.</small><h4 class="gh">Graphics</h4><div class="r gq">'+[['auto','Auto'],['high','High'],['low','Low']].map(([k,l])=>'<button class="tg" data-gq="'+k+'">'+l+'</button>').join('')+'</div><small class="gn"></small>';
   document.body.appendChild(pop);
+  const gq=()=>{const G=window.GFX;if(!G)return;pop.querySelectorAll('[data-gq]').forEach(b=>{const on=b.dataset.gq===G.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pop.querySelector('.gn').textContent=G.mode==='auto'?`Auto picked ${G.low?'Low':'High'} for this device.`:G.low?'Lighter 3D, fewer effects, smoother play.':'Full 3D and every effect.'};
+  pop.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{GFX.set(b.dataset.gq);gq();play('select')});addEventListener('gfx',gq);gq();
   const place=()=>{const r=btn.getBoundingClientRect();pop.style.top=(r.bottom+8)+'px';pop.style.left=Math.max(8,Math.min(innerWidth-238,r.right-230))+'px'};
   btn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;if(!pop.hidden){place();play('open')}else play('close')};
   pop.querySelector('.tg').onclick=()=>{SFX.setOn(!cfg.on);if(cfg.on)play('confirm')};

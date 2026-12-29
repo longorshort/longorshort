@@ -231,3 +231,7 @@ header.top .logo{gap:9px}header.top .logo .mark{width:38px;height:42px}header.to
 .lcp .frpv{width:118px}.lcp .frpv img.av{position:static;height:auto}.lcp .thpv{width:100%}.lcp .thpv svg{display:block;width:100%;height:auto}
 @media(max-width:800px){.sgp .thpv{width:88vw}.sgp .frpv{width:62vw}.lcp .frpv{width:74px}}
 @media(max-width:1360px) and (min-width:801px){.g-sh{grid-template-columns:minmax(0,1fr)}.g-sh .case{min-height:400px}}
+
+/* ---------- Low graphics ---------- */
+.lofx *,.lofx *::before,.lofx *::after{animation-iteration-count:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lofx .sgp{filter:brightness(0)}.lofx .sgi.lit .sgp{filter:none}.lofx .sg.out .pk3{filter:none;opacity:.55}
