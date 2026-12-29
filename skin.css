@@ -162,3 +162,11 @@ body:not(.playing) header.top .logo,body:not(.playing) header.top .tabs,#subs{di
 .tfp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 18px}.tfl{font-weight:700;font-size:17px}.tft{color:var(--mute);font-size:15px}.tfs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel)}.tfs button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--mute);font-weight:650;font-size:15px}.tfs button:hover{color:var(--ink)}.tfs button.on{background:#cbff4d;color:#0b0e12}
 .tfc{display:flex;flex-wrap:wrap;gap:12px;flex-basis:100%;order:3}.tfc label{display:grid;gap:6px;color:var(--mute);font-size:14px;text-align:left}.tfc label span{display:flex;gap:6px}.tfc input,.tfc select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:600 16px var(--sans)}.tfc input{width:78px;font-family:var(--mono)}.arq .tfp{justify-content:center;margin:16px 0 0}.arq .tfc{justify-content:center}
 @media(max-width:620px){.tfs{width:100%}.tfs button{flex:1;padding:0 4px;font-size:14px}.tfc label{flex:1 1 44%}}
+
+/* Compete: a light that runs around the tab and never quite catches its tail */
+[data-tab="arena"]{position:relative}
+.chase{position:absolute!important;inset:0;width:100%!important;height:100%!important;overflow:visible;pointer-events:none;opacity:1!important;filter:drop-shadow(0 0 3px rgba(203,255,77,.75)) drop-shadow(0 0 9px rgba(53,211,153,.5))}
+.chase rect{fill:none;stroke-width:2;stroke-linecap:round;width:calc(100% - 2px);height:calc(100% - 2px);rx:var(--cr,9px);animation:chase 2.6s linear infinite}
+#rail .chase{--cr:11px}#subs .chase{--cr:19px}
+@keyframes chase{from{stroke-dashoffset:calc(var(--l)*1px)}to{stroke-dashoffset:calc(var(--l)*1px - 100px)}}
+@media(prefers-reduced-motion:reduce){.chase rect{animation-duration:9s}}
