@@ -66,12 +66,26 @@ class Account{
 /* ---------- timeframes ---------- */
 const TF=[['1m',1],['2m',2],['3m',3],['5m',5],['10m',10],['15m',15],['30m',30],['45m',45],['1h',60],['2h',120],['4h',240],['D',1440],['W',10080],['M',43200]];
 const tfName=m=>(TF.find(x=>x[1]===m)||[m<60?m+'m':m<1440?m/60+'h':Math.round(m/1440)+'D'])[0];
+/* New York clock. ny(bars) gives each bar n, its New York wall time in seconds, and days are cut on that when it is there. */
+const nth=(y,m,w,k)=>{const d=new Date(Date.UTC(y,m,1)).getUTCDay();return Date.UTC(y,m,1+(w-d+7)%7+7*(k-1))/1e3},YR={};
+function year(y){if(YR[y])return YR[y];const D=864e2,at=(m,d)=>Date.UTC(y,m,d)/1e3,wd=t=>new Date(t*1e3).getUTCDay(),h=new Set(),add=(m,d,sat=1)=>{const t=at(m,d),w=wd(t);if(w===6){if(sat)h.add(t-D)}else h.add(w===0?t+D:t)};
+  add(0,1,0);h.add(nth(y,0,1,3));h.add(nth(y,1,1,3));let t=at(4,31);while(wd(t)!==1)t-=D;h.add(t);if(y>=2022)add(5,19);add(6,4);h.add(nth(y,8,1,1));h.add(nth(y,10,4,4));add(11,25);if(y===2025)h.add(at(0,9));
+  /* Good Friday is two days before Easter */const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),q=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-q-k)%7,m=Math.floor((a+11*q+22*l)/451),z=q+l-7*m+114;h.add(at(Math.floor(z/31)-1,z%31+1)-2*D);
+  return YR[y]={a:nth(y,2,0,2)+7*3600,b:nth(y,10,0,1)+6*3600,h}}
+const nyOff=t=>{const y=year(new Date(t*1e3).getUTCFullYear());return t>=y.a&&t<y.b?-14400:-18000};
+function ny(bars){for(const b of bars)b.n=b.t+nyOff(b.t);return bars}
+/* is the stock market open that day? n is New York wall time */
+const mktDay=n=>{const d=Math.floor(n/DAY),w=(d+4)%7;return w>0&&w<6&&!year(new Date(n*1e3).getUTCFullYear()).h.has(d*DAY)};
+const OPEN=34200,CLOSE=57600;
+/* bars that hold the 9:30 opening bell */
+const opens=(b,m)=>{const o=[];for(let i=0;i<b.length;i++){const s=b[i].n%DAY;if(s<=OPEN&&s+m*60>OPEN&&mktDay(b[i].n))o.push(i)}return o};
+const wall=b=>b.n??b.t;
 /* which candle a timestamp belongs to */
 function bucket(t,m){if(m===43200){const d=new Date(t*1000);return d.getUTCFullYear()*12+d.getUTCMonth()}if(m===10080)return Math.floor((t/DAY+3)/7);return Math.floor(t/(m*60))}
 function baseTf(b){if(b.length<3)return 1440;const d=[];for(let i=1;i<b.length&&i<600;i++)d.push(b[i].t-b[i-1].t);d.sort((x,y)=>x-y);const m=Math.round(d[Math.floor(d.length*.4)]/60);if(m>=27*1440)return 43200;if(m>=6*1440)return 10080;if(m>=1000)return 1440;return Math.max(1,m)}
 /* bars[0..n) grouped into candles of m minutes. Each keeps i = the last base bar in it. */
-function group(bars,n,m,base){const out=[];if(m<=base){for(let i=0;i<n;i++){const b=bars[i];out.push({t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i})}return out}
-  let k=null,c=null;for(let i=0;i<n;i++){const b=bars[i],q=bucket(b.t,m);if(q!==k){k=q;c={t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i};out.push(c)}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v;c.i=i}}return out}
+function group(bars,n,m,base){const out=[];if(m<=base){for(let i=0;i<n;i++){const b=bars[i];out.push({t:b.t,n:b.n,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i})}return out}
+  let k=null,c=null;for(let i=0;i<n;i++){const b=bars[i],q=bucket(m>60?wall(b):b.t,m);if(q!==k){k=q;c={t:b.t,n:b.n,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i};out.push(c)}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v;c.i=i}}return out}
 
 /* ---------- indicators: each takes candles and returns arrays the same length, null until ready ---------- */
 const nul=n=>new Array(n).fill(null);
@@ -88,12 +102,12 @@ const IND={
   sma:{n:'SMA',f:'Simple moving average',on:1,p:[['Length',50]],col:['#4ea3ff'],calc:(c,[n])=>[sma(cl(c),n)]},
   wma:{n:'WMA',f:'Weighted moving average',on:1,p:[['Length',20]],col:['#ff9f5a'],calc:(c,[n])=>[wma(cl(c),n)]},
   bb:{n:'BB',f:'Bollinger Bands',on:1,p:[['Length',20],['Width',2]],col:['#8fb4ff','#8b93a3','#8fb4ff'],calc:(c,[n,k])=>{const x=cl(c),m=sma(x,n),u=nul(x.length),d=nul(x.length);for(let i=n-1;i<x.length;i++){let s=0;for(let j=i-n+1;j<=i;j++)s+=(x[j]-m[i])**2;s=Math.sqrt(s/n)*k;u[i]=m[i]+s;d[i]=m[i]-s}return [u,m,d]}},
-  vwap:{n:'VWAP',f:'Volume weighted average price',on:1,p:[],col:['#c08bff'],calc:(c,_,m)=>{let k=null,a=0,v=0;return [c.map(b=>{const q=bucket(b.t,m<1440?1440:43200);if(q!==k){k=q;a=v=0}const w=b.v>0?b.v:1;a+=(b.h+b.l+b.c)/3*w;v+=w;return a/v})]}},
+  vwap:{n:'VWAP',f:'Volume weighted average price',on:1,p:[],col:['#c08bff'],calc:(c,_,m)=>{let k=null,a=0,v=0;return [c.map(b=>{const q=bucket(wall(b),m<1440?1440:43200);if(q!==k){k=q;a=v=0}const w=b.v>0?b.v:1;a+=(b.h+b.l+b.c)/3*w;v+=w;return a/v})]}},
   st:{n:'Supertrend',f:'Trend line that flips with price',on:1,p:[['Length',10],['Factor',3]],col:['#35d399','#f36b76'],calc:(c,[n,k])=>{const a=atr(c,n),up=nul(c.length),dn=nul(c.length);let U=0,D=0,dir=1;for(let i=0;i<c.length;i++){if(a[i]==null)continue;const m=(c[i].h+c[i].l)/2,u=m+k*a[i],d=m-k*a[i],pc=i?c[i-1].c:c[i].c;D=D&&(d>D||pc<D)?d:D||d;U=U&&(u<U||pc>U)?u:U||u;if(dir>0&&c[i].c<D){dir=-1;U=u}else if(dir<0&&c[i].c>U){dir=1;D=d}if(dir>0)up[i]=D;else dn[i]=U}return [up,dn]}},
   don:{n:'Donchian',f:'Highest high and lowest low',on:1,p:[['Length',20]],col:['#5ce1e6','#5ce1e6'],calc:(c,[n])=>hl(c,n)},
   ob:{n:'Order blocks',f:'Zones left by heavy volume, until price breaks them',on:1,p:[['Volume swing',5],['Zones each side',3]],col:[],calc:()=>[],boxes:(c,[n,m])=>{const B=[];let os=0;for(let i=n*2;i<c.length;i++){let H=-Infinity,L=Infinity;for(let j=i-n+1;j<=i;j++){H=Math.max(H,c[j].h);L=Math.min(L,c[j].l)}const p=c[i-n];if(p.h>H)os=-1;else if(p.l<L)os=1;for(const b of B)if(!b.end&&(b.up?c[i].c<b.lo:c[i].c>b.hi))b.end=c[i].t;let pk=os!==0;for(let j=i-n*2;pk&&j<=i;j++)if(j!==i-n&&c[j].v>=p.v)pk=false;if(pk)B.push(os>0?{up:1,t:p.t,lo:p.l,hi:(p.h+p.l)/2}:{up:0,t:p.t,lo:(p.h+p.l)/2,hi:p.h})}const live=B.filter(b=>!b.end);return [...live.filter(b=>b.up).slice(-m),...live.filter(b=>!b.up).slice(-m)]}},
-  orb:{n:'Opening range',f:'High and low of the first minutes of each day',on:1,p:[['Minutes',30]],col:['#ff9f5a','#ff9f5a'],calc:(c,[n],m)=>{const u=nul(c.length),d=nul(c.length);if(m>=1440)return [u,d];let q=null,t0=0,h=0,l=0;c.forEach((b,i)=>{const k=bucket(b.t,1440);if(k!==q){q=k;t0=b.t;h=b.h;l=b.l}else if(b.t-t0<n*60){h=Math.max(h,b.h);l=Math.min(l,b.l)}if(b.t-t0>=(n-m)*60){u[i]=h;d[i]=l}});return [u,d]}},
-  pd:{n:'Prior day',f:'High and low of the day before, or the week before on daily charts',on:1,p:[],col:['#e7e9ee','#e7e9ee'],calc:(c,_,m)=>{const M=m>=10080?43200:m>=1440?10080:1440,u=nul(c.length),d=nul(c.length);let q=null,h=0,l=0,H=null,L=null;c.forEach((b,i)=>{const k=bucket(b.t,M);if(k!==q){if(q!=null){H=h;L=l}q=k;h=b.h;l=b.l}else{h=Math.max(h,b.h);l=Math.min(l,b.l)}u[i]=H;d[i]=L});return [u,d]}},
+  orb:{n:'Opening range',f:'High and low of the first minutes after the open',on:1,p:[['Minutes',30]],col:['#ff9f5a','#ff9f5a'],calc:(c,[n],m)=>{const u=nul(c.length),d=nul(c.length);if(m>=1440)return [u,d];let q=null,t0=0,h=0,l=0;c.forEach((b,i)=>{const k=b.n==null?bucket(b.t,1440):Math.floor((b.n-OPEN)/DAY);if(k!==q){q=k;t0=b.t;h=b.h;l=b.l}else if(b.t-t0<n*60){h=Math.max(h,b.h);l=Math.min(l,b.l)}if(b.t-t0>=(n-m)*60){u[i]=h;d[i]=l}});return [u,d]}},
+  pd:{n:'Prior day',f:'High and low of the day before, or the week before on daily charts',on:1,p:[],col:['#e7e9ee','#e7e9ee'],calc:(c,_,m)=>{const M=m>=10080?43200:m>=1440?10080:1440,u=nul(c.length),d=nul(c.length);let q=null,h=0,l=0,H=null,L=null;c.forEach((b,i)=>{const k=bucket(wall(b),M);if(k!==q){if(q!=null){H=h;L=l}q=k;h=b.h;l=b.l}else{h=Math.max(h,b.h);l=Math.min(l,b.l)}u[i]=H;d[i]=L});return [u,d]}},
   sw:{n:'Swing points',f:'Dots on confirmed highs and lows',on:1,p:[['Candles each side',5]],col:[],calc:()=>[],dots:(c,[n])=>{const o=[];for(let i=n;i<c.length-n;i++){let h=1,l=1;for(let j=i-n;j<=i+n;j++)if(j!==i){if(c[j].h>=c[i].h)h=0;if(c[j].l<=c[i].l)l=0}if(h)o.push([i,1]);if(l)o.push([i,-1])}return o}},
   rsi:{n:'RSI',f:'Relative strength index',p:[['Length',14]],col:['#c08bff'],lv:[30,70],calc:(c,[n])=>[rsi(cl(c),n)]},
   macd:{n:'MACD',f:'Moving average convergence divergence',p:[['Fast',12],['Slow',26],['Signal',9]],col:['#4ea3ff','#ff9f5a','hist'],lv:[0],calc:(c,[a,b,s])=>{const x=cl(c),f=ema(x,a),g=ema(x,b),m=f.map((v,i)=>v==null||g[i]==null?null:v-g[i]),q=ema(m,s);return [m,q,m.map((v,i)=>v==null||q[i]==null?null:v-q[i])]}},
@@ -159,6 +173,6 @@ function recognize(bars,plots){const N=bars.length,from=Math.floor(N*.7),x=bars.
       const amp=Math.max(1e-12,(p.hi-p.lo)||1);for(const [f,s] of [[12,26],[5,35],[8,21],[3,10],[8,17]])if(sc(v,()=>IND.macd.calc(bars,[f,s,9])[0])<amp*.02){out.push({k:'macd',p:[f,s,9],name:p.name});return}
       for(let n=5;n<=21;n++)if(sc(v,()=>atr(bars,n))<amp*.02){out.push({k:'atr',p:[n],c:p.col,name:p.name});return}}});
   const seen=new Set();return out.filter(d=>{const k=d.k+d.p;if(seen.has(k))return false;seen.add(k);return true})}
-const api={recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
+const api={ny,nyOff,mktDay,opens,OPEN,CLOSE,recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LOS_RC=api;
 })(typeof window!=='undefined'?window:globalThis);

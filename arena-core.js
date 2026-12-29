@@ -9,14 +9,14 @@ const DAY_PRIZES=[5000,2500,1500,500,500,500,500,500,500,500];
 function rng(a){a>>>=0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function decode(d){const k=10**d.d,b=[],a=d.a;let t=d.t,p=d.p,g=0;for(let i=0;i*5<a.length;i++){if(d.g[g]&&d.g[g][0]===i)t+=d.g[g++][1]*d.s;const q=i*5,o=p+a[q],c=o+a[q+3];b.push({t,o:o/k,h:(Math.max(o,c)+a[q+1])/k,l:(Math.min(o,c)-a[q+2])/k,c:c/k,v:a[q+4]});t+=d.s;p=c}return b}
-/* index rows are [name,t0,t1,count]; load(name) returns the file. Dead stretches are dealt again. */
+/* every chart starts at a 9:30 New York open. index rows are [name,t0,t1,count]; load(name) returns the file. Dead stretches are dealt again. */
 /* candle sizes: every whole minute from 1 to 45, then 1 to 4 hours. Each is built from the closest stored size below it. */
 const okTf=t=>Number.isInteger(t)&&(t>=1&&t<=45||t===60||t===120||t===180||t===240);
 const src=t=>t>=60?['1h',60]:t%5?['1m',1]:['5m',5];
 function merge(B,k,tf){if(k===1)return B;const o=[],q=tf*60;let c=null,id=null;for(const b of B){const n=Math.floor(b.t/q);if(n!==id){if(c)o.push(c);id=n;c={t:n*q,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v}}if(c)o.push(c);return o}
 async function deal(seed,bars,index,load,tf=5){
   const past=tf<20?RULES.past:300,[sz,m]=src(tf),k=tf/m,r=rng(seed),L=index.filter(x=>x[0].includes('-'+sz+'-')&&x[3]>(past+bars+4)*k),flat=.022*Math.min(3,Math.sqrt(tf/5));
-  for(let z=0;;z++){const [name,,,n0]=L[Math.floor(r()*L.length)],f=await load(name),A=merge(decode(f),k,tf),n=k===1?n0:A.length,at=past+Math.floor(r()*(n-past-bars-1)),B=A.slice(at-past,at+bars),P=B.slice(past),hi=Math.max(...P.map(b=>b.h)),lo=Math.min(...P.map(b=>b.l));
+  for(let z=0;;z++){const [name,,,n0]=L[Math.floor(r()*L.length)],f=await load(name),A=merge(decode(f),k,tf),n=k===1?n0:A.length,O=RC.opens(RC.ny(A),tf).filter(i=>i>=past&&i<n-bars),x=r(),at=O.length?O[Math.floor(x*O.length)]:past+Math.floor(x*(n-past-bars-1)),B=A.slice(at-past,at+bars),P=B.slice(past),hi=Math.max(...P.map(b=>b.h)),lo=Math.min(...P.map(b=>b.l));
     if((hi/lo-1)<flat&&z<12)continue;const s=name.split('-')[0];return {bars:B,at:past,dec:f.d,sym:s,name:COIN[s]}}}
 /* the House desks: published rules, no peeking. Each one sees only candles that have closed. */
 const cross=(a,b,i)=>a[i]==null||b[i]==null?0:Math.sign(a[i]-b[i]);
