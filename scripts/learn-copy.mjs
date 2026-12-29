@@ -218,6 +218,10 @@ ${k.fig({ sym: 'AMD', end: '2016-04-22', n: 40, after: 20, mark: 1, cap: 'AMD on
 
 // What changed on the site, newest first. Add a line whenever something players can see goes live.
 export const UPDATES = [
+  ['2026-12-29', 'A new look, Compete and Replay', 'The whole site has been rebuilt with a new design, new avatars and packs in place of chests. Two new ways to play lead it. In Compete you trade the same chart at the same time as other people, in a duel, an eight-seat knockout or a private table. In Replay you trade through real price history at your own pace, and you can bring in your own charts.'],
+  ['2026-12-29', 'Profit Race', 'Six traders start with $10,000 of play cash and see the same charts. Pick Long or Short and how much to put on it. Bets count double from chart 9, and the first to $20,000 wins. <a href="/#play?m=race">Start a race</a>.'],
+  ['2026-12-29', 'Trader Level', 'Every game now earns XP toward a permanent level, win or lose. Levels pay t-bits and unlock gear, titles and packs that cannot be bought. If you played before today, your level already counts your past games.'],
+  ['2026-12-29', 'Emotes and quick chat', 'React during a match with animated emotes and ready-made phrases. Six emotes and all the phrases are free, and more are in the item shop and in packs.'],
   ['2026-12-28', 'Learn section and full stories', 'Twelve new guides and studies based on our own price data, from <a href="/learn/how-to-read-candlestick-charts">reading candles</a> to <a href="/learn/do-gaps-get-filled">whether gaps get filled</a>. All 53 <a href="/moments">famous moments</a> now have the full story, a day by day table and a note on what the chart shows.'],
   ['2026-12-13', 'Three free games a day', 'Every player now gets three free games in each 24 hour window, starting with the first game you play. The Daily Challenge is free as well and does not count toward the three.'],
   ['2026-12-09', '33 more famous moments', 'The Famous Moments category grew from 20 charts to 53. New arrivals include the Swiss franc shock, Volmageddon, the DeepSeek shock and Liberation Day.'],
