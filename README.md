@@ -10,6 +10,7 @@ Chart-calling game at https://longorshort.win
 - Weekly Cup: `api/cup.js` + `lib/cup.js`, tables in `supabase/03_cup.sql` (run once). The server deals 10 charts a day without their answers, scores each call and adds up each player's best 3 days, Monday to Sunday UTC. The first visit after a week ends pays the top 10 through `purchases` (`grant:N`, id `cup_<week>_<place>_<player>`). Prizes are `PRIZES` in `lib/cup.js`. `longorshort.win/#cup` opens it.
 - `terms.html`, `privacy.html`: legal pages
 - SEO pages: `stock-market-game.html`, `guess-the-chart.html`, `trading-game.html`, `candlestick-game.html`, `moments.html` and `moments/*.html` (one per famous moment), plus `sitemap.xml`, `robots.txt` and the preview images in `og/`. They are generated: edit `scripts/seo-copy.mjs` (page copy) or MOMENTS in `index.html`, then run `node scripts/build-seo.mjs` (needs Playwright for the images) and commit the output.
+- Learn section (`/learn`, `/updates`) and the stories on the moment pages come from the same build. Copy: `scripts/learn-copy.mjs` (articles and the updates list) and `scripts/moment-stories.mjs`. The counts in the studies are worked out from `data.json` by `scripts/studies.mjs`. Every moment needs a story, or the build stops. `--new-images` draws only the missing preview images.
 - Challenge links: `/c/<mode>/<seed>?s=..&n=..` (`api/challenge.js`) gives link previews a score card from `/api/og` and opens the same charts in the game. Game links: `/#play?m=<mode>&cat=<category>&mo=<moment-slug>`.
 
 Vercel environment variables:

@@ -2,6 +2,7 @@
 // chart: a moment slug used for the "try one" widget and the OG image. moments: slugs shown as cards.
 export const LANDINGS = [
   {
+    read: ['scoring-and-strategy', 'how-often-do-stocks-go-up', 'biggest-one-day-stock-moves'],
     slug: 'stock-market-game', short: 'Stock market game',
     title: 'Stock Market Game: Call Real Charts Long or Short | Long or Short',
     desc: 'A free stock market game with real price charts from Apple, Tesla, Nvidia, GameStop and more. Call each chart long or short, beat your friends and climb the leaderboard.',
@@ -24,6 +25,7 @@ export const LANDINGS = [
     ],
   },
   {
+    modes: false, read: ['trends-support-and-resistance', 'new-highs-vs-new-lows', 'do-gaps-get-filled'],
     slug: 'guess-the-chart', short: 'Guess the chart',
     title: 'Guess the Chart: Will Price Go Up or Down? | Long or Short',
     desc: 'Guess the chart game with real stock, crypto and forex prices. See 60 candles, guess if price goes up or down, and find out instantly. Free, fast, and a little addictive.',
@@ -35,6 +37,8 @@ export const LANDINGS = [
     sections: [
       ['What you are guessing', '<p>Each chart ends at a point where the next move was not obvious. Your guess is simple: <b class="up">Long</b> if price ends higher than the last candle you can see, <b class="dn">Short</b> if it ends lower. Some charts hide one day, most hide a few weeks.</p>'],
       ['Clues that help', '<ul><li><b>Trend:</b> higher highs and higher lows tend to keep going until something breaks.</li><li><b>Big candles:</b> long bodies after a quiet stretch often start a new move.</li><li><b>Wicks:</b> long upper wicks near a high show sellers stepping in.</li><li><b>Context:</b> the Zoom Out power-up shows months more history before you guess.</li></ul>'],
+      ['How a chart gets picked', '<p>Every round starts by choosing one of 72 price histories at random, then a random stretch of 80 candles inside it. You see the first 60 and the last 20 stay hidden. About three charts in ten use weekly candles, so the hidden part covers five months instead of one. If price ends almost exactly where it started, the game throws the chart away and picks another, because a flat finish would make the answer a matter of luck.</p><p>Famous moments are different. Those charts are hand picked, and the hidden part can be anything from a single day to eleven weeks.</p>'],
+      ['How to guess the name before the reveal', '<p>The label only says what kind of chart it is, such as "Mystery stock". Working out which one is a game within the game. A currency pair near 150 is the dollar against the yen, and one below 1 is likely to be the Swiss franc or the Australian dollar. An index that jumps upward and sinks slowly is the VIX. A meme stock that was flat for months and then left the screen is probably GameStop or AMC. Knowing the name may give away the year, and the year may give away the answer.</p>'],
       ['Guess with friends', '<p>Finish a game and you get a challenge link. Your friend plays the exact same charts and sees your score to beat. Their result comes back as a link they can send you, so the rivalry keeps going.</p>'],
       ['The daily chart puzzle', '<p>The Daily Challenge gives everyone the same five charts each day. Post your green and red squares, keep your streak alive, and see where you place against everyone who played today.</p>'],
     ],
@@ -46,6 +50,7 @@ export const LANDINGS = [
     ],
   },
   {
+    modes: false, read: ['scoring-and-strategy', 'long-vs-short', 'calm-and-stormy-markets'],
     slug: 'trading-game', short: 'Trading game',
     title: 'Trading Game Online: Real Charts, PvP and Battle Royale | Long or Short',
     desc: 'An online trading game built on real market charts. Call long or short, duel other traders head to head, or survive a 100-player battle royale. Free in your browser.',
@@ -58,6 +63,8 @@ export const LANDINGS = [
       ['Trade the chart, not the noise', '<p>Every round is one decision on one real chart. That makes Long or Short a clean way to practice the part of trading that matters most: reading what price is doing and committing to a side.</p>'],
       ['PvP trading battles', '<p>Head to Head and Flash Duel put you against another trader on the same charts. Survival Duel gives each of you different charts and three lives. Matchmaking pairs you with traders near your rating, and every result moves your rank from Intern up through Shark, Wizard, Master and Legend.</p>'],
       ['Trading battle royale', '<p>100 traders, one chart per round, three hearts each. Wrong calls cost a heart, and the clock gets shorter every round. The last trader standing takes the top prize.</p>'],
+      ['The rank ladder', '<p>Everyone starts at 1200. Your rank follows your rating:</p><div class="tw"><table><thead><tr><th>Rating</th><th>Rank</th></tr></thead><tbody><tr><th scope="row">Under 800</th><td>Intern</td></tr><tr><th scope="row">800</th><td>Analyst</td></tr><tr><th scope="row">1100</th><td>Trader</td></tr><tr><th scope="row">1400</th><td>Strategist</td></tr><tr><th scope="row">1700</th><td>Shark</td></tr><tr><th scope="row">2000</th><td>Wizard</td></tr><tr><th scope="row">2300</th><td>Oracle</td></tr><tr><th scope="row">2500</th><td>Master</td></tr><tr><th scope="row">2800</th><td>Legend</td></tr></tbody></table></div><p>Your first 20 rated games move the number faster, up to 40 points at a time, so you reach the right level quickly. After that the most a single game can move it is 24. Beating someone rated 200 points above you is worth about three times as much as beating someone 200 points below.</p>'],
+      ['What each match pays', '<p>A win in Head to Head, Flash Duel or Survival Duel pays 500 t-bits, a draw 250 and a loss 75. In Battle Royale first place takes 5,000, second takes 2,000 and third to tenth take 1,000 each, with smaller prizes down to 50th. Trivia Party pays 600, 300 and 150 for the top three.</p>'],
       ['Power-ups', '<p><b>Zoom Out</b> shows months of extra history. <b>Peek</b> reveals the next candle. <b>Freeze</b> stops the clock for eight seconds. Use them when a chart is too close to call.</p>'],
     ],
     faq: [
@@ -68,6 +75,7 @@ export const LANDINGS = [
     ],
   },
   {
+    modes: false, read: ['how-to-read-candlestick-charts', 'do-candlestick-patterns-work', 'glossary'],
     slug: 'candlestick-game', short: 'Candlestick game',
     title: 'Candlestick Chart Game: Practice Reading Candles | Long or Short',
     desc: 'Practice reading candlestick charts with a free game. Real daily and weekly candles from stocks, crypto and forex. Spot the pattern, call the next move, see the answer.',
@@ -79,6 +87,8 @@ export const LANDINGS = [
     sections: [
       ['How to read a candle', '<p>Each candle is one day or one week. The body runs from the open to the close: <b class="up">green</b> when it closed higher, <b class="dn">red</b> when lower. The thin wicks show the high and low. Long bodies mean conviction, long wicks mean a fight.</p>'],
       ['Patterns you will see', '<ul><li><b>Engulfing candles:</b> a big body that swallows the one before it, often at a turn.</li><li><b>Hammers and shooting stars:</b> long wicks that reject a level.</li><li><b>Three white soldiers and three black crows:</b> strong runs in one direction.</li><li><b>Flags and triangles:</b> pauses that often resolve in the direction of the trend.</li></ul>'],
+      ['Weekly candles are a different animal', '<p>A weekly candle folds five trading days into one shape. Gaps mostly disappear, single news days shrink, and trends look smoother. The same company can be in a downtrend on its daily chart and a healthy uptrend on its weekly one. The game labels every chart Daily or Weekly, so read that label first. On weekly charts of big US stocks, price was higher 20 candles later about 64% of the time. On daily charts it was 58%.</p>'],
+      ['A practice plan for your first week', '<ol><li><b>Days 1 and 2:</b> play 3 Strikes. There is no speed bonus, so take all 15 seconds and say out loud what you see: direction, position, last candle.</li><li><b>Days 3 and 4:</b> pick a single category, such as big caps, and look for what its charts have in common.</li><li><b>Day 5:</b> switch to currencies. Notice how much smaller and more even the candles are.</li><li><b>Day 6:</b> play Flash. One second is enough for direction and position, and nothing else.</li><li><b>Day 7:</b> play Classic and compare your hit rate with day one on the stats page.</li></ol>'],
       ['Instant feedback', '<p>After every call the hidden candles animate in, and the replay screen shows the ticker, the dates and what price did after that. Your stats track your hit rate over time, so you can see your read improving.</p>'],
       ['Test your knowledge too', '<p>Trivia mode asks about chart patterns, indicators, trading terms and market history. Trivia Party puts you against seven other players on the same questions.</p>'],
     ],
