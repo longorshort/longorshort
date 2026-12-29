@@ -2200,7 +2200,8 @@ function signInDlg(why){
   $('#siF').onsubmit=async e=>{e.preventDefault();const em=$('#siE').value.trim();$('#siM').textContent='Sending…';
     await pushSave();
     const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+'/'}});
-    $('#siM').innerHTML=error?esc(error.message):`Check <b>${esc(em)}</b> and tap the link. You can close this.`};
+    $('#siM').innerHTML=error?esc(error.message):`Check <b>${esc(em)}</b> and tap the link. It signs you in on whichever browser opens it.<br>Reading the email somewhere else? Copy the link and paste it here.<input id="siP" type="url" placeholder="Paste the sign-in link" aria-label="Paste the sign-in link" style="margin-top:10px">`;
+    const sp=$('#siP');if(sp)sp.oninput=()=>{try{const u=new URL(sp.value.trim());if(u.origin===new URL(CFG.supabaseUrl).origin&&u.pathname.startsWith('/auth/v1/verify'))location.href=u.href}catch(e){}}};
 }
 function acctDlg(){
   if(!USER)return signInDlg();const ov=$('#ov'),ts=localStorage.getItem('los_ts');ov.hidden=false;
