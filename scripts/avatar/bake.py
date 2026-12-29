@@ -4,15 +4,15 @@ warnings.filterwarnings('ignore')
 from ident import *
 OUT='/home/user/longorshort/av/';os.makedirs(OUT,exist_ok=True)
 TX='/home/user/mhx/np/a/package/assets/textures/'
-# ---------- the seven people ----------
+# ---------- the seven men ----------
 M,F={'male':1},{'female':1}
-P=[ident({'caucasian':.85,'asian':.1,'african':.05},M,.66,.44),
-   ident({'caucasian':.8,'asian':.2},F,.56,.42),
-   ident({'african':.8,'caucasian':.2},M,.70,.46),
-   ident({'african':.7,'caucasian':.3},F,.56,.44),
-   ident({'asian':.8,'caucasian':.2},M,.62,.44),
-   ident({'asian':.75,'caucasian':.25},F,.54,.40),
-   ident({'caucasian':.4,'asian':.3,'african':.3},M,.74,.52)]
+P=[ident({'caucasian':.85,'asian':.1,'african':.05},M,.66,.44,[('head/head-oval',.5),('nose/nose-point-up',.2)]),
+   ident({'caucasian':.95,'african':.05},M,.80,.60,[('head/head-fat-incr',.45),('head/head-square',.9),('chin/chin-width-incr',.7),('chin/chin-prominent-incr',.4),('nose/nose-hump-incr',.45),('nose/nose-scale-horiz-incr',.3),('cheek/*-cheek-volume-incr',.3),('neck/neck-scale-horiz-incr',.35)]),
+   ident({'african':.8,'caucasian':.2},M,.70,.46,[('head/head-diamond',.6),('nose/nose-scale-horiz-incr',.5),('mouth/mouth-scale-horiz-incr',.4),('chin/chin-height-incr',.35)]),
+   ident({'african':.75,'caucasian':.25},M,.76,.54,[('head/head-round',1.),('head/head-fat-incr',.35),('chin/chin-width-incr',.35),('nose/nose-scale-vert-decr',.3),('nose/nose-point-width-decr',.3),('cheek/*-cheek-bones-incr',.4),('ears/*-ear-scale-decr',.3)]),
+   ident({'asian':.8,'caucasian':.2},M,.62,.44,[('head/head-invertedtriangular',.8),('chin/chin-width-decr',.5),('eyes/*-eye-scale-incr',.3),('nose/nose-scale-horiz-decr',.3)]),
+   ident({'asian':.9,'african':.1},M,.72,.52,[('head/head-rectangular',1.),('mouth/mouth-scale-horiz-decr',.3),('chin/chin-height-incr',.3),('cheek/*-cheek-bones-incr',.5),('nose/nose-scale-horiz-incr',.35),('eyes/*-eye-height2-decr',.25)]),
+   ident({'caucasian':.4,'asian':.3,'african':.3},M,.74,.52,[('head/head-square',.7),('chin/chin-cleft-incr',.8),('chin/chin-bones-incr',.7),('nose/nose-curve-convex',.6),('nose/nose-scale-vert-incr',.4),('forehead/forehead-trans-backward',.3)])]
 # ---------- bones ----------
 names=[b['name'] for b in BM['bones']]
 SD=['clav','uarm','farm','wrist','hand']+[f'f{i}{j}' for i in range(1,6) for j in range(1,4)]+['thigh','shin','foot']

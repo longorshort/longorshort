@@ -7,7 +7,7 @@ def op(n,s=None):
     if im.mode in('P','LA'):im=im.convert('RGBA')
     return im.resize((s,s),Image.LANCZOS) if s and im.size[0]!=s else im
 for e in('caucasian','asian','african'):
-    for s in('male','female'):sv(op(f'skin_young_{e}_{s}_bare.jpg').convert('RGB'),f'skin_{e[:2]}_{s[0]}',84)
+    for s in('male',):sv(op(f'skin_young_{e}_{s}_bare.jpg').convert('RGB'),f'skin_{e[:2]}_{s[0]}',84)
 for a in('brown','blue','green','darkbrown'):sv(op(f'eyes_{a}.png',512).convert('RGBA'),'eye_'+a,90)
 sv(op('teeth_teeth_base.png',512).convert('RGB'),'teeth',86)
 def hair(n,o,s=1024):
@@ -16,7 +16,7 @@ def hair(n,o,s=1024):
     from scipy.ndimage import distance_transform_edt as D
     i=D(~m,return_distances=False,return_indices=True);l=l[tuple(i)];sv(Image.fromarray(np.dstack([l,l,l,a[...,3]]).astype('u1'),'RGBA'),o,85)
 for a,b in(('short02','short'),('short04','crop'),('short03','swept'),('afro01','afro'),('long01','long'),('rehmanpolanski_hair_bun_brown','bun'),('ponytail01','pony')):hair(f'hair_{a}_dye.png','h_'+b)
-for n,o in(('eyebrows_eyebrow001','browm'),('eyebrows_eyebrow010','browf'),('eyelashes_eyelashes02','lashm'),('eyelashes_eyelashes01','lashf')):sv(op(n+'.png',512).convert('RGBA'),o,88)
+for n,o in(('eyebrows_eyebrow001','browm'),('eyelashes_eyelashes02','lashm')):sv(op(n+'.png',512).convert('RGBA'),o,88)
 def cloth(n,o,s=1024,fill=None,ref=None,ext='jpg'):
     a=np.asarray(op(f'outfit_{n}_dye.{ext}',s).convert('RGB')).astype(float).mean(2)
     if fill is not None:

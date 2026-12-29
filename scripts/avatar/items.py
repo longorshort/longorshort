@@ -73,8 +73,8 @@ if __name__=='__main__':
         P_('eyes_high-poly','eyes',ww=ww,edit=cz)
     hw=lambda o:np.eye(len(B))[np.full(len(o['ps'][0]),bi('head'))]
     if go('teeth'):P_('teeth_teeth_base','teeth',mor=['grin'],ww=hw)
-    if go('lash'):P_('eyelashes_eyelashes02','lashm',mor=list(E),ww=hw);P_('eyelashes_eyelashes01','lashf',mor=list(E),ww=hw)
-    if go('brow'):P_('eyebrows_eyebrow001','browm',mor=list(E),ww=hw);P_('eyebrows_eyebrow010','browf',mor=list(E),ww=hw)
+    if go('lash'):P_('eyelashes_eyelashes02','lashm',mor=list(E),ww=hw)
+    if go('brow'):P_('eyebrows_eyebrow001','browm',mor=list(E),ww=hw)
     hy=R0[bi('eyeL')][1]
     def hz(o):
         p=o['ps'][0];c=p[o['t']].mean(1);o['z']=((c[:,1]-hy)>.62-.25*np.clip(-c[:,2]/1.0,0,1)).astype(int);return o
