@@ -82,7 +82,7 @@ function page({ url, title, desc, og, body, ld = [] }) {
 <link rel="stylesheet" href="/seo.css">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head><body>
-<header class="top"><a class="logo" href="/">${LOGO}<span>Long <i>or</i> Short</span></a><nav><a href="/moments">Famous moments</a><a href="/learn">Learn</a><a href="/about">About</a><a class="play" href="/">Play free</a></nav></header>
+<header class="top"><a class="logo" href="/">${LOGO}<span>Long <i>or</i> Short</span></a><nav><a href="/moments">Famous Moments</a><a href="/learn">Learn</a><a href="/about">About</a><a class="play" href="/">Play free</a></nav></header>
 <main>${body}</main>
 <footer><div class="fl"><a href="/">Play Long or Short</a><a href="/moments">Famous Market Moments</a><a href="/learn">Learn</a><a href="/updates">Updates</a>${LANDINGS.map(l => `<a href="/${l.slug}">${esc(l.short)}</a>`).join('')}<a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div><p>Real price history from 2010 to 2025. Free to play in your browser.</p></footer>
 <script src="/seo.js" defer></script>
@@ -130,7 +130,7 @@ for (const ch of CH) {
   const i = byDate.indexOf(ch), prev = byDate[i - 1], next = byDate[i + 1];
   const more = CH.filter(x => x !== ch && (x.sym === ch.sym || x.k === ch.k)).slice(0, 6);
   const play = `/#play?mo=${ch.slug}`;
-  const body = `<nav class="crumbs"><a href="/">Long or Short</a> / <a href="/moments">Famous moments</a> / <span>${esc(mo.name)}</span></nav>
+  const body = `<nav class="crumbs"><a href="/">Long or Short</a> / <a href="/moments">Famous Moments</a> / <span>${esc(mo.name)}</span></nav>
 <h1>${esc(mo.name)}</h1>
 <p class="lead">${esc(ch.name)} (${esc(ch.sym)}), daily chart, ending ${fdate(when)}. You see the 60 trading days before the moment. The shaded box hides the next ${ch.H === 1 ? 'day' : ch.H + ' trading days'}. Do you go <b class="up">long</b> or <b class="dn">short</b>?</p>
 ${tryIt(ch, { heading: 'Make the call', play })}
