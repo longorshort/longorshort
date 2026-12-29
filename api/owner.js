@@ -1,6 +1,6 @@
 import { CATALOG } from '../lib/catalog.js';
 import { userFromToken, db } from '../lib/supa.js';
-import { isOwner } from '../lib/owner.js';
+import { ownerCheck } from '../lib/owner.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const userOf = req => userFromToken((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
@@ -8,7 +8,7 @@ const userOf = req => userFromToken((req.headers.get('authorization') || '').rep
 // Is the signed-in player the owner? The game asks this to show the Owner tools button.
 export async function GET(request) {
   const user = await userOf(request);
-  return json({ owner: isOwner(user) });
+  return json({ owner: await ownerCheck(user) });
 }
 
 // Owner-only grants. They go through the purchases table, the same path a real sale takes,
@@ -17,7 +17,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const user = await userOf(request);
-    if (!isOwner(user)) return json({ error: 'Not allowed' }, 403);
+    if (!await ownerCheck(user)) return json({ error: 'Not allowed' }, 403);
     const { bits, sku } = await request.json().catch(() => ({}));
     let row;
     if (sku) {
