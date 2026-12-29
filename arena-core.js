@@ -1,0 +1,44 @@
+/* Compete: the parts every player and the server must agree on. Which chart a seed deals, what the House desks do on it,
+   and how a list of orders replays into a result. Browser: window.LOS_AC. Node: globalThis.LOS_AC (after replay-core.js). */
+(function(root){
+'use strict';
+const RC=root.LOS_RC,abs=Math.abs;
+const RULES={cash:100000,lev:20,past:700,duel:{bars:180,step:1500},ko:{bars:180,step:1500,cuts:[60,120],cap:8},day:{bars:240,step:1500}};
+const COIN={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin'};
+const DAY_PRIZES=[5000,2500,1500,500,500,500,500,500,500,500];
+function rng(a){a>>>=0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function decode(d){const k=10**d.d,b=[],a=d.a;let t=d.t,p=d.p,g=0;for(let i=0;i*5<a.length;i++){if(d.g[g]&&d.g[g][0]===i)t+=d.g[g++][1]*d.s;const q=i*5,o=p+a[q],c=o+a[q+3];b.push({t,o:o/k,h:(Math.max(o,c)+a[q+1])/k,l:(Math.min(o,c)-a[q+2])/k,c:c/k,v:a[q+4]});t+=d.s;p=c}return b}
+/* index rows are [name,t0,t1,count]; load(name) returns the file. Dead stretches are dealt again. */
+/* candle sizes: every whole minute from 1 to 45, then 1 to 4 hours. Each is built from the closest stored size below it. */
+const okTf=t=>Number.isInteger(t)&&(t>=1&&t<=45||t===60||t===120||t===180||t===240);
+const src=t=>t>=60?['1h',60]:t%5?['1m',1]:['5m',5];
+function merge(B,k,tf){if(k===1)return B;const o=[],q=tf*60;let c=null,id=null;for(const b of B){const n=Math.floor(b.t/q);if(n!==id){if(c)o.push(c);id=n;c={t:n*q,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v}}if(c)o.push(c);return o}
+async function deal(seed,bars,index,load,tf=5){
+  const past=tf<20?RULES.past:300,[sz,m]=src(tf),k=tf/m,r=rng(seed),L=index.filter(x=>x[0].includes('-'+sz+'-')&&x[3]>(past+bars+4)*k),flat=.022*Math.min(3,Math.sqrt(tf/5));
+  for(let z=0;;z++){const [name,,,n0]=L[Math.floor(r()*L.length)],f=await load(name),A=merge(decode(f),k,tf),n=k===1?n0:A.length,at=past+Math.floor(r()*(n-past-bars-1)),B=A.slice(at-past,at+bars),P=B.slice(past),hi=Math.max(...P.map(b=>b.h)),lo=Math.min(...P.map(b=>b.l));
+    if((hi/lo-1)<flat&&z<12)continue;const s=name.split('-')[0];return {bars:B,at:past,dec:f.d,sym:s,name:COIN[s]}}}
+/* the House desks: published rules, no peeking. Each one sees only candles that have closed. */
+const cross=(a,b,i)=>a[i]==null||b[i]==null?0:Math.sign(a[i]-b[i]);
+const DESKS=[
+ {id:'trend',n:'Trend Desk',c:'#4ea3ff',d:'Follows the 9 and 21 EMA',f:x=>{const a=RC.ema(x.c,9),b=RC.ema(x.c,21);return i=>cross(a,b,i)}},
+ {id:'break',n:'Breakout Desk',c:'#ffb020',d:'Buys 24-candle highs, sells lows',f:x=>{let s=0;return i=>{let h=-1/0,l=1/0;for(let j=i-24;j<i;j++){h=Math.max(h,x.h[j]);l=Math.min(l,x.l[j])}if(x.c[i]>h)s=1;else if(x.c[i]<l)s=-1;return s}}},
+ {id:'fade',n:'Reversal Desk',c:'#ff5fa8',d:'Fades RSI extremes',f:x=>{const r=RC.rsi(x.c,14);let s=0;return i=>{if(r[i]<30)s=1;else if(r[i]>70)s=-1;else if(s>0&&r[i]>55||s<0&&r[i]<45)s=0;return s}}},
+ {id:'mom',n:'Momentum Desk',c:'#35d399',d:'Goes with the last 12 candles',f:x=>i=>{const m=x.c[i]/x.c[i-12]-1;return abs(m)<.002?0:Math.sign(m)}},
+ {id:'range',n:'Range Desk',c:'#b45cff',d:'Sells the top band, buys the bottom',f:x=>{const B=RC.IND.bb.calc(x.b,[20,2]);let s=0;return i=>{if(x.c[i]>B[0][i])s=-1;else if(x.c[i]<B[2][i])s=1;return s}}},
+ {id:'swing',n:'Swing Desk',c:'#6ff0e0',d:'20 and 50 EMA, slow and steady',f:x=>{const a=RC.ema(x.c,20),b=RC.ema(x.c,50);return i=>cross(a,b,i)}},
+ {id:'vwap',n:'VWAP Desk',c:'#cbff4d',d:'Long above VWAP, short below',f:x=>{const v=RC.IND.vwap.calc(x.b,[],x.tf)[0];return i=>v[i]==null?0:Math.sign(x.c[i]-v[i])}}];
+/* equity after each played candle */
+function desk(d,bars,at,tf=5){
+  const x={b:bars,tf,c:bars.map(b=>b.c),h:bars.map(b=>b.h),l:bars.map(b=>b.l)},sig=d.f(x),a=new RC.Account({cash:RULES.cash,lev:RULES.lev}),eq=[];let cur=0,hold=0;for(let i=at-40;i<at;i++)sig(i);
+  for(let i=at;i<bars.length;i++){const s=sig(i-1);hold++;if(s!==cur&&hold>5){a.flat(bars[i-1].c,i-1,'x',0);if(s)a.market(s,a.bal*3.5/bars[i-1].c,bars[i-1].c,i-1);cur=s;hold=0}a.step(bars[i],i);eq.push(a.equity(bars[i].c))}return eq}
+/* log rows are [barIndex, op, ...]. Same order as the player made them. */
+function replay(bars,at,log){
+  const a=new RC.Account({cash:RULES.cash,lev:RULES.lev,floor:RULES.cash*.5});let k=0,i=at;const fin=v=>typeof v==='number'&&isFinite(v)?v:0;
+  for(;i<=bars.length;i++){const px=bars[i-1].c;while(k<log.length&&log[k][0]===i){const [,op,p,q,r,s,t]=log[k++],f=id=>a.pos.find(x=>x.id===id)||a.ord.find(x=>x.id===id);
+      if(op==='m')a.market(p>0?1:-1,fin(q),px,i-1,{sl:fin(r),tp:fin(s)});else if(op==='l'||op==='s')a.place(op==='l'?'limit':'stop',p>0?1:-1,fin(q),fin(r),px,{sl:fin(s),tp:fin(t)});
+      else if(op==='c')a.close(p,px,i-1,'Closed',q>0&&q<1?q:1);else if(op==='x')a.cancel(p);else if(op==='e'){const o=f(p);if(o){const pos=a.pos.includes(o),ref=pos?px:fin(s)||o.at;if(!pos&&fin(s)){o.at=s;o.type=(s-px)*o.side<0?'limit':'stop'}o.sl=fin(q)&&(q-ref)*o.side<0?q:0;o.tp=fin(r)&&(r-ref)*o.side>0?r:0}}}
+    if(k<log.length&&log[k][0]<i)return {err:'order'};if(i===bars.length||a.bust)break;a.step(bars[i],i)}
+  const px=bars[Math.min(i,bars.length-1)].c;if(!a.bust)a.flat(bars[bars.length-1].c,bars.length-1,'Session end',0);const st=a.stats(px);return {eq:a.bal,trades:st.n,wins:st.wins,bust:a.bust}}
+root.LOS_AC={RULES,COIN,okTf,DAY_PRIZES,rng,hash,decode,deal,DESKS,desk,replay};
+})(typeof window!=='undefined'?window:globalThis);

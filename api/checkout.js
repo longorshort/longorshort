@@ -24,7 +24,7 @@ async function priceFor(sku) {
 
 export async function POST(request) {
   try {
-    const { sku } = await request.json().catch(() => ({}));
+    const { sku, pay } = await request.json().catch(() => ({}));
     if (!CATALOG[sku] || CATALOG[sku].retired) return json({ error: 'Unknown item' }, 400);
     const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const user = await userFromToken(token);
@@ -39,11 +39,13 @@ export async function POST(request) {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: [{ price: await priceFor(sku), quantity: 1 }],
-      managed_payments: { enabled: true },
+      // Crypto (USDC and other dollar stablecoins, settled to the Stripe balance in USD) isn't part of
+      // Managed Payments, so it gets its own checkout with that one method.
+      ...(pay === 'crypto' ? { payment_method_types: ['crypto'] } : { managed_payments: { enabled: true } }),
       allow_promotion_codes: true,
       client_reference_id: user.id,
       customer_email: user.email || undefined,
-      metadata: { sku, user_id: user.id },
+      metadata: { sku, user_id: user.id, pay: pay === 'crypto' ? 'crypto' : 'card' },
       success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?canceled=1`,
     });

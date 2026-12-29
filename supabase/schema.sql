@@ -53,7 +53,7 @@ grant select on public.purchases to authenticated;
 -- Usage events for the growth tracker (same as supabase/events.sql)
 create table if not exists public.events (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('game','paywall')),
+  kind text not null check (kind in ('visit','age','start','game','paywall')),
   mode text check (char_length(mode) <= 24),
   anon_id text check (char_length(anon_id) <= 64),
   user_id uuid references auth.users on delete set null,

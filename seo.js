@@ -10,3 +10,8 @@ document.querySelectorAll('.try').forEach(t => {
     try { window.va && window.va('event', { name: 'seo_call', data: { ok } }) } catch (_) {}
   });
 });
+// Count views of the static pages in Vercel Analytics (cookie-free, live site only).
+if (/(^|\.)longorshort\.win$/.test(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments) };
+  const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}
