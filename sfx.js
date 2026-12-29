@@ -278,7 +278,7 @@ function resultSound(){
   const h=($('#resBox h1')||{}).textContent||'',sub=($('#resBox .sub')||{}).textContent||'';
   let s='complete';
   if(/you win|last trader standing|grade s|grade a/i.test(h))s='victory';
-  else if(/you lose/i.test(h))s='defeat';
+  else if(/you lose|busted/i.test(h))s='defeat';
   else{const m=h.match(/^#(\d+) of (\d+)/);if(m)s=+m[1]===1?'victory':(+m[1]<=Math.max(3,Math.ceil(+m[2]/10))?'complete':'defeat')}
   play(s);
   if(/new best/i.test(sub))setTimeout(()=>play('newBest'),s==='victory'?1100:700);
