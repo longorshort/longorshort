@@ -334,8 +334,8 @@ function overlay(){
   if(ov.hidden){if(ovKind&&ovKind!=='chest'&&ovKind!=='wel')play('close');if(ovKind==='chest'&&build)stopBuild();ovKind=null;ovFound=false;return}
   const sh=ov.querySelector('.show'),mm=ov.querySelector('.ovb.mm'),box=ov.firstElementChild;
   if(sh&&sh.classList.contains('wel')){if(ovKind!=='wel'||ov._sfxEl!==sh){ov._sfxEl=sh;play('jackpot')}ovKind='wel';return}
-  if(sh){if(ov._sfxEl!==sh){ov._sfxEl=sh;ovKind='chest';play('chestBuild');
-      if(boomObs)boomObs.disconnect();boomObs=new MutationObserver(()=>{if(sh.classList.contains('boom')&&!sh._b){sh._b=1;const li=sh.querySelector('.loot li');const r=li&&['L','R','U','C'].find(x=>li.classList.contains(x))||'C';play('chestOpen',r)}});boomObs.observe(sh,{attributes:true,attributeFilter:['class']})}
+  if(sh){if(ov._sfxEl!==sh){ov._sfxEl=sh;ovKind='chest';if(!sh.classList.contains('rip'))play('chestBuild');
+      if(boomObs)boomObs.disconnect();boomObs=new MutationObserver(()=>{if(sh.classList.contains('tear')&&!sh._t){sh._t=1;play('chestBuild',.9)}if(sh.classList.contains('boom')&&!sh._b){sh._b=1;const li=sh.querySelector('.loot li')||sh.querySelector('.fan');const r=li&&['L','R','U','C'].find(x=>li.classList.contains(x)||li.querySelector('.lc.r'+x))||'C';play('chestOpen',r)}});boomObs.observe(sh,{attributes:true,attributeFilter:['class']})}
     return}
   if(mm){const h=(mm.querySelector('h2')||{}).textContent||'';
     if(ovKind!=='mm'){ovKind='mm';ovFound=false;play('open')}
