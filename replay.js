@@ -12,7 +12,7 @@ const I={play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',pause:'<path d="
 const ic=(k,z=20)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- the challenge ---------- */
-const CH={cash:100000,lev:5,target:.08,loss:.08,play:150,past:320};
+const CH={cash:100000,lev:5,target:.08,loss:.08,play:150,playI:300,past:320};
 const CATS=[['all','Everything'],['big','Big stocks'],['index','Indexes'],['crypto','Crypto'],['meme','Meme stocks']];
 const cv=d=>({t:d.t/1e3,o:d.o,h:d.h,l:d.l,c:d.c,v:d.v>1?d.v:0});
 const noWick=e=>e.k==='fx'&&e.s!=='DXY'; /* these pairs only have closing prices */
@@ -21,13 +21,19 @@ function pickChart(cat,rng=Math.random){
   for(let k=0;k<200;k++){const e=L[Math.floor(rng()*L.length)],past=Math.min(CH.past,e.dy.length-CH.play-20),i=past+Math.floor(rng()*(e.dy.length-CH.play-past)),w=e.dy.slice(i-past,i+CH.play);if(w.some((d,j)=>j&&d.b))continue;return {e,bars:w.map(cv),at:past}}
   return null}
 
+/* ---------- hourly and 5-minute crypto: real exchange candles, one file per coin and period in /intraday ---------- */
+const COIN={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin'},CTF=[[1440,'Daily'],[60,'1 hour'],[5,'5 minutes']],FN={60:'1h',5:'5m'};let IX=null;
+const ixs=async()=>IX||(IX=await fetch('intraday/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
+async function intra(name){const d=await fetch(`intraday/${name}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),k=10**d.d,b=[],a=d.a;let t=d.t,p=d.p,g=0;for(let i=0;i*5<a.length;i++){if(d.g[g]&&d.g[g][0]===i)t+=d.g[g++][1]*d.s;const q=i*5,o=p+a[q],c=o+a[q+3];b.push({t,o:o/k,h:(Math.max(o,c)+a[q+1])/k,l:(Math.min(o,c)-a[q+2])/k,c:c/k,v:a[q+4]});t+=d.s;p=c}return {bars:b,dec:d.d}}
+async function pickIntra(m){const L=(await ixs()).filter(x=>x[0].includes('-'+FN[m]+'-')),[n]=L[Math.floor(Math.random()*L.length)],d=await intra(n),at=CH.past+Math.floor(Math.random()*(d.bars.length-CH.past-CH.playI)),s=n.split('-')[0];return {e:{s,n:COIN[s],nv:false},bars:d.bars.slice(at-CH.past,at+CH.playI),at:CH.past,dec:d.dec}}
+
 /* ---------- saved charts of the player's own, kept in this browser ---------- */
 const DB={open(){return this.p||(this.p=new Promise((y,n)=>{const r=indexedDB.open('los_charts',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}))},
   async tx(m,f){const d=await this.open();return new Promise((y,n)=>{const t=d.transaction('c',m),r=f(t.objectStore('c'));t.oncomplete=()=>y(r&&r.result);t.onerror=()=>n(t.error)})},all(){return this.tx('readonly',s=>s.getAll())},put(c){return this.tx('readwrite',s=>s.put(c))},del(id){return this.tx('readwrite',s=>s.delete(id))}};
 let MY=[];const loadMy=async()=>{try{MY=(await DB.all()).sort((a,b)=>b.at-a.at)}catch(e){MY=[]}};
 
 /* ---------- start screen ---------- */
-let S=null,LAB=null,tab='challenge',cat='all',pf={s:'AAPL',d:'',cash:100000,hide:false},msg='';
+let S=null,LAB=null,tab='challenge',cat='all',ctf=1440,pf={tf:1440,c:'BTC',ic:'',s:'AAPL',d:'',cash:100000,hide:false},msg='';
 const best=()=>store.get('rpbest',null);
 function home(){
   end();const b=best(),n=P.s.rpN||0,w=P.s.rpW||0;
@@ -36,19 +42,28 @@ function home(){
   $$('[data-rt]').forEach(x=>x.onclick=()=>{tab=x.dataset.rt;msg='';home()});({challenge:paneCh,free:paneFree,own:paneOwn})[tab]()}
 function paneCh(){
   const e=$('#rpPane');e.innerHTML=`<div class="rpc2"><div class="rvw"><canvas id="rpDemo"></canvas></div><div class="rpi"><h2>Pass the challenge</h2><p>A mystery chart with a $100,000 practice account. The ticker and the dates stay hidden until you finish.</p>
-  <dl><dt>Profit target</dt><dd class="up">+$8,000</dd><dt>Loss limit</dt><dd class="dn">−$8,000</dd><dt>Candles to trade</dt><dd>${CH.play} days, at your own pace</dd><dt>Buying power</dt><dd>5x your balance</dd><dt>Pays</dt><dd>1,000 t-bits for a pass, 250 for a finish</dd></dl>
-  <div class="chips">${CATS.map(([k,l])=>`<button data-rc="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</div><button class="mega" id="rpGo">Start trading</button>${B.subActive()?'':`<p class="fl2">${B.freeLine()}</p>`}</div></div>`;
-  e.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{cat=x.dataset.rc;paneCh()});$('#rpGo').onclick=startCh;demo($('#rpDemo'))}
+  <dl><dt>Profit target</dt><dd class="up">+$8,000</dd><dt>Loss limit</dt><dd class="dn">−$8,000</dd><dt>Candles to trade</dt><dd>${ctf===1440?CH.play:CH.playI}, at your own pace</dd><dt>Buying power</dt><dd>${ctf===1440?5:20}x your balance</dd><dt>Pays</dt><dd>1,000 t-bits for a pass, 250 for a finish</dd></dl>
+  <div class="chips" role="group" aria-label="Candle size">${CTF.map(([k,l])=>`<button data-cf="${k}" class="${ctf===k?'on':''}">${l}</button>`).join('')}</div>${ctf!==1440?`<p class="fl2">Bitcoin, Ethereum, Solana, XRP or Dogecoin. You find out which at the end.</p>`:`<div class="chips">${CATS.map(([k,l])=>`<button data-rc="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</div>`}<button class="mega" id="rpGo">Start trading</button>${B.subActive()?'':`<p class="fl2">${B.freeLine()}</p>`}</div></div>`;
+  e.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{cat=x.dataset.rc;paneCh()});e.querySelectorAll('[data-cf]').forEach(x=>x.onclick=()=>{ctf=+x.dataset.cf;paneCh()});$('#rpGo').onclick=startCh;demo($('#rpDemo'))}
 function paneFree(){
-  const e=$('#rpPane'),L=B.DATA||[],E=L.find(x=>x.s===pf.s)||L[0];if(!E){e.innerHTML='<p class="lead">Loading price history…</p>';return}
+  if(pf.tf!==1440)return paneIntra();const e=$('#rpPane'),L=B.DATA||[],E=L.find(x=>x.s===pf.s)||L[0];if(!E){e.innerHTML='<p class="lead">Loading price history…</p>';return}
   const d0=E.dy[Math.min(260,E.dy.length-60)].t,d1=E.dy[E.dy.length-40].t,iso=t=>new Date(t).toISOString().slice(0,10);if(!pf.d||Date.parse(pf.d)<d0||Date.parse(pf.d)>d1)pf.d=iso(E.dy[Math.floor(E.dy.length*.55)].t);
   const G=[['big','Big stocks'],['index','Indexes'],['crypto','Crypto'],['meme','Meme stocks'],['fx','Currencies']];
-  e.innerHTML=`<div class="rpf"><div class="fg"><label>Chart<select id="pfS">${G.map(([k,l])=>`<optgroup label="${l}">${L.filter(x=>x.k===k).map(x=>`<option value="${esc(x.s)}" ${x.s===pf.s?'selected':''}>${esc(x.s)}, ${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  e.innerHTML=`<div class="rpf">${tfPick()}<div class="fg"><label>Chart<select id="pfS">${G.map(([k,l])=>`<optgroup label="${l}">${L.filter(x=>x.k===k).map(x=>`<option value="${esc(x.s)}" ${x.s===pf.s?'selected':''}>${esc(x.s)}, ${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <label>Start on<input type="date" id="pfD" min="${iso(d0)}" max="${iso(d1)}" value="${pf.d}"></label><label>Account<select id="pfC">${[10000,25000,50000,100000,250000].map(c=>`<option value="${c}" ${c===pf.cash?'selected':''}>${usd(c)}</option>`).join('')}</select></label></div>
   <div class="btns"><button class="mega" id="pfG">Start practice</button><button class="ghost" id="pfR">Random date</button></div><p class="note">No target and no loss limit. You can step back a candle too. Practice counts toward XP, and it pays no t-bits.${B.subActive()?'':' '+B.freeLine()+'.'}</p></div>`;
-  $('#pfS').onchange=x=>{pf.s=x.target.value;pf.d='';paneFree()};$('#pfD').onchange=x=>{pf.d=x.target.value};$('#pfC').onchange=x=>{pf.cash=+x.target.value};
+  wireTf();$('#pfS').onchange=x=>{pf.s=x.target.value;pf.d='';paneFree()};$('#pfD').onchange=x=>{pf.d=x.target.value};$('#pfC').onchange=x=>{pf.cash=+x.target.value};
   $('#pfR').onclick=()=>{const k=260+Math.floor(Math.random()*(E.dy.length-300));pf.d=iso(E.dy[k].t);paneFree()};
   $('#pfG').onclick=()=>{const t=Date.parse(pf.d);let i=E.dy.findIndex(x=>x.t>=t);i=clamp(i<0?E.dy.length-40:i,40,E.dy.length-5);begin({mode:'free',name:E.s,full:E.n,bars:E.dy.map(cv),at:i,cash:pf.cash,lev:5,base:1440,inv:/^USD\//.test(E.s),nv:E.nv})}}
+const tfPick=()=>`<div class="chips" role="group" aria-label="Candle size">${CTF.map(([k,l])=>`<button data-pt="${k}" class="${pf.tf===k?'on':''}">${l}</button>`).join('')}</div>`,wireTf=()=>$$('[data-pt]').forEach(x=>x.onclick=()=>{pf.tf=+x.dataset.pt;pf.ic='';paneFree()});
+async function paneIntra(){
+  const e=$('#rpPane');let L;try{L=await ixs()}catch(x){e.innerHTML=`<div class="rpf">${tfPick()}<p class="rpe">These charts didn't load. Check your connection and try again.</p></div>`;wireTf();return}if(tab!=='free'||pf.tf===1440||S)return;
+  const M=L.filter(x=>x[0].startsWith(pf.c+'-'+FN[pf.tf]+'-'));if(!M.some(x=>x[0]===pf.ic))pf.ic=M[M.length-1][0];const nm=x=>{const q=x[0].split('-');return q[3]?new Date(x[1]*1e3+864e5).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):q[2]};
+  e.innerHTML=`<div class="rpf">${tfPick()}<div class="fg"><label>Chart<select id="pfS">${Object.entries(COIN).map(([k,l])=>`<option value="${k}" ${k===pf.c?'selected':''}>${k===l?k:k+', '+l}</option>`).join('')}</select></label><label>Period<select id="pfD">${M.map(x=>`<option value="${x[0]}" ${x[0]===pf.ic?'selected':''}>${nm(x)}</option>`).join('')}</select></label><label>Account<select id="pfC">${[10000,25000,50000,100000,250000].map(c=>`<option value="${c}" ${c===pf.cash?'selected':''}>${usd(c)}</option>`).join('')}</select></label></div>
+  <div class="btns"><button class="mega" id="pfG">Start practice</button></div><p class="note">You start a little way into the period, with enough history to read. Practice counts toward XP, and it pays no t-bits.${B.subActive()?'':' '+B.freeLine()+'.'}</p></div>`;
+  wireTf();$('#pfS').onchange=x=>{const old=pf.ic.split('-').slice(1).join('-');pf.c=x.target.value;pf.ic=pf.c+'-'+old;paneFree()};$('#pfD').onchange=x=>{pf.ic=x.target.value};$('#pfC').onchange=x=>{pf.cash=+x.target.value};
+  $('#pfG').onclick=async x=>{const b=x.currentTarget;b.disabled=true;b.textContent='Loading chart…';try{const d=await intra(pf.ic);await begin({mode:'free',name:pf.c+'/USD',full:COIN[pf.c],bars:d.bars,at:400,cash:pf.cash,lev:20,base:pf.tf,dec:d.dec,kind:'crypto'})}catch(z){noLoad()}if(b.isConnected){b.disabled=false;b.textContent='Start practice'}}}
+const noLoad=()=>B.toast('<div><b>That chart didn\'t load</b><span>Check your connection and try again</span></div>');
 async function paneOwn(){
   const e=$('#rpPane');await loadMy();if(tab!=='own'||!e.isConnected)return;
   e.innerHTML=`<label class="rpd" id="rpDrop"><input type="file" id="rpFile" accept=".csv,.txt,.tsv,text/csv,text/plain" multiple><span class="ri">${ic('up',34)}</span><b>Drop a chart file here, or click to choose one</b><span>CSV from TradingView, MetaTrader, NinjaTrader, thinkorswim, Yahoo Finance, Binance and most other platforms</span></label>${msg?`<p class="rpe">${esc(msg)}</p>`:''}
@@ -84,7 +99,7 @@ let demoT=0;function demo(c){cancelAnimationFrame(demoT);if(!c||!B.DATA)return;c
     const px=out?out[1]:v[v.length-1].c,u=(px-e)*side/abs(e-sl);g.font='700 22px "JetBrains Mono",monospace';g.fillStyle=u>=0?U:Dn;g.fillText((u>=0?'+':'−')+abs(u).toFixed(1)+'R',14,32);if(red)return;if(t-t0>13500){demo(c);return}demoT=requestAnimationFrame(f)};demoT=requestAnimationFrame(f)}
 
 /* ---------- a session ---------- */
-function startCh(){if(!B.DATA){B.toast('<div><b>Charts still loading</b><span>Try again in a second</span></div>');return}const c=pickChart(cat);begin({mode:'challenge',name:'Mystery chart',full:c.e.n,sym:c.e.s,bars:c.bars,at:c.at,cash:CH.cash,lev:CH.lev,base:1440,hide:true,target:CH.target,floor:CH.cash*(1-CH.loss),nv:c.e.nv,inv:false})}
+async function startCh(){if(ctf!==1440){const g=$('#rpGo'),t=ctf;if(g){g.disabled=true;g.textContent='Loading chart…'}try{const c=await pickIntra(t);await begin({mode:'challenge',name:'Mystery chart',full:c.e.n,sym:c.e.s+'/USD',bars:c.bars,at:c.at,cash:CH.cash,lev:20,base:t,hide:true,target:CH.target,floor:CH.cash*(1-CH.loss),dec:c.dec,kind:'crypto'})}catch(e){noLoad()}if(g&&g.isConnected){g.disabled=false;g.textContent='Start trading'}return}if(!B.DATA){B.toast('<div><b>Charts still loading</b><span>Try again in a second</span></div>');return}const c=pickChart(cat);begin({mode:'challenge',name:'Mystery chart',full:c.e.n,sym:c.e.s,bars:c.bars,at:c.at,cash:CH.cash,lev:CH.lev,base:1440,hide:true,target:CH.target,floor:CH.cash*(1-CH.loss),nv:c.e.nv,inv:false})}
 const decs=b=>{let d=0;for(let i=0;i<Math.min(200,b.length);i++){const s=String(+b[i].c.toFixed(8)).split('.')[1];if(s)d=Math.max(d,s.length)}const p=b[0].c;return clamp(p<5?Math.max(d,4):p<200&&d>2?Math.min(d,5):Math.min(d||2,2),0,8)};
 let DEF=store.get('rpind',null)||[{k:'ema',p:[20]},{k:'ema',p:[50],c:'#4ea3ff'}],TK=Object.assign({risk:'pct',val:1,sl:true,slx:2,tp:true,tpx:2},store.get('rptk',{}));
 function loadLib(){return window.LightweightCharts?Promise.resolve():loadLib.p||(loadLib.p=new Promise((y,n)=>{const s=document.createElement('script');s.src='lightweight-charts.js';s.onload=y;s.onerror=()=>{loadLib.p=null;n()};document.head.append(s)}))}
@@ -96,7 +111,7 @@ async function begin(o){
   B.show('replay');document.body.classList.add('rpon','playing');layout();mount();paintAll();window.scrollTo(0,0);hint()}
 function end(){cancelAnimationFrame(demoT);if(S){clearTimeout(S.tm);cancelAnimationFrame(S.raf);if(S.chart)S.chart.remove();S.ro&&S.ro.disconnect();S=null}if(document.body.classList.contains('rpon'))document.body.classList.remove('rpon','playing')}
 const last=()=>S.bars[S.i-1],px=()=>last().c,fp=p=>p.toLocaleString('en-US',{minimumFractionDigits:S.dec,maximumFractionDigits:S.dec}),rnd=p=>+p.toFixed(S.dec);
-const label=t=>{const k=S.tix.get(t);return S.hide?(k==null?'':'Day '+(k-S.n0+1)):fdt(t,S.tf)};
+const label=t=>{const k=S.tix.get(t);return S.hide?(k==null?'':(S.base<1440?'Bar ':'Day ')+(k-S.n0+1)):fdt(t,S.tf)};
 const TOOLS=[['cur','Select and move'],['trend','Trend line'],['ray','Ray'],['hline','Horizontal line'],['vline','Vertical line'],['rect','Box'],['fib','Fibonacci levels'],['ruler','Measure']];
 const SPD=[.5,1,2,3,5,10,20];
 function layout(){
@@ -204,7 +219,7 @@ function closeAll(){if(!S.a.pos.length)return;for(const p of S.a.pos.slice())shu
 /* ---------- numbers and the table under the chart ---------- */
 function paintAll(){
   if(!S)return;const A=S.a,p=px(),eq=A.equity(p),op=A.open(p),set=(id,t,c)=>{const e=$(id);if(e){e.textContent=t;if(c!=null)e.className=c}};
-  set('#kB',usd(A.bal));set('#kE',usd(eq));set('#kP',pls(op),sg(op));set('#kD',pct(-A.dd));set('#rpDt',S.hide?`${RC.tfName(S.tf)}, day ${S.i-S.n0} of ${S.end-S.n0}`:`${RC.tfName(S.tf)}, ${fdt(last().t,S.base)}`);
+  set('#kB',usd(A.bal));set('#kE',usd(eq));set('#kP',pls(op),sg(op));set('#kD',pct(-A.dd));set('#rpDt',S.hide?`${RC.tfName(S.tf)}, ${S.base<1440?'candle':'day'} ${S.i-S.n0} of ${S.end-S.n0}`:`${RC.tfName(S.tf)}, ${fdt(last().t,S.base)}`);
   const left=S.end-S.i;set('#cL',`${nf(left)} candle${left===1?'':'s'} left`);
   if(S.target){const g=(eq-A.start)/A.start,k=g>=0?g/S.target:g/((A.start-S.floor)/A.start),b=$('#kGb');const gt=innerWidth<760?pls(eq-A.start,0):`${pls(eq-A.start,0)} of ${usd(A.start*S.target)}`;set('#kG',gt,sg(g));b.style.cssText=k>=0?`left:50%;width:${Math.min(1,k)*50}%;background:var(--up)`:`right:50%;width:${Math.min(1,-k)*50}%;background:var(--dn)`;if(k>=1&&!S.hitT){S.hitT=1;flash('Target reached. Finish now to lock in the pass, or keep trading.',1);sfx('correct')}}
   side();table()}
