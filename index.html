@@ -645,6 +645,24 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 .chact .btns{justify-content:flex-start;margin:0}
 .chref{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--ink)}.chref .coin{width:22px;height:22px;flex:none}
 .chin .k{margin:0;font:700 13px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#ffcc2e}.chin h2{font-family:var(--logo);font-weight:400;margin:6px 0 8px}
+/* trader level */
+.tl-b{--c:#c8814a;position:relative;display:inline-grid;place-items:center;flex:none}.tl-b svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 55%,transparent))}.tl-b b{position:relative;font:400 calc(var(--z)*.36)/1 var(--logo)!important;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}.tl-b.d3 b{font-size:calc(var(--z)*.27)!important}
+.meav{position:relative}.meav .tl-b{position:absolute;right:-7px;bottom:-6px}
+.htop .tl-hb{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,var(--panel)),var(--glass) 60%)}.tl-hm{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.tl-hm b{font:400 20px var(--logo)}.tl-hm .num{color:var(--mute);font-size:13px}.tl-hn{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);max-width:230px}.tl-hn b{display:block;font:700 15px var(--disp),sans-serif;color:var(--ink)}
+.tl-pv{display:grid;place-items:center;flex:none;width:64px;height:72px;overflow:hidden;border-radius:12px}.tl-pv img.av{width:60px;height:72px}.tl-pv.hd img.av{width:64px;height:64px}.tl-nx .tl-pv.hd img.av{width:120px;height:120px}.tl-pv .chest{width:62px;height:52px}.tl-pv .nm{font:700 15px var(--disp),sans-serif}.tl-pv .fr{width:52px;height:52px;padding:5px;border-radius:14px}.tl-pv .fr .fin{border-radius:9px;height:42px}.tl-pv .fr img.av{width:42px;height:42px;border-radius:0}.tl-pv .fr .c{width:19px;height:19px}.tl-pv .fr .topc{width:28px}.tl-pv .tl-tt{font:700 12px/1.15 var(--disp),sans-serif;text-align:center;color:#ffe14d}
+.tl-res{display:flex;align-items:center;gap:16px;padding:16px 18px;margin:0 0 18px;border-radius:18px;border:1px solid var(--edge);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 24%,var(--panel)),var(--glass) 65%)}.tl-res .tl-hm{gap:9px}.tl-rt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.tl-res .xpbar{height:14px}.tl-res .xpbar i{transition:width 1s cubic-bezier(.2,.8,.3,1)}.tl-pt{display:flex;gap:6px;flex-wrap:wrap}.tl-pt span{padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);font-size:13px;color:var(--ink)}.tl-res.up{border-color:#ffe14d;box-shadow:0 0 30px rgba(255,225,77,.35)}
+.tl-big{display:grid;place-items:center;margin-bottom:12px}.show .stage .tl-b{animation:none}.show.build .stage .tl-b{animation:rumble .18s linear infinite,swell var(--bd,2.1s) ease-in forwards}.show.hot .stage .tl-b{animation:rumble .07s linear infinite,swell var(--bd,2.1s) ease-in forwards}
+.tl-show{cursor:pointer}.tl-show .reveal{max-height:100dvh;overflow-y:auto;padding:16px 0}.tl-show .reveal .tl-b{animation:tlslam .6s cubic-bezier(.2,1.8,.4,1)}@keyframes tlslam{0%{transform:scale(3.2) rotate(-25deg);opacity:0}60%{transform:scale(.88) rotate(4deg);opacity:1}100%{transform:none}}.tl-show .rh{font:400 clamp(34px,9vw,54px)/1.05 var(--logo);color:#ffe14d}.tl-show .loot{max-height:44dvh;overflow-y:auto;padding:4px}.tl-show .loot .tl-pv{background:rgba(255,255,255,.05)}.tl-show.boom{animation:tlshake .45s linear}@keyframes tlshake{20%{transform:translate(-9px,6px)}40%{transform:translate(8px,-7px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,3px)}}
+.tl-hd{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:stretch}.tl-me,.tl-nx{display:flex;align-items:center;gap:22px;padding:22px;border-radius:22px;border:1px solid var(--edge);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 26%,var(--panel)),var(--glass) 70%)}.tl-me h2,.tl-nx h2{font:400 26px var(--logo);margin:2px 0 8px}.tl-me .xpbar{height:16px}.tl-me>div,.tl-nx>div:last-child{flex:1;min-width:0}.tl-nx .tl-pv{width:120px;height:144px}.tl-nx .tl-pv img.av{width:120px;height:144px}.tl-nx .tl-pv .chest{width:116px;height:96px}.tl-nx .tl-pv .fr{width:104px;height:104px;padding:8px;border-radius:18px}.tl-nx .tl-pv .fr .fin{height:88px}.tl-nx .tl-pv .fr img.av{width:88px;height:88px}.tl-nx .tl-pv .fr .c{width:32px;height:32px}.tl-nx .tl-pv .fr .topc{width:46px}.tl-me .num,.tl-hm .num{white-space:normal}.tl-nx .tl-pv .nm{font-size:26px}
+.tl-road{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:14px}.tl-c{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);border-left:4px solid var(--rc,var(--edge))}.tl-c>div:last-child{flex:1;min-width:0}.tl-c h3{font-size:17px;margin:4px 0 2px}.tl-c .st{display:block}.tl-c.lock .tl-pv{filter:saturate(.75) brightness(.78)}.tl-c.nx{box-shadow:0 0 0 2px #ffe14d,0 0 26px rgba(255,225,77,.22)}.tl-c .lvn{font:400 13px var(--logo);color:#ffe14d}.tl-c button{margin-top:8px}
+.tl-dev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 18px;padding:12px 16px;border-radius:14px;border:1px dashed #ffe14d}
+@media(max-width:760px){.tl-hd{grid-template-columns:1fr}.tl-hn{display:none}.tl-me,.tl-nx{padding:16px;gap:16px}.tl-res{padding:14px;gap:12px}}
+@media(prefers-reduced-motion:reduce){.tl-show,.tl-show *{animation:none!important}}
+.fr-lvbronze{--ring:linear-gradient(135deg,#6b3b18,#e09a5f 35%,#8a4f22 60%,#f0b98a 80%,#6b3b18)}.fr-lvchrome{--ring:linear-gradient(135deg,#5d6875,#f4f8ff 30%,#8794a5 52%,#fff 72%,#5d6875)}.fr.fr-lvchrome{background-size:220% 220%;animation:shim 3.4s linear infinite;box-shadow:0 0 18px rgba(200,225,255,.45)}
+.fr-lvcent{--ring:linear-gradient(120deg,#ff3b6b,#ffb020,#7dffb2,#00e5ff,#b04aff,#ff3b6b)}.fr.fr-lvcent{background-size:300% 300%;animation:shim 2.6s linear infinite;box-shadow:0 0 26px rgba(255,225,77,.55),inset 0 0 0 2px #fff6c8}
+.nc-lvvolt{color:#e8ff5a;text-shadow:0 0 6px #c6ff00,0 0 16px #7dff00;animation:tlvolt 2.2s steps(1) infinite}@keyframes tlvolt{0%,100%{opacity:1}46%{opacity:.55}49%{opacity:1}53%{opacity:.7}56%{opacity:1}}
+.nc-lvprism{background-image:linear-gradient(100deg,#fff,#7df9ff 18%,#b9a2ff 36%,#ff9ad5 54%,#ffe9a8 72%,#fff);background-size:220% auto;animation:shine 2.2s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(185,162,255,.7))}
+@media(prefers-reduced-motion:reduce){.nc-lvvolt,.nc-lvprism{animation:none}}
 </style><style id="fx"></style><script src="sfx.js" defer></script></head><body><canvas id="bg3" aria-hidden="true"></canvas>
 <header class="top">
   <div class="logo"><svg class="mark" viewBox="-120 -124 240 248" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb2"/><stop offset="1" stop-color="#16b45a"/></linearGradient><linearGradient id="hdr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a8a"/><stop offset="1" stop-color="#e0303a"/></linearGradient><linearGradient id="hda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".5" stop-color="#ffcc2e"/><stop offset="1" stop-color="#ff9a1a"/></linearGradient><filter id="hdgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M0,-118 L102,-60 L102,60 L0,118 L-102,60 L-102,-60Z" fill="#0b2418" stroke="url(#hda)" stroke-width="10"/><path d="M0,-98 L84,-50 L84,50 L0,98 L-84,50 L-84,-50Z" fill="none" stroke="#ffe14d44" stroke-width="2"/><g transform="rotate(-32)" filter="url(#hdgl)"><rect x="-5" y="-92" width="10" height="184" rx="5" fill="#7dffb2"/><rect x="-24" y="-58" width="48" height="104" rx="8" fill="url(#hdg)" stroke="#063" stroke-width="3"/></g><g transform="rotate(32)" filter="url(#hdgl)"><rect x="-5" y="-92" width="10" height="184" rx="5" fill="#ff9a8a"/><rect x="-24" y="-46" width="48" height="104" rx="8" fill="url(#hdr)" stroke="#600" stroke-width="3"/></g></svg><span class="lt"><b class="l1">Long</b><b class="l2">or</b><b class="l3">Short</b></span></div>
@@ -706,13 +724,14 @@ a.primary,a.ghost{display:inline-flex;align-items:center;justify-content:center;
 <section class="screen" id="daily"><div class="band" id="dyBox"></div></section>
 <section class="screen" id="cup"><div class="band" id="cuBox"></div></section>
 <section class="screen" id="pass"><div class="band" id="bpBox"></div></section>
+<section class="screen" id="level"><div class="band" id="lvBox"></div></section>
 <section class="screen" id="social"><div class="band" id="soBox"></div></section>
 <section class="screen" id="spec"><div class="band"><div class="hud" id="specHead"></div><div class="gwrap"><div><div class="fig"><canvas id="spcv"></canvas><div class="verdict" id="spv"></div></div></div><aside class="side" id="specSide"></aside></div></div></section>
 <section class="screen" id="tools"><div class="band" id="tlBox"></div></section>
 <section class="screen" id="contact"><div class="band" id="ctBox"></div></section>
+<section class="screen" id="result"><div class="band res" id="resBox"></div></section>
 <footer class="sitefoot"><nav><a href="/moments">Famous moments</a><a href="/learn">Learn</a><a href="/updates">Updates</a><a href="/stock-market-game">Stock market game</a><a href="/guess-the-chart">Guess the chart</a><a href="/trading-game">Trading game</a><a href="/candlestick-game">Candlestick game</a></nav><nav><a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav><p>Long or Short is a game for entertainment. Nothing on this site is financial or investment advice. T-bits and in-game items have no cash value. Some partner links are affiliate links, and we may earn a commission at no cost to you.</p><p>&copy; 2026 Long or Short</p></footer>
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
-<section class="screen" id="result"><div class="band res" id="resBox"></div></section>
 
 <script src="/api/config"></script><script src="supabase.js"></script>
 <script src="three.min.js"></script>
@@ -887,7 +906,7 @@ function demoLoop(){
 /* ---------- screens ---------- */
 let G=null,TICK=0;
 /* virtual page views: each screen switch counts as its own page in Vercel Analytics (no reload, no URL change) */
-let PV_LAST='';const PV_NAMES={home:'',cup:'weekly-cup',pass:'battle-pass',board:'leaderboard',tools:'pro-tools',spec:'spectate'};function trackView(id){const k=(id==='game'||id==='result')&&typeof G!=='undefined'&&G&&G.k?'/'+(id==='game'?'play':'result')+'/'+G.k:'/'+(PV_NAMES[id]??id);if(k===PV_LAST)return;PV_LAST=k;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};try{window.va('pageview',{route:k,path:k})}catch(e){}}
+let PV_LAST='';const PV_NAMES={home:'',cup:'weekly-cup',pass:'battle-pass',level:'trader-level',board:'leaderboard',tools:'pro-tools',spec:'spectate'};function trackView(id){const k=(id==='game'||id==='result')&&typeof G!=='undefined'&&G&&G.k?'/'+(id==='game'?'play':'result')+'/'+G.k:'/'+(PV_NAMES[id]??id);if(k===PV_LAST)return;PV_LAST=k;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};try{window.va('pageview',{route:k,path:k})}catch(e){}}
 function show(id){trackView(id);if(typeof BG3!=='undefined'&&BG3)BG3.slow(id==='game');if(id!=='avatar'&&typeof AV3!=='undefined'&&AV3)AV3.stopLive();for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('#menuBtn').hidden=id!=='game';$('#tabs').hidden=id==='game';for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===id||(id==='result'&&b.dataset.tab==='home'));window.scrollTo(0,0)}
 function toMenu(){stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);show('home');renderHome();demoLoop()}
 $('#menuBtn').onclick=toMenu;
@@ -1073,10 +1092,10 @@ function finish(){
   else if(c==='trivia'){const N=G.bots.length;rS=(N+1-pr.rank)/N;rO=G.bots.reduce((a,p)=>a+p.rating,0)/N}
   if(c){rc=rate(c,rS,rO);mpReport(c,G.net?G.net.f.mid:rid(),rc,rS,rO,G.mm&&G.mm.humans)}
   if(rc){stats.unshift([RT_NAME[c]+' rating',`${rc.from} → ${rc.to} (${rc.d>=0?'+':''}${rc.d})`]);const a=rank(rc.from),b2=rank(rc.to);if(a.n!==b2.n){const up=rc.to>rc.from;sub+=up?` Promoted to ${b2.n}!`:` Dropped to ${b2.n}.`;if(up)toast(`<div><b>Rank up: ${b2.n}</b><span>${RT_NAME[c]} rating ${rc.to}</span></div>`)}}
-  const xpg=postGame(m,pr),base=G.mm&&G.mm.private?privPay(pr):payout(m.k,pr),boosted=P.boost>0,earn=boosted?base*2:base;if(boosted){P.boost--;saveP()}setBits(earn);
-  $('#resBox').innerHTML=`<div class="resh">${ringAv(myLook(),80)}<h1>${esc(title)}</h1></div><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}<span class="xpg">+${xpg} pass XP</span></div><div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():chalBlock(m,pr)}${replayStrip()}${strongOffer(m,pr)}${adSlot()}<div class="btns">${rewardBtn()}<button class="primary" id="again">${m.daily?'Open the Daily tab':m.cup?'See the standings':'Play again'}</button><button class="ghost" id="back">Back to modes</button></div>${mp}`;
+  postGame(m,pr);const base=G.mm&&G.mm.private?privPay(pr):payout(m.k,pr),boosted=P.boost>0,earn=boosted?base*2:base;if(boosted){P.boost--;saveP()}setBits(earn);
+  $('#resBox').innerHTML=`<div class="resh">${ringAv(myLook(),80)}<h1>${esc(title)}</h1></div><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}</div>${tlRes()}<div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():chalBlock(m,pr)}${replayStrip()}${strongOffer(m,pr)}${adSlot()}<div class="btns">${rewardBtn()}<button class="primary" id="again">${m.daily?'Open the Daily tab':m.cup?'See the standings':'Play again'}</button><button class="ghost" id="back">Back to modes</button></div>${mp}`;
   recGame(m.k,pr,title,earn);$('#again').onclick=()=>m.cup?go('cup'):start(m.k);$('#back').onclick=toMenu;
-  show('result');$('#again').focus();requestAnimationFrame(()=>{drawStrip();wireShare();wireChal(m,pr)});
+  show('result');$('#again').focus({preventScroll:true});requestAnimationFrame(()=>{drawStrip();wireShare();wireChal(m,pr)});
   if(!P.welcome)setTimeout(()=>welcome(m,title),700);
   else if(P.invitedBy&&!P.refPaid){P.refPaid=1;setBits(20000);P.s.earned+=20000;saveP();setTimeout(()=>toast('<div><b>+20,000 t-bits invite reward</b><span>Your friend gets 20,000 too</span></div>'),700)}
 }
@@ -1163,14 +1182,14 @@ function recGame(k,pr,title,earn){
   P.recent.unshift({k,t:title,e:earn,d:Date.now()});P.recent=P.recent.slice(0,12);saveP();checkTrophies();
 }
 const TIERC={Bronze:'#c8814a',Silver:'#c3ccd6',Gold:'#f5c542',Platinum:'#9fe8ff'},TROPHY_PAY={Bronze:250,Silver:1000,Gold:2500,Platinum:10000};
-const ownedN=()=>store.get('owned',['floor']).length;
+const ownedN=()=>store.get('owned',['floor']).length,shopN=()=>inv().filter(i=>!(APM[i]||{}).lvl).length;
 const TR=[
  ['first','First Call','Make your first call.','Bronze',s=>s.calls>=1],
  ['rookie','Classic Rookie','Finish a game of Classic.','Bronze',s=>(s.games.classic||0)>=1],
  ['quiz','Quiz Kid','Finish a Trivia game.','Bronze',s=>(s.games.trivia||0)+(s.games.party||0)>=1],
  ['half','Top Half','Finish in the top 50 of a Battle Royale.','Bronze',s=>s.brBest&&s.brBest<=50],
  ['rival','Rival Down','Win a Head to Head or Survival Duel.','Bronze',s=>(s.wins.h2h||0)+(s.wins.duel||0)>=1],
- ['shop1','Fresh Fit','Buy your first item from the shop.','Bronze',s=>ownedN()+inv().length>=2],
+ ['shop1','Fresh Fit','Buy your first item from the shop.','Bronze',s=>ownedN()+shopN()>=2],
  ['chest1','Unboxed','Open your first chest.','Bronze',s=>Object.values(s.chests).reduce((a,b)=>a+b,0)>=1],
  ['sharp','Sharp Eye','Score an A or better in Classic.','Silver',s=>s.classicA>=1],
  ['roll','On a Roll','Get 10 right calls in a row.','Silver',s=>s.bestStreak>=10],
@@ -1187,7 +1206,7 @@ const TR=[
  ['perfect','Perfect Ten','Get 10/10 in solo Trivia.','Gold',s=>s.trivPerfect>=1],
  ['marathon','Marathon','Make 1,000 right calls in total.','Gold',s=>s.right>=1000],
  ['roller','High Roller','Earn 100,000 t-bits in total.','Gold',s=>s.earned>=100000],
- ['collector','Collector','Own 15 shop items.','Gold',s=>ownedN()-1+inv().length>=15],
+ ['collector','Collector','Own 15 shop items.','Gold',s=>ownedN()-1+shopN()>=15],
  ['drip','Legendary Drip','Wear a Legendary item.','Gold',s=>Object.values(P.av||{}).some(v=>APM[v]&&APM[v].r==='L')],
  ['champ','Last Trader Standing','Win a Battle Royale.','Platinum',s=>(s.wins.royale||0)>=1],
  ['golden','Golden Touch','Own the 24K Gold theme.','Platinum',s=>store.get('owned',[]).includes('gold')],
@@ -1252,16 +1271,17 @@ const AV3=(()=>{
   const GOLD=()=>M('#f5c542',{metalness:.9,roughness:.25}),SILVER=()=>M('#dfe6ee',{metalness:.9,roughness:.2}),ICE=()=>M('#bff3ff',{metalness:.3,roughness:.05,emissive:'#6fd9ff',emissiveIntensity:.25});
   const mesh=(g,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(p)p.add(o);return o};
   const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14),sph=(r,a,b,c,d)=>new THREE.SphereGeometry(r,28,20,a,b,c,d),cyl=(a,b,h,s=28,open=false)=>new THREE.CylinderGeometry(a,b,h,s,1,open),box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),tor=(r,t,arc=Math.PI*2)=>new THREE.TorusGeometry(r,t,12,40,arc);
-  const TOPS={'':['#3b82f6','#3b82f6'],hoodie:['#6b7280','#6b7280'],polo:['#10b981','#10b981'],varsity:['#b91c1c','#f1e9d2'],vest:['#1e2a44','#e5e7eb'],suit:['#2f3440','#2f3440'],leather:['#151515','#151515'],pit:['#ff7a1a','#ff7a1a'],tux:['#0b0b0f','#0b0b0f'],goldsuit:['gold','gold'],diamondjk:['ice','ice'],s1jacket:['#0f7a4a','#f5c542']};
-  const BOT={'':'#3d4a5c',jeans:'#2f4f7f',joggers:'#3a3a40',cargo:'#5b6b3a',slacks:'#23262e',goldpants:'gold',ice:'ice'};
-  const SHOE={'':'#f2f2f2',hightops:'#c8102e',loafers:'#5a3418',boots:'#6e4520',goldkicks:'gold',icekicks:'ice'};
-  const mat=c=>c==='gold'?GOLD():c==='ice'?ICE():M(c);
+  const TOPS={'':['#3b82f6','#3b82f6'],hoodie:['#6b7280','#6b7280'],polo:['#10b981','#10b981'],varsity:['#b91c1c','#f1e9d2'],vest:['#1e2a44','#e5e7eb'],suit:['#2f3440','#2f3440'],leather:['#151515','#151515'],pit:['#ff7a1a','#ff7a1a'],tux:['#0b0b0f','#0b0b0f'],goldsuit:['gold','gold'],diamondjk:['ice','ice'],s1jacket:['#0f7a4a','#f5c542'],lvbomber:['#4a5530','#4a5530'],lvarmor:['steel','steel']};
+  const BOT={'':'#3d4a5c',jeans:'#2f4f7f',joggers:'#3a3a40',cargo:'#5b6b3a',slacks:'#23262e',goldpants:'gold',ice:'ice',lvjog:'#14161c'};
+  const SHOE={'':'#f2f2f2',hightops:'#c8102e',loafers:'#5a3418',boots:'#6e4520',goldkicks:'gold',icekicks:'ice',lvrunners:'#f6f8fa'};
+  const mat=c=>c==='gold'?GOLD():c==='ice'?ICE():c==='steel'?M('#5b6678',{metalness:.85,roughness:.3}):M(c);
+  const GLOW=(c,i=1)=>M(c,{emissive:c,emissiveIntensity:i}),NEON=c=>new THREE.MeshBasicMaterial({color:c});
   function build(L){
     const g=new THREE.Group(),sk=M(L.skin,{roughness:.75}),hc=M(L.hairC,{roughness:.85});
     const [tc,sc]=TOPS[L.top]||TOPS[''];const tm=mat(tc),sm=mat(sc);
     // legs, shoes
     const pm=mat(BOT[L.bot]||BOT['']),shm=mat(SHOE[L.shoes]||SHOE['']);
-    for(const s of [-1,1]){mesh(cap(.115,.5),pm,s*.135,.47,0,g);const sh=mesh(sph(.13),shm,s*.135,.08,.05,g);sh.scale.set(.95,.55,1.45);if(L.shoes==='hightops'){mesh(cyl(.12,.12,.12),shm,s*.135,.15,0,g)}if(L.shoes==='boots'){mesh(cyl(.125,.125,.2),shm,s*.135,.18,0,g)}}
+    for(const s of [-1,1]){mesh(cap(.115,.5),pm,s*.135,.47,0,g);const sh=mesh(sph(.13),shm,s*.135,.08,.05,g);sh.scale.set(.95,.55,1.45);if(L.shoes==='hightops'){mesh(cyl(.12,.12,.12),shm,s*.135,.15,0,g)}if(L.shoes==='lvrunners'){const so=mesh(sph(.135),NEON('#1fe07a'),s*.135,.04,.05,g);so.scale.set(1,.28,1.5)}if(L.bot==='lvjog')mesh(box(.02,.56,.05),NEON('#1fe07a'),s*.252,.47,0,g);if(L.shoes==='boots'){mesh(cyl(.125,.125,.2),shm,s*.135,.18,0,g)}}
     mesh(cap(.2,.08),pm,0,.78,0,g).scale.set(1.25,1,.8);
     // torso
     const tor_=mesh(cap(.25,.38),tm,0,1.08,0,g);tor_.scale.set(1.12,1,.72);
@@ -1278,6 +1298,8 @@ const AV3=(()=>{
     if(L.top==='pit'){for(const y of[.98,1.1])mesh(cyl(.282,.282,.035),M('#1d4ed8'),0,y,0,g).scale.set(1.12,1,.73)}
     if(L.top==='leather')mesh(box(.012,.5,.012),M('#888',{metalness:.8}),0,1.08,f,g);
     if(L.top==='diamondjk')for(let i=0;i<14;i++){const d=mesh(new THREE.OctahedronGeometry(.022),M('#fff',{emissive:'#bff3ff',emissiveIntensity:.6}),(Math.random()-.5)*.4,.92+Math.random()*.35,f-.01,g)}
+    if(L.top==='lvbomber'){const cl=mesh(tor(.13,.05),M('#e8792b',{roughness:.9}),0,1.36,0,g);cl.rotation.x=Math.PI/2;mesh(cyl(.285,.285,.07),M('#2c3320',{roughness:.95}),0,.88,0,g).scale.set(1.1,1,.74);mesh(box(.014,.44,.014),GOLD(),0,1.12,f,g);for(const s of[-1,1]){const w=mesh(box(.075,.022,.012),GOLD(),-.13+s*.04,1.22,f,g);w.rotation.z=s*.3;mesh(cyl(.1,.1,.05),M('#2c3320',{roughness:.95}),s*.4,.8,0,g)}}
+    if(L.top==='lvarmor'){const st=M('#aab6c8',{metalness:.9,roughness:.2});for(const s of[-1,1]){const p=mesh(sph(.15,0,Math.PI*2,0,Math.PI/2),st,s*.33,1.25,0,g);p.rotation.z=-s*.35;mesh(tor(.15,.012),GLOW('#00e5ff'),s*.33,1.25,0,g).rotation.set(Math.PI/2,s*.35,0);const c=mesh(box(.17,.17,.05),st,s*.1,1.2,f-.02,g);c.rotation.z=s*.12}for(let i=0;i<3;i++)mesh(box(.2-i*.02,.045,.04),st,0,1.05-i*.06,f-.01,g);const k=mesh(cyl(.055,.055,.03,24),GLOW('#00e5ff',1.6),0,1.2,f+.02,g);k.rotation.x=Math.PI/2;mesh(tor(.062,.012),GOLD(),0,1.2,f+.035,g)}
     // neck + head
     mesh(cyl(.075,.085,.12),sk,0,1.36,0,g);
     const H=new THREE.Group();H.position.y=1.62;g.add(H);
@@ -1304,6 +1326,7 @@ const AV3=(()=>{
     if(e==='monocle'){mesh(tor(.065,.01),GOLD(),.09,.03,ez,H)}
     if(e==='visor'){mesh(box(.4,.12,.08),M('#111827',{metalness:.4,roughness:.2}),0,.03,ez-.02,H);mesh(box(.34,.04,.01),M('#22d3ee',{emissive:'#22d3ee',emissiveIntensity:1}),0,.03,ez+.025,H)}
     if(e==='laser'){for(const s of[-1,1]){const b=mesh(cyl(.012,.03,1.6),new THREE.MeshBasicMaterial({color:'#ff2020'}),s*.09,.03,ez+.8,H);b.rotation.x=Math.PI/2;mesh(sph(.035),new THREE.MeshBasicMaterial({color:'#ff6060'}),s*.09,.03,ez,H)}}
+    if(e==='lvspecs'){for(const s of[-1,1]){const l=mesh(cyl(.068,.068,.02,6),NEON(s<0?'#ef3f4c':'#1fc46a'),s*.09,.03,ez,H);l.rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.07,.01,8,6),GOLD(),s*.09,.03,ez+.01,H)}mesh(box(.05,.012,.012),GOLD(),0,.04,ez+.01,H)}
     // hats
     const h=L.hat;
     if(h==='beanie'){mesh(sph(.285,0,Math.PI*2,0,Math.PI/2),M('#c8102e',{roughness:.95}),0,.02,0,H);mesh(cyl(.29,.29,.07),M('#9b0c23',{roughness:.95}),0,.04,0,H);mesh(sph(.06),M('#f3f3f3',{roughness:1}),0,.32,0,H)}
@@ -1317,9 +1340,13 @@ const AV3=(()=>{
     if(h==='founder'){const pl=M('#e5e4e2',{metalness:.95,roughness:.15});mesh(cyl(.26,.25,.15,32,true),pl,0,.24,0,H);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mesh(new THREE.ConeGeometry(.035,.14,8),pl,Math.cos(a)*.255,.37,Math.sin(a)*.255,H);mesh(new THREE.OctahedronGeometry(.025),M('#7df9ff',{emissive:'#00e5ff',emissiveIntensity:1.2}),Math.cos(a)*.255,.26,Math.sin(a)*.255,H)}const rg=mesh(tor(.34,.014),M('#bff3ff',{emissive:'#7df9ff',emissiveIntensity:1}),0,.5,0,H);rg.rotation.x=Math.PI/2.2}
     if(h==='bullhorns'){mesh(cyl(.29,.29,.07),M('#0f5132'),0,.06,0,H);for(const s2 of[-1,1]){const a=mesh(cyl(.045,.07,.22,16),GOLD(),s2*.36,.14,0,H);a.rotation.z=-s2*1.2;const b=mesh(new THREE.ConeGeometry(.045,.26,16),GOLD(),s2*.5,.3,0,H);b.rotation.z=-s2*.35}mesh(new THREE.OctahedronGeometry(.04),M('#22c06e',{emissive:'#22c06e',emissiveIntensity:.8}),0,.08,.29,H)}
     if(h==='halo'){const t=mesh(tor(.2,.025),M('#ffe27a',{emissive:'#ffd34d',emissiveIntensity:1}),0,.42,0,H);t.rotation.x=Math.PI/2}
+    if(h==='lvband'){mesh(cyl(.287,.287,.075,40),M('#16a34a',{roughness:.9}),0,.12,0,H).rotation.x=-.12;mesh(box(.04,.05,.02),M('#efe9da'),0,.155,.285,H);mesh(box(.009,.085,.02),M('#efe9da'),0,.155,.284,H);for(const s of[-1,1]){const t=mesh(box(.05,.2,.015),M('#128a3e',{roughness:.9}),s*.05,.0,-.3,H);t.rotation.z=s*.3}}
+    if(h==='lvhelm'){const bk=M('#14151c',{metalness:.6,roughness:.25});mesh(sph(.295,0,Math.PI*2,0,Math.PI/2),bk,0,.06,0,H);for(let i=0;i<3;i++){const p=mesh(new THREE.CylinderGeometry(.3+i*.035,.34+i*.035,.075,32,1,true,Math.PI*.3,Math.PI*1.4),M(i%2?'#14151c':'#8f1424',{metalness:.4,roughness:.35,side:THREE.DoubleSide}),0,.03-i*.07,0,H)}mesh(tor(.298,.016),GOLD(),0,.07,0,H).rotation.x=Math.PI/2;const c=mesh(tor(.2,.02,Math.PI*.95),GOLD(),0,.42,.25,H);c.rotation.z=Math.PI*1.025;mesh(cyl(.045,.045,.03),GOLD(),0,.22,.27,H).rotation.x=Math.PI/2}
+    if(h==='lvcrown'){mesh(cyl(.27,.255,.1,36,true),M('#f5c542',{metalness:.35,roughness:.3,side:THREE.DoubleSide}),0,.21,0,H);const up=[1,1,0,1,1,0,1,1,1,0];for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,x=Math.cos(a)*.262,z=Math.sin(a)*.262,c=up[i]?'#1fc46a':'#ef3f4c',hh=.12+(i===0?.1:(i*7%4)*.025);mesh(box(.055,hh,.055),NEON(c),x,.27+hh/2,z,H).rotation.y=-a;mesh(cyl(.007,.007,hh+.1),GOLD(),x,.27+hh/2,z,H)}const rg=mesh(tor(.35,.011),GLOW('#ffe14d',1.2),0,.33,0,H);rg.rotation.x=Math.PI/2.15}
     // neckwear
     const n=L.neck,N=new THREE.Group();N.position.y=1.32;g.add(N);
     if(n==='s1pin'){const pn=mesh(cyl(.055,.055,.02,24),GOLD(),.11,-.18,.21,N);pn.rotation.x=Math.PI/2;mesh(box(.022,.06,.012),M('#22c06e',{emissive:'#22c06e',emissiveIntensity:.6}),.11,-.18,.225,N)}
+    if(n==='lvmedal'){for(const s of[-1,1]){const st=mesh(box(.045,.3,.012),M('#16a34a'),s*.06,-.1,.2,N);st.rotation.z=s*.38}const md=mesh(cyl(.085,.085,.025,32),GOLD(),0,-.28,.225,N);md.rotation.x=Math.PI/2;mesh(tor(.085,.012),M('#fff1b0',{metalness:.9,roughness:.2}),0,-.28,.238,N);mesh(box(.026,.07,.012),GLOW('#22c06e',.8),0,-.28,.243,N);mesh(box(.007,.11,.012),GLOW('#22c06e',.8),0,-.28,.242,N)}
     if(n==='lanyard'){for(const s of[-1,1]){const st=mesh(box(.02,.32,.01),M('#1d4ed8'),s*.06,-.12,.2,N);st.rotation.z=s*.25}mesh(box(.1,.13,.01),M('#fff'),0,-.3,.21,N)}
     if(n==='bowtie'){for(const s of[-1,1]){const b=mesh(new THREE.ConeGeometry(.045,.1,12),M('#c8102e'),s*.045,.0,.18,N);b.rotation.z=s*Math.PI/2}mesh(sph(.022),M('#8b0a1f'),0,0,.19,N)}
     if(n==='scarf'){const t=mesh(tor(.12,.045),M('#e0508a',{roughness:.9}),0,.02,0,N);t.rotation.x=Math.PI/2;mesh(box(.08,.26,.03),M('#c43d75',{roughness:.9}),.07,-.14,.16,N).rotation.z=.15}
@@ -1340,6 +1367,7 @@ const AV3=(()=>{
     if(b==='goldbull'){scene.background=new THREE.Color('#b8862b');fl.material=GOLD();for(const s of[-1,1]){const hn=mesh(new THREE.ConeGeometry(.12,.9,16),GOLD(),s*1.1,2.0,-1.2,scene);hn.rotation.z=s*-.9}}
     const BG=c=>{scene.background=new THREE.Color(c)},R_=()=>Math.random();
     if(b==='arena'){BG('#06140c');fl.material=M('#0d3b24');for(let i=0;i<6;i++){const ax=-1.6+i*.64;mesh(cyl(.025,.025,2.6),M('#555',{metalness:.6}),ax,1.3,-1.8,scene);mesh(sph(.1),M('#fff',{emissive:'#e8ffe0',emissiveIntensity:1.6}),ax,2.62,-1.75,scene)}mesh(box(.5,1.5,.3),M('#22c06e',{emissive:'#22c06e',emissiveIntensity:.55}),0,1.55,-1.9,scene);mesh(box(.06,2.3,.06),M('#22c06e',{emissive:'#22c06e',emissiveIntensity:.55}),0,1.55,-1.9,scene);for(const s2 of[-1,1]){mesh(box(.28,.7,.2),M('#ef4d45',{emissive:'#ef4d45',emissiveIntensity:.3}),s2*1.0,.75,-1.5,scene);mesh(box(.28,1.1,.2),M('#22c06e',{emissive:'#22c06e',emissiveIntensity:.3}),s2*1.35,.95,-1.6,scene)}}
+    if(b==='lvpent'){BG('#1a1038');mesh(new THREE.PlaneGeometry(6,1.3),new THREE.MeshBasicMaterial({color:'#ff7a59'}),0,.55,-2.6,scene);mesh(new THREE.PlaneGeometry(6,.8),new THREE.MeshBasicMaterial({color:'#8a3a78'}),0,1.5,-2.61,scene);let q=7;const rr=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<11;i++){const w=.26+rr()*.14,hh=.7+rr()*1.3,x=-1.9+i*.38;mesh(box(w,hh,.2),M('#17122b'),x,hh/2,-2.2,scene);for(let y=.15;y<hh-.1;y+=.16)for(const c of[-1,1])if(rr()<.65)mesh(new THREE.PlaneGeometry(.06,.07),new THREE.MeshBasicMaterial({color:rr()<.8?'#ffd98a':'#7df9ff'}),x+c*w*.24,y,-2.09,scene)}for(let i=-2;i<=2;i++)mesh(box(.035,3.2,.04),M('#d9b45a',{metalness:.8,roughness:.3}),i*.85,1.5,-1.7,scene);mesh(box(4,.05,.05),M('#d9b45a',{metalness:.8,roughness:.3}),0,2.45,-1.7,scene);fl.material=M('#3b2417',{roughness:.3})}
     if(b==='vault'){BG('#2a1a05');const st=M('#c9ccd2',{metalness:.9,roughness:.3});const d=mesh(cyl(1.05,1.05,.15,48),st,0,1.4,-1.6,scene);d.rotation.x=Math.PI/2;const rim=mesh(tor(1.05,.08),M('#8a8d94',{metalness:.9,roughness:.25}),0,1.4,-1.5,scene);for(let i=0;i<6;i++){const sp=mesh(box(.06,.9,.06),st,0,1.4,-1.45,scene);sp.rotation.z=i*Math.PI/3}mesh(cyl(.18,.18,.12,24),M('#f5c542',{metalness:.9,roughness:.2}),0,1.4,-1.42,scene).rotation.x=Math.PI/2;const gb=M('#f5c542',{metalness:.95,roughness:.2,emissive:'#5a4300',emissiveIntensity:.4});for(const sx of[-1.35,1.35])for(let r=0;r<3;r++)for(let c=0;c<3-r;c++)mesh(box(.32,.14,.18),gb,sx+(c-(2-r)/2)*.34,.12+r*.15,-.9,scene);fl.material=M('#5a3d10',{metalness:.3})}
     if(b==='chartwall'){BG('#0b1a14');let y=.8;for(let i=0;i<14;i++){const up=R_()<.55,h=.2+R_()*.5,x=-1.7+i*.26;y+=up?h*.4:-h*.3;y=Math.max(.6,Math.min(2.2,y));mesh(box(.14,h,.05),M(up?'#22c06e':'#ef4d45',{emissive:up?'#22c06e':'#ef4d45',emissiveIntensity:.35}),x,y,-1.3,scene);mesh(box(.02,h+.2,.03),M(up?'#22c06e':'#ef4d45'),x,y,-1.32,scene)}}
     if(b==='beach'){BG('#ff9e7a');mesh(sph(.45),new THREE.MeshBasicMaterial({color:'#ffe066'}),.7,.9,-2.2,scene);mesh(box(6,.9,.1),M('#1e88c7'),0,.25,-1.6,scene);fl.material=M('#f2d29b');const tr=mesh(cyl(.04,.06,1.6),M('#7a5230'),-1.1,.8,-1,scene);tr.rotation.z=.15;for(let i=0;i<6;i++){const l=mesh(new THREE.ConeGeometry(.08,.7,6),M('#2e9e4a'),-1.0+Math.cos(i)*.25,1.62,-1+Math.sin(i)*.25,scene);l.rotation.set(Math.sin(i)*1.2,0,Math.cos(i)*1.4+1.57)}}
@@ -1490,8 +1518,13 @@ const AP=[
  ['money','frame','Money Stack',45000,'L','Bills on every corner, gold coin on top.'],['gold','frame','Gold Filigree',75000,'L','Shimmering gold with ornate corners and a ruby crest.'],['diamond','frame','Diamond',90000,'L','Ice-white shimmer with twinkling sparkles and cut gems.'],['galaxy','frame','Galaxy',0,'R','Chest only. Stars and a ringed planet.'],['royal','frame','Royal',0,'L','Chest only. Velvet, gold trim and a jeweled crown.'],
  ['jeans','bot','Jeans',3000,'C','Classic denim.'],['joggers','bot','Joggers',4000,'C','Built for long sessions.'],['cargo','bot','Cargo Pants',6000,'C','Pockets for every receipt.'],['slacks','bot','Suit Slacks',12000,'U','Pressed and sharp.'],['goldpants','bot','Gold Pants',50000,'R','Yes, all gold.'],['ice','bot','Ice Trousers',0,'L','Chest only. Frozen assets.'],
  ['hightops','shoes','High-Tops',4000,'C','Fresh out the box.'],['loafers','shoes','Loafers',8000,'U','Boardroom ready.'],['boots','shoes','Work Boots',12000,'U','Built for the long haul.'],['goldkicks','shoes','Gold Kicks',45000,'R','Every step shines.'],['icekicks','shoes','Diamond Kicks',0,'L','Chest only. Walk on ice.'],
- ['bullhorns','hat','Bull Horns',0,'L','Season 1 premium pass. Golden horns for the bull run.'],['s1jacket','top','Bull Run Jacket',0,'R','Season 1 premium pass. Green and gold with the S1 crest.'],['arena','bgi','Bull Run Arena',0,'L','Season 1 premium pass. Stadium lights around a giant green candle.'],['s1pin','neck','Season 1 Pin',0,'U','Season 1 free pass. A gold pin with a green candle.'],['bullrun','name','Bull Run Glow',0,'R','Season 1 premium pass. A green-to-gold charge across your name.'],['s1frame','frame','Bull Run Frame',0,'R','Season 1 premium pass. Charging green and gold with a bull crest.']
-].map(([id,slot,name,price,r,desc])=>({id,slot,name,price,r,desc,life:id==='vault'||id==='founder',pass:['bullhorns','s1jacket','arena','s1pin','bullrun','s1frame'].includes(id)}));
+ ['bullhorns','hat','Bull Horns',0,'L','Season 1 premium pass. Golden horns for the bull run.'],['s1jacket','top','Bull Run Jacket',0,'R','Season 1 premium pass. Green and gold with the S1 crest.'],['arena','bgi','Bull Run Arena',0,'L','Season 1 premium pass. Stadium lights around a giant green candle.'],['s1pin','neck','Season 1 Pin',0,'U','Season 1 free pass. A gold pin with a green candle.'],['bullrun','name','Bull Run Glow',0,'R','Season 1 premium pass. A green-to-gold charge across your name.'],['s1frame','frame','Bull Run Frame',0,'R','Season 1 premium pass. Charging green and gold with a bull crest.'],
+ /* Trader Level rewards: earned only, never in the shop, deals or chests */
+ ['lvband','hat','Opening Bell Headband',0,'C','Green headband with a bone-white candle.'],['lvbronze','frame','Bronze Candles',0,'U','Brushed bronze with candles on the corners.'],['lvrunners','shoes','Breakout Runners',0,'U','White runners with glowing green soles.'],['lvvolt','name','Voltage',0,'R','Your name crackles like a live wire.'],
+ ['lvbomber','top','Flight Jacket',0,'R','Olive bomber, orange lining, gold wings.'],['lvchrome','frame','Chrome Candles',0,'R','Mirror-polished chrome that catches the light.'],['lvhelm','hat','Tape Samurai Helm',0,'R','Black lacquer with a gold crescent crest.'],['lvspecs','eyes','Bull and Bear Specs',0,'R','One lens green, one lens red.'],
+ ['lvpent','bgi','Penthouse Office',0,'L','The whole city, glowing under your window.'],['lvjog','bot','Neon Stripe Joggers',0,'R','Black joggers with a live green stripe.'],['lvmedal','neck',"Trader's Medal",0,'L','Heavy gold on a green ribbon.'],['lvarmor','top','Titan Armor',0,'L','Plated steel with a glowing core.'],
+ ['lvprism','name','Prism',0,'L','White light split across your name.'],['lvcrown','hat','Crown of Candles',0,'L','Level 100 only. Glowing candles in a ring of gold.'],['lvcent','frame','Centurion',0,'L','Level 100 only. Every color, all at once.']
+].map(([id,slot,name,price,r,desc])=>({id,slot,name,price,r,desc,life:id==='vault'||id==='founder',pass:['bullhorns','s1jacket','arena','s1pin','bullrun','s1frame'].includes(id),lvl:id.startsWith('lv')}));
 const APM=Object.fromEntries(AP.map(a=>[a.id,a]));
 const TITLE_R={C:['Rookie Trader','Paper Hands','Coffee Trader','Lunch Break Scalper'],U:['Trend Rider','Dip Buyer','Tape Reader','Night Owl'],R:['Chart Whisperer','Iron Hands','Candle Sage','Market Maker'],L:['Wolf of the Tape','Oracle','Whale','The Closer']};
 const SKIN=['#f4d3b5','#e7b48f','#c68a5d','#a5683f','#7a4a2b','#4f2f1c'],HAIRC=['#1c1410','#4a2c1a','#8a5a2b','#d8b25a','#b5392f','#e8e4dc','#5b6cff'],BGC=['#2a6f4f','#1f3b73','#6b2d5c','#7a4a12','#2d2d34','#0e6e78','#8a2f2f','#4b3a8f'];
@@ -1563,8 +1596,8 @@ function avatarSvg(L,sz=96){
 }
 function avatar(L,sz=96,mode){L=Object.assign({},AV0,L);delete L.frame;delete L.frameC;delete L.name;if(!AV3)return avatarSvg(L,sz);mode=mode||(sz<=60?'head':'full');return `<img class="av ${mode}" src="${AV3.snap(L,mode)}" width="${sz}" height="${mode==='full'?Math.round(sz*1.2):sz}" alt="">`}
 const myLook=()=>Object.assign({},AV0,P.av||{});
-function refreshAv(){$('#meAv').innerHTML=ringAv(myLook(),34)}
-function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
+function refreshAv(){$('#meAv').innerHTML=ringAv(myLook(),34)+tlB(tlNow().l,24)}
+function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&!a.lvl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
 
 /* ---------- avatar frames ---------- */
 const FRC=['#3a5a4a','#efe9da','#22c06e','#ef4d45','#4ea3ff','#ffb020','#b04aff','#ff5fa8','#111111','#ffffff'];
@@ -1626,17 +1659,17 @@ function renderShop(){
     const key=(i.kind==='theme'?'t:':'')+i.id,has=i.kind==='theme'?own.includes(i.id):iv.includes(i.id),on=i.kind==='theme'?cur===i.id:look[i.slot]===i.id;let btn;
     if(on)btn=i.kind==='theme'?'<button class="eq" disabled>Equipped</button>':`<button class="eq" data-uneq="${i.slot}">Take off</button>`;
     else if(has)btn=`<button class="eq" data-eq="${key}">${i.kind==='theme'?'Equip':'Wear'}</button>`;
-    else if(i.life)btn=`<button data-life="1">Get Lifetime${saleUsd('lifetime')?` $${saleUsd('lifetime')}`:''}</button>`;else if(i.pass)btn='<button data-gopass="1">See battle pass</button>';else if(!i.price)btn='<button disabled>Found in chests</button>';
+    else if(i.life)btn=`<button data-life="1">Get Lifetime${saleUsd('lifetime')?` $${saleUsd('lifetime')}`:''}</button>`;else if(i.pass)btn='<button data-gopass="1">See battle pass</button>';else if(i.lvl)btn=`<button data-golvl="1">Unlocks at level ${tlOf(i.id)}</button>`;else if(!i.price)btn='<button disabled>Found in chests</button>';
     else if(bal<i.price)btn=`<button disabled>Need ${nf(i.price-bal)} more</button>`;
     else btn=`<button data-buy="${key}" class="${confirmId===key?'cfm':''}">${confirmId===key?'Tap again to buy':'Buy'}</button>`;
     const pv=i.kind==='theme'?preview(i.t):i.slot==='name'?`<div class="npv">${nameH(P.name,{name:i.id})}</div>`:i.slot==='frame'?`<div class="fpv">${framed(avatar(look,130,'full'),{frame:i.id})}</div>`:`<div class="apv">${avatar(Object.assign({},look,{[i.slot]:i.id}),130,'full')}</div>`;
-    return `<div class="sk r${i.r}${on?' on':''}">${pv}<div class="b"><div class="rr">${rb(i.r)}<span class="st">${i.kind==='theme'?'Theme':SLOTS[i.slot].replace(/s$/,'')}</span></div><h3>${i.name}</h3><p>${i.desc}</p><div class="pr">${i.price?COIN+nf(i.price):i.id==='floor'?'Free':i.life?'Lifetime only':i.pass?'Battle pass':'Chest only'}</div>${btn}</div></div>`}).join('')}</div></div>`}).join('');
+    return `<div class="sk r${i.r}${on?' on':''}">${pv}<div class="b"><div class="rr">${rb(i.r)}<span class="st">${i.kind==='theme'?'Theme':SLOTS[i.slot].replace(/s$/,'')}</span></div><h3>${i.name}</h3><p>${i.desc}</p><div class="pr">${i.price?COIN+nf(i.price):i.id==='floor'?'Free':i.life?'Lifetime only':i.pass?'Battle pass':i.lvl?'Trader Level only':'Chest only'}</div>${btn}</div></div>`}).join('')}</div></div>`}).join('');
 }
 $('#shopGrid').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.stab){shopTab=b.dataset.stab;renderShop();return}
   if(b.dataset.life){paywall(null);return}
-  if(b.dataset.gopass){go('pass');return}
+  if(b.dataset.gopass){go('pass');return}if(b.dataset.golvl){go('level');return}
   if(b.dataset.pu){buyPU(b.dataset.pu);return}
   if(b.dataset.deal){buyDeal(b.dataset.deal);return}
   if(b.dataset.starter){buyStarter();return}
@@ -1659,7 +1692,7 @@ function renderAvatar(){
   const cap=v=>v?v[0].toUpperCase()+v.slice(1):'';
   const slots=Object.entries(SLOTS).map(([sl,lab])=>{const own=AP.filter(a=>a.slot===sl&&iv.includes(a.id));return `<div class="opt"><span>${lab}</span><div class="sws">${[{id:'',name:'None',r:'C'},...own].map(a=>`<button class="tx${(L[sl]||'')===a.id?' on':''}" data-k="${sl}" data-v="${a.id}"${a.id?` style="border-color:${RAR[a.r][1]}"`:''}>${a.name}</button>`).join('')}${own.length?'':'<button class="tx ghostx" data-go="shop">Shop for more</button>'}</div></div>`}).join('');
   $('#avBox').innerHTML=`<h1 class="pt">Your avatar</h1><p class="lead">Face, hair, background and frame colors are free. Gear, backdrops and decorated frames come from the shop and chests.</p>
-  <div class="avwrap"><div class="avbig">${framed(`<div class="av3" id="av3">${AV3?'':avatarSvg(L,220)}</div>`,L)}<span class="st">${AV3?'Drag to spin':''}</span><div class="avn">${nameH(P.name,L)}${P.title?`<span class="st">${esc(P.title)}</span>`:''}<div style="margin-top:6px">${badge(rt('versus'))}</div></div><form class="namebox" id="nform"><input id="nin" maxlength="16" value="${esc(P.name)}" aria-label="Username" autocomplete="off"><button>Save</button></form><div class="nerr" id="nerr"></div></div>
+  <div class="avwrap"><div class="avbig">${framed(`<div class="av3" id="av3">${AV3?'':avatarSvg(L,220)}</div>`,L)}<span class="st">${AV3?'Drag to spin':''}</span><div class="avn">${nameH(P.name,L)}${P.title?`<span class="st">${esc(P.title)}</span>`:''}<div style="margin-top:6px;display:flex;gap:8px;align-items:center;justify-content:center">${tlB(tlNow().l,34)}${badge(rt('versus'))}</div></div><form class="namebox" id="nform"><input id="nin" maxlength="16" value="${esc(P.name)}" aria-label="Username" autocomplete="off"><button>Save</button></form><div class="nerr" id="nerr"></div></div>
   <div class="avopts">${sw('skin',SKIN,'Skin')}${tx('hair',HAIRS,'Hair',cap)}${sw('hairC',HAIRC,'Hair color')}${tx('face',FACES,'Face',cap)}${sw('bg',BGC,'Background')}${sw('frameC',FRC,'Frame color')}<h2>Your gear</h2>${slots}</div></div>`;
   if(AV3)AV3.mountLive($('#av3'),L);
   $('#nform').onsubmit=e=>{e.preventDefault();const v=$('#nin').value.trim();if(!/^[A-Za-z0-9_ .-]{3,16}$/.test(v)){$('#nerr').textContent='Use 3 to 16 letters, numbers, spaces, dots, dashes or underscores.';return}if(BOARDf().some(b=>b.name.toLowerCase()===v.toLowerCase())){$('#nerr').textContent='That name is taken.';return}P.name=v;saveP();renderAvatar();toast(`<div><b>Name changed</b><span>You're now ${esc(v)}</span></div>`)};
@@ -1682,7 +1715,7 @@ function renderChests(){
 }
 function rollRarity(odds,floor){let tot=0;for(const r of RORD)if(!floor||RORD.indexOf(r)>=RORD.indexOf(floor))tot+=odds[r]||0;let x=Math.random()*tot;for(const r of RORD){if(floor&&RORD.indexOf(r)<RORD.indexOf(floor))continue;x-=odds[r]||0;if(x<=0)return r}return 'L'}
 function prize(r){
-  const pool=[...AP.filter(a=>a.r===r&&!a.life&&!a.pass).map(a=>({it:a,kind:'ap'})),...SK.filter(t=>t.r===r&&t.id!=='floor').map(t=>({it:t,kind:'theme'})),...TITLE_R[r].map(t=>({it:{id:'t:'+t,name:t},kind:'title'}))];
+  const pool=[...AP.filter(a=>a.r===r&&!a.life&&!a.pass&&!a.lvl).map(a=>({it:a,kind:'ap'})),...SK.filter(t=>t.r===r&&t.id!=='floor').map(t=>({it:t,kind:'theme'})),...TITLE_R[r].map(t=>({it:{id:'t:'+t,name:t},kind:'title'}))];
   if(r==='C'||r==='U')pool.push({kind:'boost',n:r==='C'?2:5});
   const p=pick(pool);
   if(p.kind==='boost'){P.boost+=p.n;saveP();return {r,txt:`2x t-bits boost`,sub:`Your next ${p.n} games pay double`}}
@@ -2148,7 +2181,7 @@ function bpRw(t,prem){
 }
 function bp(){P.bp=P.bp||{xp:0,prem:false,cf:[],cp:[]};return P.bp}
 const bpTier=()=>Math.min(TIERS,Math.floor(bp().xp/XPT));
-function addXP(n,quiet){const b=bp(),t0=bpTier();b.xp+=n;saveP();const t1=bpTier();if(t1>t0&&!quiet)toast(`<div><b>Battle pass tier ${t1}</b><span>Claim your rewards on the Battle Pass tab</span></div>`)}
+function addXP(n,quiet){const b=bp(),t0=bpTier();b.xp+=n;tl().xp+=n;saveP();tlSoon();const t1=bpTier();if(t1>t0&&!quiet)toast(`<div><b>Battle pass tier ${t1}</b><span>Claim your rewards on the Battle Pass tab</span></div>`)}
 function checkSeason(){
   const s=season();if(P.sn===s.i)return;
   if(P.sn){const pk=P.peak||Math.max(1200,...Object.values(P.rt||{}));const k=rank(pk),rw={Intern:500,Analyst:1000,Trader:2000,Strategist:4000,Shark:7000,Wizard:10000,Oracle:15000,Master:20000,Legend:30000}[k.n]||500;setBits(rw);P.s.earned+=rw;
@@ -2200,18 +2233,109 @@ function postGame(m,pr){
   if(m.royale)qEvent('royaleRounds',G.players[0].lives?G.round:G.round-1,1);
   if(m.daily)qEvent('daily',1);
   const win=pr.res==='You win'||pr.place===1||pr.rank===1,xp=100+(G.correct||0)*20+(win?150:0)+(m.daily||m.cup?200:0);
-  addXP(xp);clanAdd((G.correct||0)*10+(win?50:0)+20);
+  const x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(G.correct?[[`${G.correct} right`,G.correct*20]]:[]),...(win?[['Win',150]]:[]),...(m.daily||m.cup?[[m.cup?'Weekly Cup':'Daily',200]]:[])]};clanAdd((G.correct||0)*10+(win?50:0)+20);
   P.peak=Math.max(P.peak||0,...Object.values(P.rt||{1:0}));saveP();
   return xp;
 }
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
+
+/* ---------- Trader Level: permanent, never resets, never sold ----------
+   Every XP the battle pass gets also counts here (addXP), so there is one kind of XP and two bars.
+   P.tl = {xp, seen: last level celebrated and paid, ch: level chests waiting to be opened, mig: first look for existing players} */
+const TLM={
+ 3:{item:'lvband'},5:{item:'lvbronze'},8:{item:'lvrunners'},10:{chest:'t'},12:{item:'lvvolt'},15:{item:'lvbomber'},20:{chest:'t',title:'Floor Regular'},25:{item:'lvchrome'},
+ 30:{chest:'t'},35:{item:'lvhelm'},40:{chest:'t'},45:{item:'lvspecs'},50:{item:'lvpent',chest:'tt',title:'Floor Veteran'},60:{item:'lvjog',chest:'t'},70:{item:'lvmedal',chest:'t'},75:{item:'lvarmor'},
+ 80:{chest:'t'},90:{item:'lvprism',chest:'t'},100:{item:'lvcrown',item2:'lvcent',chest:'tt',title:'Centurion'}};
+const TLCH={
+ t:{id:'t',name:'Trader Chest',col:'#1fae6a',trim:'#f5c542',bits:[3000,7000],prizes:1,odds:{C:30,U:45,R:21,L:4}},
+ tt:{id:'tt',name:'Titan Chest',col:'#e0355f',trim:'#fff1b0',bits:[15000,30000],prizes:2,odds:{C:0,U:35,R:47,L:18},floor:'R'}};
+const tlOf=id=>+Object.keys(TLM).find(l=>TLM[l].item===id||TLM[l].item2===id);
+const tlNeed=l=>l===1?200:Math.min(5000,150+50*l);
+function tlAt(xp){let l=1,into=xp;while(into>=tlNeed(l)){into-=tlNeed(l);l++}return {l,into,need:tlNeed(l)}}
+function tlTo(l){let s=0;for(let i=1;i<l;i++)s+=tlNeed(i);return s}
+const tlSum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+function tl(){if(!P.tl){const s=P.s,xp=tlSum(s.games)*100+s.right*20+tlSum(s.wins)*150;P.tl={xp,seen:1,ch:[],mig:xp>0?1:0};saveP()}return P.tl}
+const tlNow=()=>tlAt(tl().xp);
+/* what reaching level l pays */
+function tlRw(l){const m=TLM[l]||(l>100&&l%10===0?{chest:'t'}:{});return {b:150+Math.min(l,100)*25,items:[m.item,m.item2].filter(Boolean),title:m.title||'',chest:m.chest||'',pu:l%5===4?{zoom:1,peek:1,freeze:1}:null}}
+const tlNext=l=>{for(let i=l+1;i<=100;i++)if(TLM[i])return i;return (Math.floor(l/10)+1)*10};
+const tlCol=l=>l>=100?'#ffe14d':l>=75?'#ff5fa8':l>=50?'#b04aff':l>=25?'#4ea3ff':l>=10?'#3ecf6e':'#c8814a';
+function tlB(l,z=44){const c=tlCol(l);return `<span class="tl-b${l>=100?' d3':''}" style="--c:${c};--z:${z}px;width:${z}px;height:${z}px" title="Trader Level ${l}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1 L44 12 V36 L24 47 L4 36 V12Z" fill="${c}"/><path d="M24 1 L44 12 L24 24 L4 12Z" fill="#fff" opacity=".28"/><path d="M24 6 L39.5 14.6 V33.4 L24 42 L8.5 33.4 V14.6Z" fill="#12131c" opacity=".78"/>${l>=50?'<path d="M24 -4 L27 2 L24 5 L21 2Z M24 43 L27 46 L24 52 L21 46Z" fill="#ffe14d"/>':''}</svg><b>${l}</b></span>`}
+const tlBar=(a,cls='')=>`<span class="xpbar ${cls}" style="display:block"><i style="width:${a.into/a.need*100}%"></i></span>`;
+/* one picture for whatever a level unlocks */
+function tlPv(m,sz){
+  if(m.item){const a=APM[m.item],L=myLook();if(a.slot==='name')return `<div class="tl-pv">${nameH('Name',{name:a.id})}</div>`;if(a.slot==='frame')return `<div class="tl-pv">${framed(avatar(L,48,'head'),{frame:a.id})}</div>`;const hd=a.slot==='hat'||a.slot==='eyes';return `<div class="tl-pv${hd?' hd':''}">${avatar(Object.assign(L,{[a.slot]:a.id}),sz||60,hd?'head':'full')}</div>`}
+  if(m.chest)return `<div class="tl-pv">${chestSvg(TLCH[m.chest])}</div>`;
+  return `<div class="tl-pv"><span class="tl-tt">${esc(m.title||'')}</span></div>`;
+}
+const tlName=m=>m.item?APM[m.item].name+(m.item2?` and ${APM[m.item2].name}`:''):m.chest?TLCH[m.chest].name:m.title;
+const tlM=l=>TLM[l]||{chest:'t'};
+/* results screen: where the XP came from, and the bar filling up */
+let TLR=null;
+function tlRes(){
+  if(!TLR)return '';const a=tlAt(TLR.from),b=tlAt(TLR.to),up=b.l>a.l,n=tlNext(b.l);TLR=Object.assign(TLR,{a,b,up});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('#tlres');if(e)e.querySelector('.xpbar i').style.width=(up?100:b.into/b.need*100)+'%';if(e&&up)setTimeout(()=>e.classList.add('up'),900)}));
+  return `<button class="tl-res" id="tlres" style="--c:${tlCol(a.l)};width:100%;text-align:left">${tlB(a.l,58)}<span class="tl-hm"><span class="tl-rt"><b>+${nf(TLR.to-TLR.from)} XP</b><span class="num">${up?`Level ${b.l} reached`:`${nf(b.need-b.into)} XP to level ${b.l+1}`}</span></span>${tlBar(a)}<span class="tl-pt">${TLR.parts.map(([t,x])=>`<span>${t} +${x}</span>`).join('')}</span></span><span class="tl-hn">${tlPv(tlM(n))}<span>Level ${n}<b>${esc(tlName(tlM(n)))}</b></span></span></button>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#tlres'))go('level')});
+/* level up: waits for a quiet moment, never interrupts a game or another popup */
+let tlT=0;
+function tlSoon(ms=1500){clearTimeout(tlT);tlT=setTimeout(tlUp,ms)}
+function tlUp(){
+  const t=tl(),ov=$('#ov');if(tlNow().l<=t.seen&&!t.ch.length)return;
+  if(window.AGEWAIT||!ov.hidden||(G&&!G.over)||$('#game').classList.contains('on'))return tlSoon(900);
+  if(tlNow().l<=t.seen)return tlOpen();
+  tlShow();
+}
+function tlOpen(){const t=tl(),c=t.ch.shift();if(!c){tlRefresh();return}saveP();openChest(TLCH[c],true,()=>{if(t.ch.length)tlOpen();else tlRefresh()})}
+function tlRefresh(){refreshAv();const on=id=>$('#'+id).classList.contains('on');if(on('home'))renderHome();else if(on('level'))renderLevel();else if(on('avatar'))renderAvatar();
+  const e=$('#tlres');if(e&&TLR){const n=tlNow();TLR={from:tl().xp,to:tl().xp,parts:TLR.parts};e.classList.remove('up');e.style.setProperty('--c',tlCol(n.l));e.querySelector('.tl-b').outerHTML=tlB(n.l,58);e.querySelector('.xpbar i').style.width=n.into/n.need*100+'%';e.querySelector('.tl-rt .num').textContent=`${nf(n.need-n.into)} XP to level ${n.l+1}`}}
+function tlShow(){
+  const t=tl(),from=t.seen,to=tlNow().l,ov=$('#ov'),mig=t.mig,rw={b:0,items:[],titles:[],ch:[],pu:{}};
+  for(let l=from+1;l<=to;l++){const r=tlRw(l);rw.b+=r.b;rw.items.push(...r.items);if(r.title)rw.titles.push(r.title);if(r.chest)rw.ch.push(r.chest);for(const k in r.pu||{})rw.pu[k]=(rw.pu[k]||0)+r.pu[k]}
+  const big=rw.items.length||rw.ch.length||rw.titles.length||to%10===0,ms=reduce?50:big?2100:900,tc=tlCol(to),li=[];
+  for(const id of rw.items.slice().reverse()){const a=APM[id];li.push([a.r,tlPv({item:id}),rb(a.r)+`<b>${esc(a.name)}</b><span>Level reward. Can't be bought.</span>`])}
+  const cc={};for(const c of rw.ch)cc[c]=(cc[c]||0)+1;for(const c in cc)li.push([c==='tt'?'L':'R',tlPv({chest:c}),`<b>${cc[c]>1?cc[c]+' × ':''}${TLCH[c].name}</b><span>Opens next</span>`]);
+  for(const x of rw.titles)li.push(['U','',`<b>Title: ${esc(x)}</b><span>Show it off from your Stats tab</span>`]);
+  if(Object.keys(rw.pu).length)li.push(['C','',`<b>Power-ups</b><span>${rwTxt({pu:rw.pu})}</span>`]);
+  li.push(['C','',`<b>+${nf(rw.b)} t-bits</b><span>Added to your balance</span>`]);
+  const nl=tlNext(to),n=tlNow();ov.hidden=false;
+  ov.innerHTML=`<div class="show tl-show" style="--tc:${tc};--bd:${ms}ms"><div class="rays"></div><div class="glow"></div><canvas class="pc"></canvas><div class="flash"></div><div class="stage"><div class="tl-big">${tlB(from,150)}</div><p class="hint">${mig?'Adding up your past games…':'Level up…'}</p></div>
+  <div class="reveal" hidden><div class="tl-big">${tlB(to,128)}</div><h2 class="rh">${mig?`You're level ${to}`:to-from>1?`Level ${to}!`:'Level up!'}</h2><p>${mig?'Trader Level is new, and every game you already played counts.':`You're now a level ${to} trader.`}</p><ul class="loot">${li.map(([r,p,h],i)=>`<li class="${r}" style="--d:${.2+Math.min(i,8)*.18}s;--rc:${RAR[r][1]}">${p}<div>${h}</div></li>`).join('')}</ul><p class="st" style="color:#c9c9d6">${nf(n.need-n.into)} XP to level ${to+1}. ${esc(tlName(tlM(nl)))} unlocks at level ${nl}.</p><div class="btns" style="justify-content:center"><button class="primary" id="tlok">${rw.ch.length?'Open chest':'Collect'}</button>${rw.items.length?`<button class="ghost" id="tlwear" style="color:#fff">Wear it now</button>`:''}</div></div></div>`;
+  const sh=ov.querySelector('.show');let popped=false;
+  const pop=()=>{if(popped)return;popped=true;clearTimeout(T);
+    t.seen=to;t.mig=0;t.ch.push(...rw.ch);for(const id of rw.items)grant(APM[id]);for(const x of rw.titles)if(!P.titles.includes(x))P.titles.push(x);for(const k in rw.pu)addPU(k,rw.pu[k]);P.s.earned+=rw.b;saveP();setBits(rw.b);
+    sh.style.cursor='default';sh.classList.add('hot','boom');burst(sh.querySelector('.pc'),big?['#ffb020','#ff2bd6','#00e5ff','#7dffb2','#fff','#ffe14d']:[tc,'#fff','#ffe14d']);ov.querySelector('.stage').hidden=true;ov.querySelector('.reveal').hidden=false;if(BG3)BG3.pulse(tc);
+    const end=()=>{ov.hidden=true;checkTrophies();if(tl().ch.length)tlOpen();else tlRefresh()};$('#tlok').onclick=end;const w=$('#tlwear');if(w)w.onclick=()=>{const L=myLook();for(const id of rw.items)L[APM[id].slot]=id;P.av=L;saveP();refreshAv();end()};$('#tlok').focus()};
+  const T=setTimeout(pop,ms);sh.addEventListener('click',()=>{if(!popped)pop()});
+  requestAnimationFrame(()=>sh.classList.add('build'));setTimeout(()=>sh.classList.add('hot'),ms*.5);
+}
+function tlHome(){const a=tlNow(),n=tlNext(a.l),m=tlM(n);return `<button class="tl-hb" data-hgo="level" style="--c:${tlCol(a.l)}">${tlB(a.l,56)}<span class="tl-hm"><b>Trader Level ${a.l}</b>${tlBar(a,'sm')}<span class="num">${nf(a.into)} / ${nf(a.need)} XP to level ${a.l+1}</span></span><span class="tl-hn">${tlPv(m)}<span>Level ${n} unlocks<b>${esc(tlName(m))}</b></span></span></button>`}
+function renderLevel(){
+  const a=tlNow(),n=tlNext(a.l),m=tlM(n),iv=inv(),L=myLook(),xp=tl().xp,dev=/-git-/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  $('#lvBox').innerHTML=`<h1 class="pt">Trader Level</h1><p class="lead">Every game gives XP, win or lose. Your level never resets, and nothing on this page can be bought.</p>
+  ${dev?`<div class="tl-dev"><b>Preview only</b><button class="ghost sm" data-tlx="1">Gain 1 level</button><button class="ghost sm" data-tlx="n">Jump to next unlock</button><button class="ghost sm" data-tlx="100">Jump to level 100</button><button class="ghost sm" data-tlx="0">Back to level 1</button></div>`:''}
+  <div class="tl-hd"><div class="tl-me" style="--c:${tlCol(a.l)}">${tlB(a.l,108)}<div><span class="kick">Your level</span><h2>Level ${a.l}</h2>${tlBar(a)}<p class="st num" style="margin-top:8px">${nf(a.into)} / ${nf(a.need)} XP · ${nf(xp)} XP all time</p></div></div>
+  <div class="tl-nx" style="--c:#ffe14d">${tlPv(m,130)}<div><span class="kick">Next unlock · level ${n}</span><h2>${esc(tlName(m))}</h2><p class="st">${nf(tlTo(n)-xp)} XP to go. That's about ${nf(Math.max(1,Math.ceil((tlTo(n)-xp)/220)))} game${Math.ceil((tlTo(n)-xp)/220)>1?'s':''}.</p></div></div></div>
+  <h2 class="sh">Level rewards</h2><div class="tl-road">${Object.keys(TLM).map(Number).map(l=>{const x=TLM[l],got=l<=tl().seen,it=x.item&&APM[x.item],r=it?it.r:x.chest==='tt'?'L':'R',ex=[it&&x.chest?TLCH[x.chest].name:'',x.title?`Title: ${x.title}`:''].filter(Boolean).join(' · ');
+    const items=[x.item,x.item2].filter(Boolean),worn=items.length&&items.every(i=>L[APM[i].slot]===i);
+    return `<div class="tl-c${got?'':' lock'}${l===n?' nx':''}" style="--rc:${RAR[r][1]}">${tlPv(x)}<div><span class="lvn">Level ${l}</span> ${rb(r)}<h3>${esc(tlName(x))}</h3>${ex?`<span class="st">+ ${esc(ex)}</span>`:it?`<span class="st">${esc(it.desc)}</span>`:`<span class="st">${TLCH[x.chest].prizes===1?'1 prize':'2 prizes'} plus t-bits</span>`}${got?items.length?`<button class="ghost sm" data-tlw="${l}"${worn?' disabled':''}>${worn?'Wearing it':'Wear it'}</button>`:'<span class="st up">✓ Unlocked</span>':`<span class="st num">${xp>=tlTo(l)?'Unlocking…':nf(tlTo(l)-xp)+' XP to go'}</span>`}</div></div>`}).join('')}</div>
+  <div class="xps"><h3>How to level up</h3><ul><li>Finish any game: 100 XP, win or lose</li><li>Every right call: 20 XP</li><li>Win a match: 150 XP</li><li>Daily Challenge or Weekly Cup run: 200 bonus XP</li><li>Daily quests: 200 to 400 XP each. Logging in: 100 XP a day</li></ul><p class="st">Every level also pays t-bits, and more the higher you go. The same XP moves your battle pass. Past level 100 you keep climbing, with a Trader Chest every 10 levels.</p></div>`;
+}
+$('#lvBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tlw){const m=TLM[b.dataset.tlw],L=myLook();for(const i of [m.item,m.item2].filter(Boolean))L[APM[i].slot]=i;P.av=L;saveP();refreshAv();renderLevel();return}
+  const x=b.dataset.tlx;if(!x)return;const t=tl(),l=tlNow().l;if(x==='0'){P.tl={xp:0,seen:1,ch:[],mig:0};const lv=AP.filter(a=>a.lvl).map(a=>a.id),A=myLook();store.set('inv',inv().filter(i=>!lv.includes(i)));for(const k in A)if(lv.includes(A[k]))A[k]='';P.av=A;P.titles=P.titles.filter(y=>!Object.values(TLM).some(m=>m.title===y))}else t.xp=Math.max(t.xp,tlTo(x==='1'?l+1:x==='n'?tlNext(l):100));saveP();refreshAv();renderLevel();tlSoon(150)});
+tlSoon(2200);
+const LVF=(col,hi)=>[['ctl',''],['cbr','']].map(([c])=>`<i class="d c ${c}" style="--s:34px;transform:none"><svg viewBox="0 0 34 34"><path d="M9 3v28M17 1v30M25 5v26" stroke="${hi}" stroke-width="1.6"/><rect x="6" y="12" width="6" height="14" rx="1.5" fill="${col}"/><rect x="14" y="5" width="6" height="17" rx="1.5" fill="${hi}"/><rect x="22" y="10" width="6" height="15" rx="1.5" fill="${col}"/></svg></i>`).join('');
+FRD.lvbronze=LVF('#a8612c','#f0b98a');FRD.lvchrome=LVF('#8fa3b8','#ffffff');
+FRD.lvcent=LVF('#ffb020','#fff6c8')+`<i class="d topc" style="--s:58px"><svg viewBox="0 0 58 34"><path d="M29 1 L54 9 V20 Q46 31 29 33 Q12 31 4 20 V9Z" fill="#12131c" stroke="#ffe14d" stroke-width="2.5"/><text x="29" y="23" text-anchor="middle" font-family="Bungee,sans-serif" font-size="15" fill="#ffe14d">100</text></svg></i>`;
 
 /* ---------- home extras ---------- */
 function homeTop(){
   const d=todayDaily(),b=bp(),t=bpTier(),s=season();
   return `<div class="htop"><button class="dban" data-hgo="${d?'daily':'dplay'}"><span class="dbi">${ICONS.classic||''}</span><span class="dbt"><span class="kick">Daily Challenge #${dayNo()}</span><b>${d?`Done: ${d.score} pts ${d.sq}`:'5 charts, same for everyone'}</b><span class="st">${d?'Share your card or come back in '+hm(untilMidnight()):'Free to play · resets in '+hm(untilMidnight())}</span></span><span class="go">${d?'Share':'Play'}</span></button>
   <button class="hq" data-hgo="daily"><span class="kick">Quests</span><b>${qDone()}/3 done</b><span class="qmini">${quests().map(s2=>`<i style="--f:${s2.p/QPM[s2.id].g}"></i>`).join('')}</span></button>
-  <button class="hq" data-hgo="pass"><span class="kick">Season ${s.i} · ${s.name}</span><b>Tier ${t}</b><span class="xpbar sm"><i style="width:${t>=TIERS?100:(b.xp%XPT)/XPT*100}%"></i></span></button></div>
+  <button class="hq" data-hgo="pass"><span class="kick">Season ${s.i} · ${s.name}</span><b>Tier ${t}</b><span class="xpbar sm"><i style="width:${t>=TIERS?100:(b.xp%XPT)/XPT*100}%"></i></span></button>${tlHome()}</div>
   <div class="catbar"><span class="kick">Chart set</span><div class="chips">${Object.entries(CATS2).map(([k,l])=>`<button data-cat2="${k}" class="${k===curCat()?'on':''}">${l}</button>`).join('')}</div></div>`;
 }
 $('#groups').addEventListener('click',e=>{
@@ -2537,7 +2661,7 @@ function renderContact(){
 }
 
 /* ---------- navigation ---------- */
-const TABS={home:'Play',daily:'Daily',cup:'Weekly Cup',pass:'Battle Pass',social:'Social',avatar:'Avatar',shop:'Shop',chests:'Chests',trophies:'Trophies',stats:'Stats',board:'Leaderboard',invite:'Invite',tools:'Pro Tools',contact:'Contact'};
+const TABS={home:'Play',daily:'Daily',cup:'Weekly Cup',pass:'Battle Pass',level:'Trader Level',social:'Social',avatar:'Avatar',shop:'Shop',chests:'Chests',trophies:'Trophies',stats:'Stats',board:'Leaderboard',invite:'Invite',tools:'Pro Tools',contact:'Contact'};
 $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>k==='shop'?`<button data-tab="shop" class="shopT"><span class="shn"></span>${COIN}<span class="shl">${l}</span><span class="sale">SALE</span></button>`:`<button data-tab="${k}">${l}</button>`).join('');
 $('#bits').onclick=()=>{shopTab='bits';go('shop')};
 $('#meAv').onclick=()=>go('avatar');
@@ -2545,7 +2669,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
 function go(id){
   stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);
   if(id==='home'){toMenu();return}
-  ({avatar:renderAvatar,shop:renderShop,chests:renderChests,trophies:renderTrophies,stats:renderStats,board:renderBoard,invite:renderInvite,daily:renderDaily,cup:()=>renderCup(),pass:renderPass,social:renderSocial,contact:renderContact,tools:renderTools})[id]();show(id);
+  ({avatar:renderAvatar,shop:renderShop,chests:renderChests,trophies:renderTrophies,stats:renderStats,board:renderBoard,invite:renderInvite,daily:renderDaily,cup:()=>renderCup(),pass:renderPass,level:renderLevel,social:renderSocial,contact:renderContact,tools:renderTools})[id]();show(id);
 }
 
 /* ---------- input ---------- */
