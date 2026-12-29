@@ -195,7 +195,7 @@ function drawChart(cv,v){
     const y=m?24:22+fs*.5,rw=fs*7,tw=x.measureText(ttl).width;x.fillStyle=C.ink;
     if(hid||ch.real&&k<1){const w=rw+(tw-rw)*k,cut=gx+w*k;cl(()=>{x.beginPath();x.rect(gx,0,Math.max(0,cut-gx),Ht);x.clip();x.fillText(ttl,gx,y)});x.fillRect(cut,y-fs*.42,Math.max(0,gx+w-cut),fs*.82)}else x.fillText(ttl,gx,y);
     x.font=`450 ${m?13:15}px Archivo,sans-serif`;if('fontStretch' in x)x.fontStretch='normal';x.fillStyle=C.mute;
-    x.fillText(ch.real&&done?`${ch.sym}, ${ch.tf.toLowerCase()}, ${fdate(ch.from)} to ${fdate(ch.to)}`:`${ch.real?(ch.mo?'Famous moment':MYST[ch.k]||'Mystery stock')+', ':''}${ch.tf.toLowerCase()} candles. Call the next ${ch.H} ${unit}.`,gx,y+fs*.5+(m?14:17));
+    x.fillText(ch.real&&done?`${ch.sym}, ${ch.tf.toLowerCase()}, ${fdate(ch.from)} to ${fdate(ch.to)}`:`${ch.real?(ch.mo?'Famous moment':MYST[ch.k]||'Mystery stock')+', ':''}${ch.tf.toLowerCase()} candles${m?'':`. Call the next ${ch.H} ${unit}.`}`,gx,y+fs*.5+(m?14:17));
   }
   if(v.sw>0&&v.sw<1){const k=1-(1-v.sw)**3;x.globalAlpha=.5*(1-v.sw);x.fillStyle=ch.ans==='long'?C.up:C.dn;x.fillRect(sp-sp*k,0,W*k,Ht);x.globalAlpha=1}
 }
@@ -419,7 +419,7 @@ new ResizeObserver(()=>{if(demo.v&&demo.cv._v===demo.v)drawChart(demo.cv,demo.v)
 function setBtns(on){for(const b of [$('#bL'),$('#bS')]){b.disabled=!on;b.classList.remove('pick')}}
 function setVerdict(txt,cls,sub,big){
   const v=$('#verdict'),c=G&&G.view&&G.view.ch,u=c?(c.tf==='Weekly'?'weeks':c.tf==='Daily'?'days':'candles'):'days';v.className='verdict'+(txt?' on '+cls:'');
-  v.innerHTML=`${big?`<span class="pp">${esc(big)}</span>`:''}<div><b class="vt">${esc(txt||'Long or short?')}</b><small>${esc(txt?sub||'':`Will the price be higher or lower ${c?c.H:20} ${u} after the line?`)}</small></div>`;
+  v.innerHTML=`${big?`<span class="pp">${esc(big)}</span>`:''}<div><b class="vt">${esc(txt||'Long or short?')}</b><small>${esc(txt?sub||'':`Higher or lower ${c?c.H:20} ${u} after the line?`)}</small></div>`;
 }
 function nextRound(){
   if(!G||G.over)return;
