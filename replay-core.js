@@ -91,6 +91,10 @@ const IND={
   vwap:{n:'VWAP',f:'Volume weighted average price',on:1,p:[],col:['#c08bff'],calc:(c,_,m)=>{let k=null,a=0,v=0;return [c.map(b=>{const q=bucket(b.t,m<1440?1440:43200);if(q!==k){k=q;a=v=0}const w=b.v>0?b.v:1;a+=(b.h+b.l+b.c)/3*w;v+=w;return a/v})]}},
   st:{n:'Supertrend',f:'Trend line that flips with price',on:1,p:[['Length',10],['Factor',3]],col:['#35d399','#f36b76'],calc:(c,[n,k])=>{const a=atr(c,n),up=nul(c.length),dn=nul(c.length);let U=0,D=0,dir=1;for(let i=0;i<c.length;i++){if(a[i]==null)continue;const m=(c[i].h+c[i].l)/2,u=m+k*a[i],d=m-k*a[i],pc=i?c[i-1].c:c[i].c;D=D&&(d>D||pc<D)?d:D||d;U=U&&(u<U||pc>U)?u:U||u;if(dir>0&&c[i].c<D){dir=-1;U=u}else if(dir<0&&c[i].c>U){dir=1;D=d}if(dir>0)up[i]=D;else dn[i]=U}return [up,dn]}},
   don:{n:'Donchian',f:'Highest high and lowest low',on:1,p:[['Length',20]],col:['#5ce1e6','#5ce1e6'],calc:(c,[n])=>hl(c,n)},
+  ob:{n:'Order blocks',f:'Zones left by heavy volume, until price breaks them',on:1,p:[['Volume swing',5],['Zones each side',3]],col:[],calc:()=>[],boxes:(c,[n,m])=>{const B=[];let os=0;for(let i=n*2;i<c.length;i++){let H=-Infinity,L=Infinity;for(let j=i-n+1;j<=i;j++){H=Math.max(H,c[j].h);L=Math.min(L,c[j].l)}const p=c[i-n];if(p.h>H)os=-1;else if(p.l<L)os=1;for(const b of B)if(!b.end&&(b.up?c[i].c<b.lo:c[i].c>b.hi))b.end=c[i].t;let pk=os!==0;for(let j=i-n*2;pk&&j<=i;j++)if(j!==i-n&&c[j].v>=p.v)pk=false;if(pk)B.push(os>0?{up:1,t:p.t,lo:p.l,hi:(p.h+p.l)/2}:{up:0,t:p.t,lo:(p.h+p.l)/2,hi:p.h})}const live=B.filter(b=>!b.end);return [...live.filter(b=>b.up).slice(-m),...live.filter(b=>!b.up).slice(-m)]}},
+  orb:{n:'Opening range',f:'High and low of the first minutes of each day',on:1,p:[['Minutes',30]],col:['#ff9f5a','#ff9f5a'],calc:(c,[n],m)=>{const u=nul(c.length),d=nul(c.length);if(m>=1440)return [u,d];let q=null,t0=0,h=0,l=0;c.forEach((b,i)=>{const k=bucket(b.t,1440);if(k!==q){q=k;t0=b.t;h=b.h;l=b.l}else if(b.t-t0<n*60){h=Math.max(h,b.h);l=Math.min(l,b.l)}if(b.t-t0>=(n-m)*60){u[i]=h;d[i]=l}});return [u,d]}},
+  pd:{n:'Prior day',f:'High and low of the day before, or the week before on daily charts',on:1,p:[],col:['#e7e9ee','#e7e9ee'],calc:(c,_,m)=>{const M=m>=10080?43200:m>=1440?10080:1440,u=nul(c.length),d=nul(c.length);let q=null,h=0,l=0,H=null,L=null;c.forEach((b,i)=>{const k=bucket(b.t,M);if(k!==q){if(q!=null){H=h;L=l}q=k;h=b.h;l=b.l}else{h=Math.max(h,b.h);l=Math.min(l,b.l)}u[i]=H;d[i]=L});return [u,d]}},
+  sw:{n:'Swing points',f:'Dots on confirmed highs and lows',on:1,p:[['Candles each side',5]],col:[],calc:()=>[],dots:(c,[n])=>{const o=[];for(let i=n;i<c.length-n;i++){let h=1,l=1;for(let j=i-n;j<=i+n;j++)if(j!==i){if(c[j].h>=c[i].h)h=0;if(c[j].l<=c[i].l)l=0}if(h)o.push([i,1]);if(l)o.push([i,-1])}return o}},
   rsi:{n:'RSI',f:'Relative strength index',p:[['Length',14]],col:['#c08bff'],lv:[30,70],calc:(c,[n])=>[rsi(cl(c),n)]},
   macd:{n:'MACD',f:'Moving average convergence divergence',p:[['Fast',12],['Slow',26],['Signal',9]],col:['#4ea3ff','#ff9f5a','hist'],lv:[0],calc:(c,[a,b,s])=>{const x=cl(c),f=ema(x,a),g=ema(x,b),m=f.map((v,i)=>v==null||g[i]==null?null:v-g[i]),q=ema(m,s);return [m,q,m.map((v,i)=>v==null||q[i]==null?null:v-q[i])]}},
   sto:{n:'Stoch',f:'Stochastic',p:[['Length',14],['Smooth',3]],col:['#4ea3ff','#ff9f5a'],lv:[20,80],calc:(c,[n,s])=>{const [h,l]=hl(c,n),k=sma(c.map((b,i)=>h[i]==null?null:h[i]===l[i]?50:(b.c-l[i])/(h[i]-l[i])*100),s);return [k,sma(k,s)]}},
@@ -143,6 +147,18 @@ function parseChart(text,file=''){
   const raw=file.replace(/\.[a-z]+$/i,''),name=(raw.replace(/^([A-Z]+)_(?=[A-Z0-9])/,'').replace(/[_ ,-]+(\d+[SDWMh]?|1D|1W|1M)([_ ,-].*)?$/i,'').replace(/_/g,' ')||raw||'My chart').slice(0,40);
   return {bars,plots,name,tf:baseTf(bars),pv:pointValue(name)}}
 
-const api={Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
+/* work out which indicator and which settings a line from someone's own chart is, by matching the numbers */
+function recognize(bars,plots){const N=bars.length,from=Math.floor(N*.7),x=bars.map(b=>b.c),mb=baseTf(bars),out=[],used=new Set();
+  const err=(a,b)=>{let s=0,n=0,r=0;for(let i=from;i<N;i+=Math.max(1,Math.floor((N-from)/160))){if(a[i]==null||b[i]==null)continue;s+=Math.abs(a[i]-b[i]);r+=bars[i].h-bars[i].l;n++}return n>20?s/r:9};
+  const best=(v,L)=>{let b=[9];for(const [k,p,f] of L){const e=err(v,f());if(e<b[0])b=[e,k,p]}return b},rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),lens=[...rng(2,60),...rng(61,400)].filter(n=>n<from);
+  plots.forEach((p,q)=>{if(used.has(q)||p.kind==='mark')return;const v=p.vals;let b;
+    if(p.kind==='price'){b=best(v,[['vwap',[],()=>IND.vwap.calc(bars,[],mb)[0]],...lens.flatMap(n=>[['ema',[n],()=>ema(x,n)],['sma',[n],()=>sma(x,n)]]),...lens.filter(n=>n<=60).map(n=>['wma',[n],()=>wma(x,n)])]);
+      if(b[0]>.04){const c=[];for(const n of [10,14,20,21,50])for(const w of [1,1.5,2,2.5,3])c.push(['bb',[n,w],()=>IND.bb.calc(bars,[n,w])[0]]);for(const n of [7,10,11,12,14])for(const w of [1,1.5,2,2.5,3,4])c.push(['st',[n,w],()=>{const r=IND.st.calc(bars,[n,w]);return r[0].map((y,i)=>y??r[1][i])}]);const b2=best(v,c);if(b2[0]<b[0])b=b2}
+      if(b[0]<.04)out.push({k:b[1],p:b[2],c:p.col,name:p.name})}
+    else{const sc=(v,f)=>{let s=0,n=0;const w=f();for(let i=from;i<N;i+=7)if(v[i]!=null&&w[i]!=null){s+=Math.abs(v[i]-w[i]);n++}return n>10?s/n:1e9};let r=[1e9];for(let n=2;n<=50;n++){const e=sc(v,()=>rsi(x,n));if(e<r[0])r=[e,n]}if(r[0]<.25){out.push({k:'rsi',p:[r[1]],c:p.col,name:p.name});return}
+      const amp=Math.max(1e-12,(p.hi-p.lo)||1);for(const [f,s] of [[12,26],[5,35],[8,21],[3,10],[8,17]])if(sc(v,()=>IND.macd.calc(bars,[f,s,9])[0])<amp*.02){out.push({k:'macd',p:[f,s,9],name:p.name});return}
+      for(let n=5;n<=21;n++)if(sc(v,()=>atr(bars,n))<amp*.02){out.push({k:'atr',p:[n],c:p.col,name:p.name});return}}});
+  const seen=new Set();return out.filter(d=>{const k=d.k+d.p;if(seen.has(k))return false;seen.add(k);return true})}
+const api={recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LOS_RC=api;
 })(typeof window!=='undefined'?window:globalThis);
