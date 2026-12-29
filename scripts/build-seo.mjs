@@ -84,7 +84,7 @@ ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
 </head><body>
 <header class="top"><a class="logo" href="/">${LOGO}<span>Long <i>or</i> Short</span></a><nav><a href="/moments">Famous moments</a><a href="/learn">Learn</a><a href="/about">About</a><a class="play" href="/">Play free</a></nav></header>
 <main>${body}</main>
-<footer><div class="fl"><a href="/">Play Long or Short</a><a href="/moments">Famous market moments</a><a href="/learn">Learn</a><a href="/updates">Updates</a>${LANDINGS.map(l => `<a href="/${l.slug}">${esc(l.short)}</a>`).join('')}<a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div><p>Real price history from 2010 to 2025. Free to play in your browser.</p></footer>
+<footer><div class="fl"><a href="/">Play Long or Short</a><a href="/moments">Famous Market Moments</a><a href="/learn">Learn</a><a href="/updates">Updates</a>${LANDINGS.map(l => `<a href="/${l.slug}">${esc(l.short)}</a>`).join('')}<a href="/about">About</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div><p>Real price history from 2010 to 2025. Free to play in your browser.</p></footer>
 <script src="/seo.js" defer></script>
 </body></html>
 `;
