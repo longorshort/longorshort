@@ -32,9 +32,10 @@ export async function GET(request) {
     const wantMe = new URL(request.url).searchParams.has('me'), user = wantMe ? await userOf(request) : null;
     const now = Date.now(), week = weekOf(now), day = dayKey(now), last = await settle(now);
     const board = await db(`cup_standings?week=eq.${week}&order=place&limit=50`);
+    const champ = last?.winners[0]?.user_id;   // last week's 1st place wears the crown this week
     const out = {
       week, day, now, ends: weekEnd(week), dayEnds: dayEnd(day), prizes: PRIZES, players: board[0]?.players || 0,
-      board: board.map(x => row(x, user?.id)),
+      board: board.map(x => ({ ...row(x, user?.id), ...(champ && x.user_id === champ ? { champ: 1 } : {}) })),
       last: last && last.winners.length ? { players: last.players, winners: last.winners.map(({ user_id, ...x }) => ({ ...x, ...(user && user_id === user.id ? { me: 1 } : {}) })) } : null,
     };
     if (user) {
