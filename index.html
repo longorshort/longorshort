@@ -101,7 +101,7 @@
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
 
 <script src="/api/config"></script><script src="supabase.js"></script>
-<script src="three.min.js"></script><script src="avatar3d.js"></script><script src="emotes.js"></script><script src="/music.js"></script><script src="/queue-fx.js"></script>
+<script src="three.min.js"></script><script src="avatar3d.js"></script><script src="pack-show.js"></script><script src="emotes.js"></script><script src="/music.js"></script><script src="/queue-fx.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1191,7 +1191,7 @@ function prize(r){
   if(p.kind==='title'){const t=p.it.name;if(P.titles.includes(t)){setBits(DUPE[r]);return {r,txt:`Title: ${t}`,sub:`Already yours, so you get ${nf(DUPE[r])} t-bits`}}P.titles.push(t);saveP();return {r,txt:`Title: ${t}`,sub:'Show it off from your Stats tab'}}
   const it=p.it,has=p.kind==='theme'?store.get('owned',['floor']).includes(it.id):inv().includes(it.id);
   if(has){setBits(DUPE[r]);return {r,txt:it.name,sub:`Already yours, so you get ${nf(DUPE[r])} t-bits`}}
-  grant(it);return {r,txt:it.name,sub:(p.kind==='theme'?'Theme':SLOTS[it.slot].replace(/s$/,''))+(it.price?'':' · packs only')+(it.slot==='emote'?' · use it in your next match':it.slot==='music'?' · play it from the shop':' · equip it in the shop'),em:it.slot==='emote'?it.id:null,ap:p.kind==='ap'&&!['name','frame','emote','music'].includes(it.slot)?it:null,nm:it.slot==='name'?it.id:null};
+  grant(it);return {r,txt:it.name,sub:(p.kind==='theme'?'Theme':SLOTS[it.slot].replace(/s$/,''))+(it.price?'':' · packs only')+(it.slot==='emote'?' · use it in your next match':it.slot==='music'?' · play it from the shop':' · equip it in the shop'),em:it.slot==='emote'?it.id:null,ap:p.kind==='ap'&&!['name','frame','emote','music'].includes(it.slot)?it:null,nm:it.slot==='name'?it.id:null,fr:it.slot==='frame'?it.id:null,mu:it.slot==='music'?it.id:null,th:p.kind==='theme'?it:null};
 }
 $('#chBox').addEventListener('click',e=>{
   const k=e.target.closest('[data-pk]');if(k){pkSel=k.dataset.pk;renderChests();return}if(e.target.closest('[data-golvl]')){go('level');return}if(e.target.closest('[data-getbits]')){shopTab='bits';go('shop');return}const b=e.target.closest('[data-chest]');if(!b)return;const c=CH.find(x=>x.id===b.dataset.chest);if(store.get('bits',0)<c.price)return;openChest(c,false);
@@ -1224,18 +1224,30 @@ function burst(cv,cols){
 function openShow(c,items,bits,done){
   const top=items[0].r,tc=RAR[top][1],ov=$('#ov');ov.hidden=false;setBits(bits);P.s.earned+=bits;saveP();
   const cols=top==='L'?['#ffb020','#ff2bd6','#00e5ff','#7dffb2','#fff','#ffe14d']:[tc,'#fff',tc,c.col],n=items.length+1;
-  const card=(it,i)=>`<div class="lc r${it.r||'B'}${it.r==='L'||it.r==='R'?' foil':''}" style="--i:${i};--n:${n};--rc:${it.r?RAR[it.r][1]:'#F5C542'}"><div class="lcb"></div><div class="lcf">${it.bits?`<div class="lcp"><svg viewBox="0 0 20 20" class="coin"><path d="M10 .8 18 5.400v9.200L10 19.200 2 14.600V5.400z" fill="#a4e02a"/><path d="M10 .8 18 5.400 10 10 2 5.400z" fill="#e4ff8f"/><path d="M2 5.400 10 10v9.200L2 14.600z" fill="#cbff4d"/><path d="M5.300 5.700h9.400v3.100h-3.100v6.700H8.400V8.800H5.300z" fill="#0d1206"/></svg></div><b>+${nf(it.bits)}</b><span>t-bits</span>`:`<div class="lcp">${it.ap?avatar(Object.assign({},myLook(),{[it.ap.slot]:it.ap.id}),190,CAMS.includes(it.ap.slot)?it.ap.slot:'full'):it.em?`<span class="empv">${EMO.art(it.em)}</span>`:it.nm?`<span class="nmpv">${nameH(P.name,{name:it.nm})}</span>`:`<span class="lct">${esc(it.txt)}</span>`}</div>${rb(it.r)}<b>${esc(it.txt)}</b><span>${esc(it.sub)}</span>`}</div></div>`;
-  ov.innerHTML=`<div class="show rip" style="--tc:${tc};--cc:${c.col}"><canvas class="pc"></canvas><div class="flash"></div>
-  <div class="stage" id="rpS"><div class="beam"></div><button class="tilt" id="ripB" aria-label="Rip open the ${c.name}">${chestSvg(c,'body')}${chestSvg(c,'top').replace('packi','packi ptop')}<i class="sh" style="--m:url(/packs/${c.id}-whole.webp)"></i></button><p class="hint">Tap to rip it open</p></div>
-  <div class="fan" hidden>${[...items.slice().reverse(),{bits}].map(card).join('')}</div><button class="primary" id="ovx" hidden>Collect</button>
+  const card=(it,i)=>`<div class="lc r${it.r||'B'}${it.r==='L'||it.r==='R'?' foil':''}" style="--i:${i};--n:${n};--rc:${it.r?RAR[it.r][1]:'#F5C542'}"><div class="lcb"></div><div class="lcf">${it.bits?`<div class="lcp"><svg viewBox="0 0 20 20" class="coin"><path d="M10 .8 18 5.400v9.200L10 19.200 2 14.600V5.400z" fill="#a4e02a"/><path d="M10 .8 18 5.400 10 10 2 5.400z" fill="#e4ff8f"/><path d="M2 5.400 10 10v9.200L2 14.600z" fill="#cbff4d"/><path d="M5.300 5.700h9.400v3.100h-3.100v6.700H8.400V8.800H5.300z" fill="#0d1206"/></svg></div><b>+${nf(it.bits)}</b><span>t-bits</span>`:`<div class="lcp">${it.ap?avatar(Object.assign({},myLook(),{[it.ap.slot]:it.ap.id}),190,CAMS.includes(it.ap.slot)?it.ap.slot:'full'):it.em?`<span class="empv">${EMO.art(it.em)}</span>`:it.fr?`<div class="frpv">${framed(avatar(myLook(),110,'head'),{frame:it.fr})}</div>`:it.th?`<div class="thpv">${preview(it.th)}</div>`:it.mu?`<div class="thpv">${musPv(it.mu)}</div>`:it.nm?`<span class="nmpv">${nameH(P.name,{name:it.nm})}</span>`:`<span class="lct">${esc(it.txt)}</span>`}</div>${rb(it.r)}<b>${esc(it.txt)}</b><span>${esc(it.sub)}</span>`}</div></div>`;
+  /* one prize at a time, lowest first, so the best one closes the show */
+  const seq=items.slice().reverse(),ladder=k=>RORD.split('').slice(0,RORD.indexOf(k)+1).map(q=>RAR[q][1]),look=it=>Object.assign({},AV0,myLook(),{bgi:''},{[it.ap.slot]:it.ap.id}),mode=it=>CAMS.includes(it.ap.slot)?it.ap.slot:'full';
+  ov.innerHTML=`<div class="show rip sg" style="--tc:${tc};--cc:${c.col}"><canvas class="pk3"></canvas><canvas class="pc"></canvas><div class="flash"></div>
+  <button class="sgb" id="ripB" aria-label="Open the ${c.name}"></button><p class="hint" id="rpH">Tap to open</p>
+  <div class="sgi" id="sgI" hidden><div class="sgp"></div><div class="sgt"><span class="sgr"></span><b></b><em></em></div></div>
+  <div class="fan" hidden>${[...seq,{bits}].map(card).join('')}</div><button class="primary" id="ovx" hidden>Collect</button>
   <button class="skip" id="skp">Skip</button></div>`;
-  const sh=ov.querySelector('.show'),q=s=>ov.querySelector(s);let st=0;tiltOn(q('#rpS'));
-  const end=()=>{if(st>2)return;st=3;q('.fan').hidden=false;sh.classList.add('out');q('.fan').classList.add('up','flip');q('#skp').hidden=true;q('#ovx').hidden=false;q('#ovx').focus({preventScroll:true})};
-  const rip=()=>{if(st)return;st=1;sh.classList.add('tear');if(BG3)BG3.pulse(tc);
-    setTimeout(()=>{if(st>1)return;st=2;sh.classList.add('boom');burst(q('.pc'),cols);q('.fan').hidden=false;requestAnimationFrame(()=>q('.fan').classList.add('up'))},reduce?0:900);
-    setTimeout(()=>{if(st===2)sh.classList.add('out')},reduce?0:1500);setTimeout(end,reduce?30:2100)};
-  q('#ripB').onclick=rip;q('#skp').onclick=()=>{if(!st)burst(q('.pc'),cols);end()};q('#ripB').focus({preventScroll:true});
-  q('#ovx').onclick=()=>{ov.hidden=true;checkTrophies();if(done)done();else renderChests()};
+  const sh=ov.querySelector('.show'),q=s=>ov.querySelector(s);let st=0,ti=[];const at=(ms,f)=>ti.push(setTimeout(()=>{if(sh.isConnected)f()},ms));
+  const sc=!reduce&&window.LOS_PACK?LOS_PACK(q('.pk3'),{img:`/packs/${c.id}-whole.webp`}):null,snd=(n,o)=>window.SFX&&SFX.play&&SFX.play(n,o);
+  /* cut-out pictures of the gear are drawn while the pack is still closed */
+  const pics=new Map();if(AV3)for(const it of seq)if(it.ap)AV3.load(look(it)).then(ok=>{if(ok&&sh.isConnected){try{const bg=it.ap.slot==='bgi',L=look(it);pics.set(it,AV3.shot(bg?Object.assign(L,{bgi:it.ap.id}):L,mode(it)+(bg?'':':cut'),bg?2:2.5));const im=it===cur&&q('.sgp img');if(im)im.src=pics.get(it)}catch(e){}}});
+  let cur=null,ix=-1;
+  const end=()=>{if(st>8)return;if(sc&&st<3)sc.burst(tc);st=9;ti.forEach(clearTimeout);sh.classList.add('boom','out');q('#sgI').hidden=true;q('#rpH').hidden=true;q('#ripB').hidden=true;if(sc){sc.tint(tc,.3)}q('.fan').hidden=false;requestAnimationFrame(()=>q('.fan').classList.add('up'));setTimeout(()=>{const f=q('.fan');f&&f.classList.add('flip')},reduce?0:350);q('#skp').hidden=true;q('#ovx').hidden=false;q('#ovx').focus({preventScroll:true})};
+  const art=it=>it.ap?`<img src="${pics.get(it)||''}" alt="" class="${it.ap.slot==='bgi'?'bgp':''}">`:it.em?`<span class="empv">${EMO.art(it.em)}</span>`:it.nm?`<span class="nmpv">${nameH(P.name,{name:it.nm})}</span>`:it.fr?`<div class="frpv">${framed(avatar(myLook(),240,'head'),{frame:it.fr})}</div>`:it.th?`<div class="thpv">${preview(it.th)}</div>`:it.mu?`<div class="thpv">${musPv(it.mu)}</div>`:`<span class="lct">${esc(it.txt)}</span>`;
+  const show=i=>{ti.forEach(clearTimeout);ti=[];if(i>=seq.length){end();return}ix=i;const it=cur=seq[i],col=RAR[it.r][1],bx=q('#sgI');sh.style.setProperty('--tc',col);bx.hidden=true;bx.className='sgi r'+it.r;st=4;
+    const reveal=()=>{st=5;bx.hidden=false;q('.sgp').innerHTML=art(it);q('.sgr').textContent=RAR[it.r][0];bx.querySelector('.sgt b').textContent=it.txt;bx.querySelector('.sgt em').textContent=it.sub;void bx.offsetWidth;bx.classList.add('in');at(620,()=>{st=6;bx.classList.add('lit');snd('packHit',it.r);if(it.r==='L')burst(q('.pc'),cols)});at(it.r==='L'?4600:3400,()=>show(i+1))};
+    if(i===0)at(260,reveal);else{const ld=ladder(it.r);ld.forEach((h,n)=>at(n*300,()=>{sc&&sc.tint(h,.35+.2*n);snd('packStep',n)}));at(ld.length*300+120,()=>{sc&&sc.puff(col);sh.classList.remove('boom');void sh.offsetWidth;sh.classList.add('boom');at(200,reveal)})}};
+  const rip=()=>{if(st===1){if(!sc){st=3;end();return}st=2;q('#rpH').hidden=true;const ld=ladder(seq[0].r),gap=560;if(BG3)BG3.pulse(tc);sh.dataset.dur=((ld.length*gap+320)/1000).toFixed(2);sh.classList.add('tear');
+      ld.forEach((h,i)=>at(i*gap,()=>{sc.step(h,i,ld.length);snd('packStep',i)}));at(ld.length*gap,()=>sc.hold());at(ld.length*gap+320,()=>{sc.burst(RAR[seq[0].r][1]);sh.classList.add('boom');show(0)});return}
+    if(st===6)show(ix+1)};
+  q('#ripB').onclick=rip;q('#skp').onclick=end;q('#ripB').focus({preventScroll:true});
+  if(sc)sc.drop(()=>{if(st===0){st=1;snd('packSlam');q('#rpH').classList.add('on')}});else{st=1;end()}
+  q('#ovx').onclick=()=>{if(sc)sc.stop();ov.hidden=true;checkTrophies();if(done)done();else renderChests()};
 }
 
 
