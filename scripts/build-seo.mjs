@@ -78,8 +78,7 @@ function page({ url, title, desc, og, body, ld = [] }) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canon}"><meta property="og:image" content="${SITE}${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@playlongorshort"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}${og}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seo.css">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head><body>
@@ -284,7 +283,7 @@ if (!process.argv.includes('--no-images')) {
   const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   for (const j of ogJobs) {
     if (process.argv.includes('--new-images') && fs.existsSync(path.join(ROOT, j.file))) continue;
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body${j.home ? ' class="home"' : ''}>
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css.replace("ARCHIVO", fs.readFileSync(path.join(ROOT, "fonts/archivo.woff2")).toString("base64"))}</style></head><body${j.home ? ' class="home"' : ''}>
 <div class="brand">${LOGO}<span>Long <i>or</i> Short</span></div>
 <div class="txt"><p class="k">${esc(j.kicker)}</p><h1>${esc(j.title)}</h1><p class="s">${esc(j.sub)}</p></div>
 <div class="ch">${chartSVG(j.ch, { w: 560, h: 380 })}</div>

@@ -17,7 +17,7 @@ export function GET(request) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="Long or Short"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(`${site}/c/${x.m}/${seed}?${self}`)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@playlongorshort"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">
-<style>body{background:#0b1a14;color:#eef0e6;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#7dffb2}</style>
+<style>body{background:#0B0E12;color:#F2F4F7;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#8B85FF}</style>
 </head><body><p><a href="${esc(to)}">Take the challenge on Long or Short</a></p><script>location.replace(${JSON.stringify(to)})</script></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=86400' } });
 }
