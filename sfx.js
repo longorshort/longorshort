@@ -166,6 +166,7 @@ const SND={
   packSlam(t){thump(t,110,26,.8,1);noise(t,.5,{type:'lowpass',f:1400,f2:90,vol:.4,slide:1,rev:.5});noise(t,.05,{type:'highpass',f:3000,vol:.12})},
   packStep(t,i=0){thump(t,150+i*18,36,.45,.8);noise(t,.18,{type:'bandpass',f:900+i*500,q:1.4,vol:.2,rev:.4});tone(N(43+i*5),t,.5,{type:'sawtooth',vol:.06,lp:900+i*700,rev:.5})},
   packHit(t,r='C'){const k={C:0,U:1,R:2,L:3}[r]||0;thump(t,120,30,.6,.9);noise(t,.6,{type:'lowpass',f:5000,f2:200,vol:.2,slide:1,rev:.5});if(k)bell(N(74+k*4),t+.05,1.4,.06);if(k>1)brass(N(50+k*2),t+.02,.9,.05,{hold:.3})},
+  firework(t){thump(t,120,38,.35,.3);noise(t+.03,.5,{f:5200,f2:1400,q:.8,vol:.05,slide:.5,rev:.5});},
   jackpot(t){SND.chestOpen(t,'L')},
   rankUp(t){
     arp([67,71,74,79,83,86,91],t,.05,(f,tt,i)=>tone(f,tt,.18,{type:'square',vol:.04,lp:5000,rev:.35,pan:(i-3)*.15}));

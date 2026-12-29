@@ -1809,6 +1809,33 @@ function tlUp(){
 function tlOpen(){const t=tl(),c=t.ch.shift();if(!c){tlRefresh();return}saveP();openChest(TLCH[c],true,()=>{if(t.ch.length)tlOpen();else tlRefresh()})}
 function tlRefresh(){refreshAv();const on=id=>$('#'+id).classList.contains('on');if(on('play'))renderHome();else if(on('level'))renderLevel();else if(on('avatar'))renderAvatar();
   const e=$('#tlres');if(e&&TLR){const n=tlNow();TLR={from:tl().xp,to:tl().xp,parts:TLR.parts};e.classList.remove('up');e.style.setProperty('--c',tlCol(n.l));e.querySelector('.tl-b').outerHTML=tlB(n.l,58);e.querySelector('.xpbar i').style.width=n.into/n.need*100+'%';e.querySelector('.tl-rt .num').textContent=`${nf(n.need-n.into)} XP to level ${n.l+1}`}}
+/* fireworks behind the card and confetti in front of it, until the popup closes; tap the sky to launch one */
+const TLNEON=['#ff2bd6','#00e5ff','#cbff4d','#ffd23f','#9b5cff','#ff5a3c'];
+function tlCount(e,n){if(reduce||!e)return;const t0=performance.now(),f=t=>{const k=Math.max(0,Math.min(1,(t-t0-250)/900));e.textContent='+'+nf(Math.round(n*(1-(1-k)**3)));if(k<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function tlParty(sh,big){
+  if(reduce)return;
+  const low=window.GFX&&GFX.low,D=low?1:Math.min(2,devicePixelRatio||1),bc=sh.querySelector('.pc'),fc=sh.querySelector(".tl-cf"),b=bc.getContext('2d'),c=fc.getContext('2d'),R=Math.random,rk=[],sp=[],cf=[];let W=0,H=0,booms=0;
+  const size=()=>{W=sh.clientWidth;H=sh.clientHeight;for(const v of [bc,fc]){v.width=W*D;v.height=H*D}b.setTransform(D,0,0,D,0,0);c.setTransform(D,0,0,D,0,0)};size();
+  const rocket=(x,y)=>{const ty=y??H*(.1+R()*.32);rk.push({x:x??(R()<.5?R()*.3:.7+R()*.3)*W,y:H+10,ty,v:Math.sqrt(2*.16*(H+10-ty)),c:pick(TLNEON)})};
+  const boom=p=>{const n=low?34:76,ring=R()<.35,c2=pick(TLNEON),pw=2.6+R()*2+Math.min(W,1200)/600;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+R()*.1,v=ring?pw:pw*Math.sqrt(R());sp.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.011+R()*.012,c:i%3?p.c:c2,w:1.4+R()*1.6})}if(booms++<7&&window.SFX)SFX.play('firework')};
+  const pop=(x,dir,n)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+dir*(.25+R()*.55),v=12+R()*14*Math.min(1.25,H/800);cf.push({x,y:H*.98,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:5+R()*6,r:R()*6,vr:(R()-.5)*.3,f:R()*6,c:pick(TLNEON),k:i%3})}};
+  const cannons=()=>{const n=low?28:big?80:55;pop(0,1,n);pop(W,-1,n)};
+  cannons();for(let i=0;i<(big?4:3);i++)rocket();
+  const t0=performance.now();let last=t0,nx=t0+350,nc=t0+1600;
+  const onR=()=>size(),tap=e=>{if(!e.target.closest('.reveal'))rocket(e.clientX,Math.max(40,e.clientY))};addEventListener('resize',onR);sh.addEventListener('pointerdown',tap);
+  const f=now=>{
+    if(!sh.isConnected||sh.parentNode.hidden){removeEventListener('resize',onR);return}
+    const q=Math.min(3,(now-last)/16.7),age=now-t0,rush=age<(big?7000:4500);last=now;
+    if(now>nx&&age<40000){rocket();if(rush&&R()<.4)rocket();nx=now+(rush?320+R()*300:1300+R()*900)}
+    if(now>nc&&rush){cannons();nc=now+2200}
+    /* fade the last frame instead of clearing it, which leaves the light trails */
+    b.globalCompositeOperation='destination-out';b.globalAlpha=1;b.fillStyle=`rgba(0,0,0,${1-Math.pow(.84,q)})`;b.fillRect(0,0,W,H);b.globalCompositeOperation='lighter';b.lineCap='round';
+    for(let i=rk.length;i--;){const p=rk[i],y0=p.y;p.y-=p.v*q;p.v-=.16*q;b.globalAlpha=1;b.strokeStyle=p.c;b.lineWidth=3;b.beginPath();b.moveTo(p.x,y0);b.lineTo(p.x,p.y);b.stroke();if(p.v<1||p.y<=p.ty){boom(p);rk.splice(i,1)}}
+    for(let i=sp.length;i--;){const p=sp[i],x0=p.x,y0=p.y,dr=Math.pow(.972,q);p.x+=p.vx*q;p.y+=p.vy*q;p.vx*=dr;p.vy=p.vy*dr+.045*q;p.l-=p.d*q;if(p.l<=0){sp.splice(i,1);continue}b.globalAlpha=p.l<.35&&R()<.4?.15:Math.min(1,p.l*1.4);b.strokeStyle=p.l>.86?'#fff':p.c;b.lineWidth=p.w;b.beginPath();b.moveTo(x0,y0);b.lineTo(p.x,p.y);b.stroke()}
+    c.clearRect(0,0,W,H);for(let i=cf.length;i--;){const p=cf[i],dr=Math.pow(.975,q);p.vx*=dr;p.vy=Math.min(3.2,p.vy*dr+.3*q);p.f+=.09*q;p.x+=(p.vx+Math.sin(p.f)*.8)*q;p.y+=p.vy*q;p.r+=p.vr*q;if(p.y>H+20&&p.vy>0){cf.splice(i,1);continue}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.scale(1,Math.cos(p.f*2.2));c.fillStyle=p.c;if(p.k===2){c.beginPath();c.arc(0,0,p.s*.45,0,7);c.fill()}else c.fillRect(-p.s/2,-p.s*(p.k?.9:.3),p.s,p.s*(p.k?1.8:.6));c.restore()}
+    requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+}
 function tlShow(){
   const t=tl(),from=t.seen,to=tlNow().l,ov=$('#ov'),mig=t.mig,rw={b:0,items:[],titles:[],ch:[],pu:{}};
   for(let l=from+1;l<=to;l++){const r=tlRw(l);rw.b+=r.b;rw.items.push(...r.items);if(r.title)rw.titles.push(r.title);if(r.chest)rw.ch.push(r.chest);for(const k in r.pu||{})rw.pu[k]=(rw.pu[k]||0)+r.pu[k]}
@@ -1817,14 +1844,13 @@ function tlShow(){
   const cc={};for(const c of rw.ch)cc[c]=(cc[c]||0)+1;for(const c in cc)li.push([c==='tt'?'L':'R',tlPv({chest:c}),`<b>${cc[c]>1?cc[c]+' × ':''}${TLCH[c].name}</b><span>Opens next</span>`]);
   for(const x of rw.titles)li.push(['U','',`<b>Title: ${esc(x)}</b><span>Show it off from your Stats tab</span>`]);
   if(Object.keys(rw.pu).length)li.push(['C','',`<b>Power-ups</b><span>${rwTxt({pu:rw.pu})}</span>`]);
-  li.push(['C','',`<b>+${nf(rw.b)} t-bits</b><span>Added to your balance</span>`]);
-  const nl=tlNext(to),n=tlNow();ov.hidden=false;
+  const nl=tlNext(to),n=tlNow(),nm=tlM(nl);ov.hidden=false;
   ov.innerHTML=`<div class="show tl-show" style="--tc:${tc};--bd:${ms}ms"><div class="rays"></div><div class="glow"></div><canvas class="pc"></canvas><div class="flash"></div><div class="stage"><div class="tl-big">${tlB(from,150)}</div><p class="hint">${mig?'Adding up your past games…':'Level up…'}</p></div>
-  <div class="reveal" hidden><div class="tl-big">${tlB(to,128)}</div><h2 class="rh">${mig?`You're level ${to}`:to-from>1?`Level ${to}!`:'Level up!'}</h2><p>${mig?'Trader Level is new, and every game you already played counts.':`You're now a level ${to} trader.`}</p><ul class="loot">${li.map(([r,p,h],i)=>`<li class="${r}" style="--d:${.2+Math.min(i,8)*.18}s;--rc:${RAR[r][1]}">${p}<div>${h}</div></li>`).join('')}</ul><p class="st" style="color:#c9c9d6">${nf(n.need-n.into)} XP to level ${to+1}. ${esc(tlName(tlM(nl)))} unlocks at level ${nl}.</p><div class="btns" style="justify-content:center"><button class="primary" id="tlok">${rw.ch.length?'Open pack':'Collect'}</button>${rw.items.length?`<button class="ghost" id="tlwear" style="color:#fff">Wear it now</button>`:''}</div></div></div>`;
+  <div class="reveal tl-neon" hidden><div class="tl-in"><div class="tl-big tl-halo"><i></i><i></i>${tlB(to,128)}</div><h2 class="rh">${mig?`You're level ${to}`:to-from>1?`Level ${to}!`:'Level up!'}</h2><p>${mig?'Trader Level is new, and every game you already played counts.':`You're now a level ${to} trader.`}</p><div class="tl-bits">${COIN}<b class="num" id="tlbits">+${nf(rw.b)}</b><span>t-bits added</span></div><ul class="loot"${li.length?'':' hidden'}>${li.map(([r,p,h],i)=>`<li class="${r}" style="--d:${.35+Math.min(i,8)*.16}s;--rc:${RAR[r][1]}">${p}<div>${h}</div></li>`).join('')}</ul><div class="tl-up2">${tlPv(nm)}<div><span class="kick">Next unlock · level ${nl}</span><b>${esc(tlName(nm))}</b>${tlBar(n,'sm')}<span class="num">${nf(n.need-n.into)} XP to level ${to+1}</span></div></div><div class="btns" style="justify-content:center"><button class="primary" id="tlok">${rw.ch.length?'Open pack':'Collect'}</button>${rw.items.length?`<button class="ghost" id="tlwear" style="color:#fff">Wear it now</button>`:''}</div></div></div><canvas class="tl-cf"></canvas></div>`;
   const sh=ov.querySelector('.show');let popped=false;
   const pop=()=>{if(popped)return;popped=true;clearTimeout(T);
     t.seen=to;t.mig=0;t.ch.push(...rw.ch);for(const id of rw.items)grant(APM[id]);for(const x of rw.titles)if(!P.titles.includes(x))P.titles.push(x);for(const k in rw.pu)addPU(k,rw.pu[k]);P.s.earned+=rw.b;saveP();setBits(rw.b);
-    sh.style.cursor='default';sh.classList.add('hot','boom');burst(sh.querySelector('.pc'),big?['#ffb020','#ff2bd6','#00e5ff','#7dffb2','#fff','#ffe14d']:[tc,'#fff','#ffe14d']);ov.querySelector('.stage').hidden=true;ov.querySelector('.reveal').hidden=false;if(BG3)BG3.pulse(tc);
+    sh.style.cursor='default';sh.classList.add('hot','boom');ov.querySelector('.stage').hidden=true;ov.querySelector('.reveal').hidden=false;tlParty(sh,big);tlCount($('#tlbits'),rw.b);if(BG3)BG3.pulse(tc);
     const end=()=>{ov.hidden=true;checkTrophies();if(tl().ch.length)tlOpen();else tlRefresh()};$('#tlok').onclick=end;const w=$('#tlwear');if(w)w.onclick=()=>{const L=myLook();for(const id of rw.items)L[APM[id].slot]=id;P.av=L;saveP();refreshAv();end()};$('#tlok').focus()};
   const T=setTimeout(pop,ms);sh.addEventListener('click',()=>{if(!popped)pop()});
   requestAnimationFrame(()=>sh.classList.add('build'));setTimeout(()=>sh.classList.add('hot'),ms*.5);
