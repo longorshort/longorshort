@@ -1316,7 +1316,7 @@ function botMatchmake(k,cb,v){
 function spark(h){if(!h||h.length<2)return '';const mn=Math.min(...h),mx=Math.max(...h),w=160,hh=36,pts=h.map((v,i)=>`${(i/(h.length-1)*w).toFixed(1)},${(hh-(v-mn)/((mx-mn)||1)*hh).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="-2 -2 ${w+4} ${hh+4}" width="${w}" height="${hh}"><polyline points="${pts}" fill="none" stroke="var(--bone)" stroke-width="2"/></svg>`}
 
 /* ---------- buy t-bits ---------- */
-const PACKS=[{bits:5000,usd:'7.99'},{bits:10000,usd:'14.99'},{bits:25000,usd:'29.99'},{bits:100000,usd:'109.99'}];
+const PACKS=[{bits:10000,usd:'2.99'},{bits:25000,usd:'5.99'},{bits:50000,usd:'9.99'},{bits:100000,usd:'17.99'}];
 const stack=n=>{const c=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0-15 13-7.500v15L0 15-13 7.500v-15z" fill="#a4e02a"/><path d="M0-15 13-7.500 0 0-13-7.500z" fill="#e4ff8f"/><path d="M-13-7.500 0 0v15L-13 7.500z" fill="#cbff4d"/><path d="M0-15 13-7.500v15L0 15-13 7.500v-15zM-13-7.500 0 0 13-7.500M0 0v15" fill="none" stroke="#0d1206" stroke-width="1.200" stroke-linejoin="round"/><path d="M-10.500-1.800-2.500 2.800v3.200l-2.500-1.450v5.600l-3-1.750V2.850l-2.500-1.450z" fill="#0d1206"/></g>`,r=n<=3?[1]:n<=6?[2,1]:n<=9?[3,2,1]:[4,3,2,1];
   return `<svg viewBox="0 0 120 ${n<=3?60:90}" width="120" height="90" aria-hidden="true">${r.map((q,l)=>Array.from({length:q},(_,i)=>c(60+(i-(q-1)/2)*27,(n<=3?42:72)-l*18)).join('')).join('')}</svg>`};
 function renderPacks(){
@@ -2248,9 +2248,9 @@ function ownerFill(sku,id){const m=/^grant:(\d+)$/.exec(sku||'');if(!m)return nu
 function renderAcct(){const b=$('#acct');if(!b)return;if(!SB){b.hidden=true;return}b.hidden=false;b.classList.toggle('in',!!USER);b.parentNode.classList.toggle('me',!!USER);b.title=USER?'Your account: '+(USER.email||''):'';b.setAttribute('aria-label',USER?'Your account':'Sign in');b.innerHTML=USER?`<b>${esc(P.name)}</b><small>${window.LOS_OWNER?'Owner':'Level '+tlNow().l}</small>`:'Sign in'}
 
 /* real-money purchases: the server sets the price; the webhook records the sale; we add it here */
-const SKU={packs:['bits5k','bits10k','bits25k','bits100k']};
+const SKU={packs:['bits10k','bits25k','bits50k','bits100k']};
 const FULFILL={
-  bits5k:()=>addBits(5000),bits10k:()=>addBits(10000),bits25k:()=>addBits(25000),bits100k:()=>addBits(100000),
+  bits5k:()=>addBits(5000),bits10k:()=>addBits(10000),bits25k:()=>addBits(25000),bits50k:()=>addBits(50000),bits100k:()=>addBits(100000),
   starter:()=>{P.starter=1;setBits(STARTER.bits);P.s.bought=(P.s.bought||0)+STARTER.bits;grant(APM[STARTER.item]);saveP();toast(`<div><b>Starter Pack unlocked</b><span>+${nf(STARTER.bits)} t-bits and the ${esc(APM[STARTER.item].name)}</span></div>`)},
   games10:()=>{P.adfree=(P.adfree||0)+10;saveP();toast(`<div><b>10 games added</b><span>You have ${xg(P.adfree)}</span></div>`)},
   adfree10:()=>FULFILL.games10(),
