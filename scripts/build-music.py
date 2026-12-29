@@ -104,5 +104,5 @@ def fin(x,peak):
 out=sys.argv[1] if len(sys.argv)>1 else 'music';H=SR//2
 for nme,x in(('menu',fin(menu,.8)),('match',fin(match,.7))):
     y=np.concatenate([x[:,-H:],x,x[:,:H]],1);p=(np.clip(y.T,-1,1)*32767).astype('<i2').tobytes()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','96k',f'{out}/{nme}.mp3'],input=p,check=True)
-    print(nme,'loop',N/SR,'s rms',round(float(np.sqrt((x**2).mean())),3),os.path.getsize(f'{out}/{nme}.mp3'))
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','96k',f'{out}/lofi-{nme}.mp3'],input=p,check=True)
+    print(nme,'loop',N/SR,'s rms',round(float(np.sqrt((x**2).mean())),3),os.path.getsize(f'{out}/lofi-{nme}.mp3'))
