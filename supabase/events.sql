@@ -2,7 +2,7 @@
 -- The game inserts one row per daily visit, 18+ question, started game, finished game and paywall view. Players can write, nobody can read through the API.
 create table if not exists public.events (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('visit','age','start','game','paywall')),
+  kind text not null check (kind in ('visit','age','start','game','paywall','import')),
   mode text check (char_length(mode) <= 24),
   anon_id text check (char_length(anon_id) <= 64),
   user_id uuid references auth.users on delete set null,
