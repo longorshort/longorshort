@@ -89,7 +89,7 @@
 <div class="ov" id="ov" hidden></div><div class="toast" id="toast" role="status"></div>
 
 <script src="/api/config"></script><script src="supabase.js"></script>
-<script src="three.min.js"></script><script src="avatar3d.js"></script><script src="emotes.js"></script>
+<script src="three.min.js"></script><script src="avatar-head.js"></script><script src="avatar3d.js"></script><script src="emotes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -883,7 +883,7 @@ const APM=Object.fromEntries(AP.map(a=>[a.id,a]));
 const wearIt=it=>{if(it.slot==='emote')return;P.av=Object.assign(myLook(),{[it.slot]:it.id});saveP();refreshAv()};
 const TITLE_R={C:['Rookie Trader','Paper Hands','Coffee Trader','Lunch Break Scalper'],U:['Trend Rider','Dip Buyer','Tape Reader','Night Owl'],R:['Chart Whisperer','Iron Hands','Candle Sage','Market Maker'],L:['Wolf of the Tape','Oracle','Whale','The Closer']};
 const SKIN=['#f4d3b5','#e7b48f','#c68a5d','#a5683f','#7a4a2b','#4f2f1c'],HAIRC=['#1c1410','#4a2c1a','#8a5a2b','#d8b25a','#b5392f','#e8e4dc','#5b6cff'],BGC=['#2a6f4f','#1f3b73','#6b2d5c','#7a4a12','#2d2d34','#0e6e78','#8a2f2f','#4b3a8f'];
-const HAIRS=['short','buzz','long','curly','bun','mohawk','bald'],FACES=['smile','grin','cool','smirk'];
+const HAIRS=['short','buzz','long','curly','bun','mohawk','bald'],FACES=['smile','grin','cool','smirk'],SHAPES=['1','2','3','4','5','6','7'];
 const AV0={skin:'#c68a5d',hair:'short',hairC:'#1c1410',face:'smile',bg:'#1f3b73',hat:'',eyes:'',top:'',neck:'',bot:'',shoes:'',bgi:'',frame:'',frameC:'#3A4552'};
 const inv=()=>store.get('inv',[]);
 let avN=0;
@@ -955,7 +955,7 @@ const CAMS=['hat','eyes','top','neck','bot','shoes','bgi'];
 const itemPic=(L,slot,id,sz=130)=>`<div class="apv${slot==='bgi'?' bd':''}">${avatar(Object.assign({},L,{[slot]:id},slot==='bgi'?{}:{bgi:'',bg:{C:'#56616f',U:'#1f7a59',R:'#2561a8',L:'#a87420'}[(APM[id]||{}).r]||L.bg}),sz,CAMS.includes(slot)?slot:'full')}</div>`;
 const myLook=()=>Object.assign({},AV0,P.av||{});
 function refreshAv(){$('#meAv').innerHTML=ringAv(myLook(),34)+tlB(tlNow().l,24)}
-function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&!a.lvl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
+function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),shape:pk(SHAPES),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&!a.lvl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
 
 /* ---------- avatar frames ---------- */
 const FRC=['#3A4552','#efe9da','#22c06e','#ef4d45','#4ea3ff','#ffb020','#b04aff','#ff5fa8','#111111','#ffffff'];
@@ -1054,7 +1054,7 @@ function renderAvatar(keep){
   const tx=(key,vals,kind)=>`<div class="opt"><span>${kind}</span><div class="sws">${vals.map(v=>`<button class="tx${L[key]===v?' on':''}" data-k="${key}" data-v="${v}">${cap(v)}</button>`).join('')}</div></div>`;
   const tabs=[['look','Face and hair'],...Object.entries(SLOTS)];
   const pic=(sl,a)=>sl==='name'?`<span style="font-size:17px">${nameH(P.name.slice(0,9),{name:a.id})}</span>`:sl==='frame'?framed(avatar(L,64,'head'),{frame:a.id}):avatar(Object.assign({},L,{[sl]:a.id},sl==='bgi'?{}:{bgi:''}),110,CAMS.includes(sl)?sl:'full');
-  const body=avTab==='look'?`${sw('skin',SKIN,'Skin')}${tx('hair',HAIRS,'Hair')}${sw('hairC',HAIRC,'Hair color')}${tx('face',FACES,'Face')}${sw('bg',BGC,'Background')}${sw('frameC',FRC,'Frame color')}`:(()=>{const own=AP.filter(a=>a.slot===avTab&&iv.includes(a.id)).sort((a,b)=>RORD.indexOf(b.r)-RORD.indexOf(a.r));return `<div class="gr"><button class="gi none${L[avTab]?'':' on'}" data-k="${avTab}" data-v=""><span class="gp2">✕</span><em>None</em></button>${own.map(a=>`<button class="gi${L[avTab]===a.id?' on':''}" style="--rc:${RAR[a.r][1]}" data-k="${avTab}" data-v="${a.id}"><span class="gp2">${pic(avTab,a)}</span><em>${a.name}</em></button>`).join('')}</div><div class="btns"><button class="ghost" data-shopslot="${avTab}">${own.length?'More':'Find'} ${SLOTS[avTab].toLowerCase()} in the shop</button></div>`})();
+  const body=avTab==='look'?`${sw('skin',SKIN,'Skin')}${tx('shape',SHAPES,'Face shape')}${tx('hair',HAIRS,'Hair')}${sw('hairC',HAIRC,'Hair color')}${tx('face',FACES,'Expression')}${sw('bg',BGC,'Background')}${sw('frameC',FRC,'Frame color')}`:(()=>{const own=AP.filter(a=>a.slot===avTab&&iv.includes(a.id)).sort((a,b)=>RORD.indexOf(b.r)-RORD.indexOf(a.r));return `<div class="gr"><button class="gi none${L[avTab]?'':' on'}" data-k="${avTab}" data-v=""><span class="gp2">✕</span><em>None</em></button>${own.map(a=>`<button class="gi${L[avTab]===a.id?' on':''}" style="--rc:${RAR[a.r][1]}" data-k="${avTab}" data-v="${a.id}"><span class="gp2">${pic(avTab,a)}</span><em>${a.name}</em></button>`).join('')}</div><div class="btns"><button class="ghost" data-shopslot="${avTab}">${own.length?'More':'Find'} ${SLOTS[avTab].toLowerCase()} in the shop</button></div>`})();
   const opts=`<div class="avct">${tabs.map(([k,l])=>`<button data-avt="${k}" class="${k===avTab?'on':''}">${l}</button>`).join('')}</div>${body}`,nm=`${nameH(P.name,L)}${P.title?`<span class="st">${esc(P.title)}</span>`:''}${tlB(tlNow().l,34)}${badge(rt('versus'))}`;
   if(live){const y=$('.avct').scrollLeft;$('#avOpts').innerHTML=opts;$('.avct').scrollLeft=y;$('#avNm').innerHTML=nm;const f=$('#avFr .fr'),t=document.createElement('div');t.innerHTML=framed('',L);const n=t.firstElementChild;f.className=n.className;f.setAttribute('style',n.getAttribute('style'));[...f.children].forEach((c,i)=>{if(i)c.remove()});[...n.children].slice(1).forEach(c=>f.append(c));AV3.mountLive($('#av3'),L);return}
   $('#avBox').innerHTML=`<h1 class="pt">Your avatar</h1>
@@ -1363,7 +1363,7 @@ function usePU(k){
 $('#pubar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pushop){shopTab='pu';go('shop');return}usePU(b.dataset.use)});
 function renderPU(){
   const bal=store.get('bits',0);
-  return `<p class="lead">Power-ups work in every chart mode except the Daily Challenge. Use each one once per chart. Keys: Z, P and F.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st">You have <b>${puN(k)}</b></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}>${n===5?'5 for ':''}${COIN}${nf(c)}</button>`}).join('')}</div></div></div>`).join('')}</div>`;
+  return `<p class="lead">Power-ups work in every chart mode except the Daily Challenge. Use each one once per chart. Keys: Z, P and F.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st">You have <b>${puN(k)}</b></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}><span>${n===5?'Buy 5':'Buy 1'}</span><i>${COIN}${nf(c)}</i></button>`}).join('')}</div></div></div>`).join('')}</div>`;
 }
 function buyPU(s){const [k,n,c]=s.split(':');if(store.get('bits',0)<+c)return;setBits(-c);P.s.spent+=+c;addPU(k,+n);toast(`<div><b>+${n} ${PU[k].n}</b><span>You have ${puN(k)} now</span></div>`);renderShop()}
 

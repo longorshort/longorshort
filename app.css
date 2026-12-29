@@ -365,3 +365,10 @@ body.playing .toast{top:calc(var(--head) + 104px)}
 @media(max-width:520px){.logo .lt{display:none}}
 @media(max-width:760px) and (max-height:700px){.gwrap .act button,.gwrap .mini .act button{height:66px!important}}
 @media(max-width:760px){.rbx .stats>div:last-child:nth-child(odd),.pf~.stats>div:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ---------- power-ups: every price sits inside its own row ---------- */
+.cards.pus{grid-template-columns:repeat(3,minmax(0,1fr))}.puc{min-width:0}.puic{height:150px!important}
+.pubuy{grid-template-columns:1fr!important}.pubuy button{justify-content:space-between;gap:8px;min-width:0;width:100%;padding:0 14px;overflow:hidden}.pubuy button i{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-variant-numeric:tabular-nums}.pubuy .coin{flex:none;width:17px;height:17px}
+.shop .lead+.cards{margin-top:16px}
+@media(min-width:761px){.stabs{flex-wrap:wrap;overflow:visible}.stabs button{height:42px;padding:0 12px}}
+@media(max-width:760px){.cards.pus{grid-template-columns:1fr!important}.puc{display:grid;grid-template-columns:108px 1fr}.puc .puic{height:100%!important;min-height:150px}.puic svg{width:48px;height:48px}}
