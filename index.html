@@ -20,10 +20,18 @@
 <nav class="subs" id="subs" aria-label="Section" hidden></nav>
 
 <section class="screen on" id="home">
-<div class="rhero"><div><h1>Trade real charts, candle by candle.</h1><p>Replay real price history one candle at a time. Pick your entry, size it, set the stop and the target, and manage the trade. Then see how you really did.</p><div class="cta"><button class="mega" id="qp">Start trading</button><button class="ghost" id="qi">Import your own chart</button></div></div><div class="rv0"><canvas id="rhv" role="img" aria-label="A trade playing out on a real chart, with its stop and target"></canvas></div></div>
-<div class="hero"><div class="fig"><div class="cvw"><canvas id="demo" role="img" aria-label="A real price chart with the next 20 candles hidden"></canvas></div><div class="act"><button class="long" id="hL"><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l9 10h-5.500v8h-7v-8H2z" fill="currentColor"/></svg>LONG</span><small>It closes higher</small></button><button class="short" id="hS"><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20L2 10h5.500V2h7v8H20z" fill="currentColor"/></svg>SHORT</span><small>It closes lower</small></button></div></div>
+<div class="hh"><div class="hhc"><h1>Same chart. Same clock. <span class="foiltx">Best trader wins.</span></h1><p>Trade real price history live against other people. Everyone starts with $100,000 and sees the same candles at the same second.</p><div class="cta"><button class="mega" id="hC">Compete</button><button class="ghost" id="qp">Practice in Replay</button></div></div>
+<div class="hhv"><div class="hhw"><canvas id="rhv" role="img" aria-label="A trade playing out on a real chart, with its stop and target"></canvas></div><div class="hhr"><b>Two accounts, one chart</b><canvas id="hRace" role="img" aria-label="Two account values racing on the same chart"></canvas></div></div></div>
+<div class="hbn">
+<button class="b1" data-ar="ko"><i id="hBrk" aria-hidden="true"></i><span class="arcc"><span class="tagl">8 traders</span><strong>Knockout</strong><span class="t">Half the table goes home at every cut. Last one trading takes 2,500 t-bits.</span></span></button>
+<button class="b2 foil" data-ar="day"><span class="arcc"><span class="tagl foiltx">Daily Tournament</span><strong>One chart. One try.</strong><span class="t">Everybody gets the same 240 candles today.</span><span class="hpz"><span><b class="num">5,000</b>1st</span><span><b class="num">2,500</b>2nd</span><span><b class="num">1,500</b>3rd</span></span></span></button>
+<button class="b3" id="hPk"><span class="hpk"><img src="/packs/g-whole.webp" alt="" loading="lazy"><img src="/packs/tt-whole.webp" alt="" loading="lazy"></span><span class="arcc"><strong>Rip a pack</strong><span class="t">Frames, rings, gear and themes.</span></span></button>
+<div class="b4"><div class="hero"><div class="fig"><div class="cvw"><canvas id="demo" role="img" aria-label="A real price chart with the next 20 candles hidden"></canvas></div><div class="act"><button class="long" id="hL"><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l9 10h-5.500v8h-7v-8H2z" fill="currentColor"/></svg>LONG</span><small>It closes higher</small></button><button class="short" id="hS"><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20L2 10h5.500V2h7v8H20z" fill="currentColor"/></svg>SHORT</span><small>It closes lower</small></button></div></div>
 <div class="copy"><h2>Only got a minute? Long or Short.</h2><p>One hidden chart, one call. The quick games are built for speed, streaks and beating other traders.</p><div class="cta"><button class="ghost" id="qg">See the quick games</button><button class="ghost" id="qh">How it works</button></div></div>
 <div class="strip" id="demoTag"><span class="st">Loading a real chart…</span></div></div>
+</div>
+<div class="b5"><span class="dkm" aria-hidden="true"><canvas id="hD1"></canvas><canvas id="hD2"></canvas></span><span class="arcc"><strong>Your TradingView setup, in every game</strong><span class="t">Split screens, timeframes, colors and indicators. Set it once and it stays.</span><span class="btns"><button class="primary" id="hDk">Build my setup</button><button class="ghost" id="qi">Import a chart</button></span></span></div>
+</div>
 <div class="feat" id="feat">
 <button class="fm" data-mode="classic" id="fmA"><span class="v" id="fv1"></span><h3>Solo</h3><p>Test your own market intuition. Ten charts, 100 points for each right call and up to 100 more for speed.</p><span class="ghost">Play solo</span></button>
 <button class="fm" data-mode="h2h" id="fmB"><span class="v"><canvas id="fv2"></canvas></span><h3>Head-to-head</h3><p>Challenge another trader. You both see the same ten charts, and the higher score wins.</p><span class="ghost">Find a match</span></button>
@@ -291,7 +299,7 @@ const MORD={Solo:['classic','flash','strikes','trial'],Versus:['royale','race','
 function renderHome(){
   $('#groups').innerHTML=homeTop()+freeBar()+Object.keys(MORD).map(g=>`<div class="group g-${g}"><h2>${g}</h2><div class="cards">${MORD[g].map(playCard).join('')}</div></div>${g==='Solo'?cupCard():''}`).join('')+adSlot();
 }
-$('#qp').onclick=()=>go('replay');$('#qg').onclick=()=>toMenu();$('#qi').onclick=()=>{window.LOS_RP&&window.LOS_RP.open('own');show('replay')};$('#qh').onclick=()=>$('#how').scrollIntoView({behavior:reduce?'auto':'smooth'});
+$('#hC').onclick=()=>go('arena');document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>go('arena'));$('#hDk').onclick=()=>window.LOS_DESK&&window.LOS_DESK.open();$('#hPk').onclick=()=>go('chests');$('#qp').onclick=()=>go('replay');$('#qg').onclick=()=>toMenu();$('#qi').onclick=()=>{window.LOS_RP&&window.LOS_RP.open('own');show('replay')};$('#qh').onclick=()=>$('#how').scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('click',e=>{const b=e.target.closest('#groups [data-mode],#feat [data-mode]');if(b)ready(b.dataset.mode)});
 
 /* the sheet between picking a mode and the clock: nothing is timed until Start is pressed */
@@ -353,7 +361,7 @@ function landStatic(){
   $('#fv3').innerHTML=`<svg viewBox="0 0 400 200" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${Array.from({length:100},(_,i)=>{const me=i===47,o=me?1:(i*7919%17)<5?.95:(i*104729%11)<3?.45:.1;return `<rect x="${(i%20)*20+1}" y="${Math.floor(i/20)*40+3}" width="17" height="33" rx="2" fill="${me?'var(--bone)':'var(--ink)'}" opacity="${o}"/>`}).join('')}</svg>`;
   for(const [i,k] of [['#fmA','classic'],['#fmB','h2h'],['#qr','royale']])$(i).style.setProperty('--mc',MCOL[k]);
 }
-function demoLoop(){if(!$('#home').classList.contains('on'))return;if(window.LOS_RP)window.LOS_RP.demo($('#rhv'));if(!demo.v)heroNew();else drawChart(demo.cv,demo.v);landArt()}
+function demoLoop(){if(!$('#home').classList.contains('on'))return;if(window.LOS_RP)window.LOS_RP.demo($('#rhv'));if(window.LOS_AR)window.LOS_AR.front();if(!demo.v)heroNew();else drawChart(demo.cv,demo.v);landArt()}
 
 /* ---------- screens ---------- */
 let G=null,TICK=0;
@@ -782,7 +790,7 @@ function renderTrophies(){
 }
 
 /* ---------- stats tab ---------- */
-const MN=k=>k==='replay'?'Replay':MODES[k]?MODES[k].name:k;
+const MN=k=>k==='replay'?'Replay':k==='arena'?'Compete':MODES[k]?MODES[k].name:k;
 function renderStats(){
   const s=P.s,hr=s.calls?Math.round(s.right/s.calls*100)+'%':'—',gp=Object.values(s.games).reduce((a,b)=>a+b,0),wins=Object.values(s.wins).reduce((a,b)=>a+b,0);
   const tk=Object.entries(s.tick).filter(([,v])=>v[1]>=3).map(([k,v])=>[k,v[0]/v[1],v[1]]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
@@ -794,7 +802,7 @@ function renderStats(){
   $('#stBox').innerHTML=`<div class="g-st"><aside><div class="pfc" style="${haloCss(pl.halo)}"><div class="pfa">${ringAv(pl,190)}${tlB(tlNow().l,46)}</div><h1>${nameH(P.name,pl)} ${flagH(pl,22)}</h1><p class="st">${P.title?esc(P.title):'No title yet'}</p>${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}${kd.length?`<div class="tags">${kd.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
   <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
   <h2>Ratings</h2><div class="ladder">${RANKS.map(x=>`<div class="${x===RANKS.find(y=>y[1]===vk.n)?'now':vr>=x[0]?'hit':''}">${x[1]}<br><span class="num">${nf(x[0])}</span></div>`).join('')}</div><div class="stats">${Object.keys(RT_NAME).map(c=>`<div class="stat"><span>${RT_NAME[c]}${prov(c)?' (provisional)':''}</span><b>${rt(c)}</b> ${badge(rt(c))}${spark(P.rtH[c])}<span>${P.rtN[c]||0} rated games</span></div>`).join('')}</div><h2 style="margin:24px 0 10px">Career</h2><div class="stats">${cards.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
-  <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['replay',...Object.keys(MODES)].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','duel','flashvs','royale','party'].includes(k)?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['arena','replay',...Object.keys(MODES)].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','duel','flashvs','royale','party'].includes(k)||k==='arena'?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
   <div><h2>Your best and worst stocks</h2>${tk.length?`<table><thead><tr><th>Stock</th><th class="r">Calls</th><th class="r">Hit rate</th></tr></thead><tbody>${[...tk.slice(0,4),...(tk.length>8?tk.slice(-4):tk.slice(4,8))].map(([k,r,n])=>`<tr><td>${esc(k)} <span class="st">${esc(nm(k))}</span></td><td class="r num">${n}</td><td class="r num ${r>=.5?'up':'dn'}">${Math.round(r*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="st">Make 3 or more calls on a stock to see it here.</p>'}</div></div>
   <h2 style="margin-top:28px">Recent games</h2>${P.recent.length?`<table><thead><tr><th>Mode</th><th>Result</th><th class="r">T-bits</th><th class="r">When</th></tr></thead><tbody>${P.recent.map(r=>`<tr><td>${MN(r.k)}</td><td>${esc(r.t)}</td><td class="r num">+${nf(r.e)}</td><td class="r st">${new Date(r.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td></tr>`).join('')}</tbody></table>`:'<p class="st">No games yet. Pick a mode to get started.</p>'}</div></div>`;$('#pfE').onclick=profDlg;
   document.querySelector('[data-tab2]').onclick=()=>go('avatar');if($('#getsub'))$('#getsub').onclick=()=>paywall(null);
@@ -1668,7 +1676,10 @@ function postGame(m,pr){
 function replayDone(o){
   qEvent('games',1);const xp=100+o.right*20+(o.pass?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.right?[[`${o.right} winning trade${o.right===1?'':'s'}`,o.right*20]]:[]),...(o.pass?[['Passed',150]]:[])]};clanAdd(o.right*10+(o.pass?50:0)+20);
   const boost=o.earn>0&&P.boost>0,e=boost?o.earn*2:o.earn;if(boost)P.boost--;if(e)setBits(e);if(o.pass)P.s.wins.replay=(P.s.wins.replay||0)+1;recGame('replay',{},o.title,e);return {xp,boost}}
-window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone};
+/* a finished Compete match: XP, t-bits and the record used for rings */
+function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
+  const boost=o.earn>0&&P.boost>0,e=boost?o.earn*2:o.earn;if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
+window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
 /* ---------- Trader Level: permanent, never resets, never sold ----------
@@ -2635,5 +2646,5 @@ addEventListener('hashchange',()=>{if(DATA){mpHash();linkHash()}cupHash()});cupH
 document.fonts&&document.fonts.ready.then(()=>{if(demo.v)drawChart(demo.cv,demo.v)});
 }
 </script>
-<script src="replay-core.js"></script><script src="replay.js"></script>
+<script src="/replay-core.js"></script><script src="/arena-core.js"></script><script src="/replay.js"></script><script src="/arena.js"></script>
 </body></html>

@@ -5,7 +5,8 @@
   ],
   "functions": {
     "api/og.js": { "includeFiles": "{lib/fonts/**,logo.svg}" },
-    "api/cup.js": { "includeFiles": "data.json" }
+    "api/cup.js": { "includeFiles": "data.json" },
+    "api/arena.js": { "includeFiles": "intraday/*-5m-*.json" }
   },
   "headers": [
     { "source": "/data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },

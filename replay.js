@@ -114,11 +114,18 @@ window.LOS_DESK={get d(){return DESK},look,IND:RC.IND};
 let TK=Object.assign({risk:'pct',val:1,sl:true,slx:2,tp:true,tpx:2},store.get('rptk',{}));
 function loadLib(){return window.LightweightCharts?Promise.resolve():loadLib.p||(loadLib.p=new Promise((y,n)=>{const s=document.createElement('script');s.src='lightweight-charts.js';s.onload=y;s.onerror=()=>{loadLib.p=null;n()};document.head.append(s)}))}
 async function begin(o){
-  if(!B.gate('replay',()=>begin(o)))return;try{await loadLib()}catch(e){B.toast('<div><b>The chart didn\'t load</b><span>Check your connection and try again</span></div>');return}
-  end();P.started=(P.started||0)+1;B.useFree();B.saveP();if(window.losTrack)window.losTrack('start','replay');
+  if(!o.free&&!B.gate('replay',()=>begin(o)))return;try{await loadLib()}catch(e){B.toast('<div><b>The chart didn\'t load</b><span>Check your connection and try again</span></div>');return}
+  end();P.started=(P.started||0)+1;if(!o.free)B.useFree();B.saveP();if(window.losTrack)window.losTrack('start','replay');
   const a=new RC.Account({cash:o.cash,lev:o.lev,pv:o.pv,inv:o.inv,floor:o.floor});
   S=Object.assign({i:o.at,a,panes:[],dr:[],tool:'cur',sp:store.get('rpsp',1),run:false,snap:[],type:'market',btab:'pos',iid:99,dec:decs(o.bars),plots:[]},o);if(o.mode!=='own'&&o.base>=1440&&o.bars[0].c>=2&&!/USD/.test(o.name+(o.sym||'')))S.dec=2;S.end=o.mode==='challenge'?o.bars.length:o.bars.length;S.n0=S.i;
-  B.show('replay');document.body.classList.add('rpon','playing');layout();openPanes();paintAll();window.scrollTo(0,0);hint()}
+  B.show('replay');document.body.classList.add('rpon','playing');layout();openPanes();paintAll();window.scrollTo(0,0);if(o.mode==='arena')arenaOn();else hint()}
+/* Compete: the clock runs by itself, the same for everyone, and every order is written down so the server can replay it */
+function arenaOn(){
+  const s=S,a=s.a;s.log=[];s.step=0;for(const [k,f] of [['market',(r,x)=>r.err||s.log.push([s.i,'m',x[0],x[1],(x[4]||{}).sl||0,(x[4]||{}).tp||0])],['place',(r,x)=>r.err||s.log.push([s.i,x[0]==='limit'?'l':'s',x[1],x[2],x[3],(x[5]||{}).sl||0,(x[5]||{}).tp||0])],['close',(r,x)=>r&&s.log.push([s.i,'c',x[0],x[4]??1])],['cancel',(r,x)=>s.log.push([s.i,'x',x[0]])]]){const g=a[k].bind(a);a[k]=(...x)=>{const r=g(...x);if(!s.step){f(r,x);snapEx()}return r}}
+  s.ex=new Map();box.querySelector('.rp').classList.add('ar');const t=()=>{if(S!==s||s.done)return;const w=s.t0-Date.now(),n=Math.min(s.end,s.n0+Math.floor(-w/s.stepMs)),c=$('#rpCd');if(w>0){if(c)c.innerHTML=`<b>${Math.ceil(w/1000)}</b><span>Get ready</span>`}else if(c)c.remove();if(n>s.i)adv(n-s.i);if(S===s&&!s.done){const L=Math.max(0,s.t0+(s.end-s.n0)*s.stepMs-Date.now()),e=$('#cClk');if(e)e.textContent=`${Math.floor(L/60000)}:${String(Math.floor(L/1000)%60).padStart(2,'0')}`;s.tm=setTimeout(t,120)}};
+  const c=document.createElement('div');c.id='rpCd';$('#rpCh').append(c);t()}
+function snapEx(){for(const o of [...S.a.pos,...S.a.ord])if(!S.ex.has(o.id))S.ex.set(o.id,[o.sl,o.tp,o.at||0]);for(const k of S.ex.keys())if(![...S.a.pos,...S.a.ord].some(o=>o.id===k))S.ex.delete(k)}
+function logEdits(){for(const o of [...S.a.pos,...S.a.ord]){const q=[o.sl,o.tp,o.at||0],p=S.ex.get(o.id);if(p&&p.join()!==q.join())S.log.push([S.i,'e',o.id,o.sl||0,o.tp||0,S.a.ord.includes(o)?o.at:0]);S.ex.set(o.id,q)}}
 function end(){cancelAnimationFrame(demoT);if(S){clearTimeout(S.tm);cancelAnimationFrame(S.raf);S.panes.forEach(p=>dropPane(p));S=V=null}if(document.body.classList.contains('rpon'))document.body.classList.remove('rpon','playing')}
 const last=()=>S.bars[S.i-1],px=()=>last().c,fp=p=>p.toLocaleString('en-US',{minimumFractionDigits:S.dec,maximumFractionDigits:S.dec}),rnd=p=>+p.toFixed(S.dec);
 const label=t=>{const k=V.tix.get(t);return S.hide?(k==null?'':(S.base<1440?'Bar ':'Day ')+(k-S.n0+1)):fdt(t,V.tf)};
@@ -127,13 +134,13 @@ const SPD=[.5,1,2,3,5,10,20];
 function layout(){
   S.tfs=RC.TF.filter(([,m])=>m===S.base||m>S.base&&(m%S.base===0||m>=10080)&&S.bars[S.bars.length-1].t-S.bars[0].t>m*60*30);if(!S.tfs.some(x=>x[1]===S.base))S.tfs.unshift([RC.tfName(S.base),S.base]);const tfs=S.tfs.map(([l,m])=>`<button data-tf="${m}">${l}</button>`).join('');
   box.innerHTML=`<div class="rp"><div class="rp-top"><button class="rp-b" id="rpX" title="Leave">${ic('x',18)}</button><div class="rp-sym"><b>${esc(S.name)}</b><span id="rpDt"></span></div><div class="rp-tf" role="group" aria-label="Timeframe">${tfs}</div><button class="rp-b wd" id="rpInd">${ic('ind',18)}<span>Indicators</span></button><button class="rp-b wd" id="rpDesk" title="Layout, colors and your TradingView setup">${ic('desk',18)}<span>My setup</span></button><i class="sp"></i>
-  <div class="rp-kp"><span>Balance</span><b id="kB"></b></div><div class="rp-kp"><span>Equity</span><b id="kE"></b></div><div class="rp-kp"><span>Open P&amp;L</span><b id="kP"></b></div>${S.target?`<div class="rp-goal" title="Loss limit on the left, profit target on the right"><span id="kG"></span><i><u id="kGb"></u><s></s></i></div>`:`<div class="rp-kp"><span>Max drawdown</span><b id="kD"></b></div>`}<button class="primary sm" id="rpEnd">Finish</button></div>
+  <div class="rp-kp"><span>Balance</span><b id="kB"></b></div><div class="rp-kp"><span>Equity</span><b id="kE"></b></div><div class="rp-kp"><span>Open P&amp;L</span><b id="kP"></b></div>${S.target?`<div class="rp-goal" title="Loss limit on the left, profit target on the right"><span id="kG"></span><i><u id="kGb"></u><s></s></i></div>`:`<div class="rp-kp"><span>Max drawdown</span><b id="kD"></b></div>`}<button class="primary sm" id="rpEnd">${S.mode==='arena'?'Leave':'Finish'}</button></div>${S.mode==='arena'?'<div class="rp-race" id="rpRace"></div>':''}
   <div class="rp-tools" role="toolbar" aria-label="Drawing tools">${TOOLS.map(([k,l])=>`<button data-tool="${k}" title="${l}" aria-label="${l}" class="${k==='cur'?'on':''}">${ic(k)}</button>`).join('')}<i></i><button id="rpClr" title="Remove drawings" aria-label="Remove drawings">${ic('trash')}</button></div>
   <div class="rp-grid" id="rpCh"><div class="rp-tip" id="rpTip" hidden></div></div>
-  <div class="rp-ctl" role="group" aria-label="Replay controls">${S.mode==='challenge'?'':`<button id="cB" title="Step back (←)" aria-label="Step back">${ic('back')}</button>`}<button id="cP" class="pl" title="Play or pause (Space)" aria-label="Play or pause">${ic('play',22)}</button><button id="cS" title="Next candle (→)" aria-label="Next candle">${ic('step')}</button><label title="Candles a second"><input type="range" id="cV" min="0" max="${SPD.length-1}" value="${Math.max(0,SPD.indexOf(S.sp))}"><b id="cVl">${S.sp}x</b></label><span id="cL"></span></div>
+  <div class="rp-ctl" role="group" aria-label="Replay controls">${S.mode==='arena'?'<div class="arc"><b id="cClk"></b><span>Everyone gets the same candles at the same time</span></div><div hidden>':''}${S.mode==='challenge'?'':`<button id="cB" title="Step back (←)" aria-label="Step back">${ic('back')}</button>`}<button id="cP" class="pl" title="Play or pause (Space)" aria-label="Play or pause">${ic('play',22)}</button><button id="cS" title="Next candle (→)" aria-label="Next candle">${ic('step')}</button><label title="Candles a second"><input type="range" id="cV" min="0" max="${SPD.length-1}" value="${Math.max(0,SPD.indexOf(S.sp))}"><b id="cVl">${S.sp}x</b></label>${S.mode==='arena'?'</div>':''}<span id="cL"></span></div>
   <aside class="rp-side" id="rpSd"></aside><div class="rp-bot" id="rpBt"></div>
   <div class="rp-mob"><button class="sell" data-go="-1"><span>Sell</span><b></b></button><button class="mt" id="mbT">${ic('sheet')}<span>Order</span></button><button class="buy" data-go="1"><span>Buy</span><b></b></button></div></div>`;
-  $('#rpX').onclick=leave;$('#rpEnd').onclick=()=>finish('You ended the session');$('#rpInd').onclick=indMenu;$('#rpDesk').onclick=()=>deskDlg();$('#rpClr').onclick=()=>{S.dr=[];S.sel=null;S.dirty=1};
+  $('#rpX').onclick=leave;$('#rpEnd').onclick=S.mode==='arena'?leave:()=>finish('You ended the session');$('#rpInd').onclick=indMenu;$('#rpDesk').onclick=()=>deskDlg();$('#rpClr').onclick=()=>{S.dr=[];S.sel=null;S.dirty=1};
   $$('[data-tf]').forEach(b=>b.onclick=()=>setTf(+b.dataset.tf));$$('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
   $('#cP').onclick=()=>play();$('#cS').onclick=()=>{pause();adv(1)};if($('#cB'))$('#cB').onclick=back;$('#cV').oninput=e=>{S.sp=SPD[e.target.value];store.set('rpsp',S.sp);$('#cVl').textContent=S.sp+'x';if(S.run){clearTimeout(S.tm);loop()}};
   $('#mbT').onclick=()=>box.querySelector('.rp').classList.toggle('sheet');$$('.rp-mob [data-go]').forEach(b=>b.onclick=()=>send(+b.dataset.go))}
@@ -191,17 +198,17 @@ function setTf(m){if(m===V.tf)return;V.tf=V.want=m;act(V);rebuild(true);keepDesk
 
 /* ---------- playing ---------- */
 function adv(n){
-  if(!S||S.done)return;const tf=Math.min(...S.panes.map(p=>p.tf)),len=S.panes.map(p=>p.C.length);let ev=[];
+  if(!S||S.done)return;const ar=S.mode==='arena',tf=ar?S.base:Math.min(...S.panes.map(p=>p.tf)),len=S.panes.map(p=>p.C.length);let ev=[];
   for(let k=0;k<n&&S.i<S.end&&!S.a.bust;k++){ /* one step is one candle of the timeframe on screen */
-    if(S.mode!=='challenge'){S.snap.push([S.i,JSON.stringify([S.a.bal,S.a.pos,S.a.ord,S.a.hist,S.a.eq,S.a.n,S.a.peak,S.a.dd])]);if(S.snap.length>250)S.snap.shift()}
-    const q=RC.bucket(S.bars[S.i].t,tf);do{const b=S.bars[S.i];ev=ev.concat(S.a.step(b,S.i));S.i++}while(tf>S.base&&S.i<S.end&&!S.a.bust&&RC.bucket(S.bars[S.i].t,tf)===q)}
+    if(ar){logEdits();S.step=1}else if(S.mode!=='challenge'){S.snap.push([S.i,JSON.stringify([S.a.bal,S.a.pos,S.a.ord,S.a.hist,S.a.eq,S.a.n,S.a.peak,S.a.dd])]);if(S.snap.length>250)S.snap.shift()}
+    const q=RC.bucket(S.bars[S.i].t,tf);do{const b=S.bars[S.i];ev=ev.concat(S.a.step(b,S.i));S.i++}while(tf>S.base&&S.i<S.end&&!S.a.bust&&RC.bucket(S.bars[S.i].t,tf)===q);if(ar){S.step=0;snapEx();S.onBar&&S.onBar(S.i-S.n0,S.a.equity(px()))}}
   each((p,i)=>{calc();push(len[i]-1)});told(ev);paintAll();
-  if(S.a.bust)finish('You hit the loss limit',true);else if(S.i>=S.end)finish('The chart ran out')}
+  if(S.a.bust)finish(S.mode==='arena'?'Your account is down 50%':'You hit the loss limit',true);else if(S.i>=S.end)finish('The chart ran out')}
 function told(ev){for(const e of ev){if(e.k==='close'){sfx(e.h.pnl>=0?'correct':'wrong');flash(`${e.h.why}. ${pls(e.h.pnl)}`,e.h.pnl)}else if(e.k==='open'){sfx(e.p.side>0?'long':'short');flash(`${e.p.side>0?'Bought':'Sold'} at ${fp(e.px)}`,0)}else if(e.k==='rej')flash(e.err,-1)}}
 function flash(t,v){const e=document.createElement('div');e.className='rp-fl '+sg(v);e.textContent=t;const c=$('#rpCh');c.querySelectorAll('.rp-fl').forEach((x,i,a)=>{if(i<a.length-1)x.remove();else x.classList.add('old')});c.append(e);setTimeout(()=>e.remove(),2600)}
 function loop(){S.tm=setTimeout(()=>{if(!S||!S.run)return;adv(1);if(S&&S.run)loop()},1000/S.sp)}
-function play(){if(!S||S.done)return;if(S.run)return pause();S.run=true;$('#cP').innerHTML=ic('pause',22);const t=$('#rpTip');if(t)t.hidden=true;loop()}
-function pause(){if(!S)return;S.run=false;clearTimeout(S.tm);const b=$('#cP');if(b)b.innerHTML=ic('play',22)}
+function play(){if(!S||S.done||S.mode==='arena')return;if(S.run)return pause();S.run=true;$('#cP').innerHTML=ic('pause',22);const t=$('#rpTip');if(t)t.hidden=true;loop()}
+function pause(){if(!S||S.mode==='arena')return;S.run=false;clearTimeout(S.tm);const b=$('#cP');if(b)b.innerHTML=ic('play',22)}
 function back(){pause();const s=S.snap.pop();if(!s)return flash('This is where you started',0);S.i=s[0];const a=S.a;[a.bal,a.pos,a.ord,a.hist,a.eq,a.n,a.peak,a.dd]=JSON.parse(s[1]);a.bust=false;each(redo);paintAll()}
 
 /* ---------- order ticket ---------- */
@@ -224,7 +231,7 @@ function side(){S.tkOk=1;
   <div class="ln"><label class="ck"><input type="checkbox" id="tkS" ${TK.sl?'checked':''}><span>Stop loss</span></label><span class="ip"><input id="tkSx" inputmode="decimal" value="${TK.slm==='px'?TK.slv:TK.slx}" ${TK.sl?'':'disabled'} aria-label="Stop loss distance"><select id="tkSm" ${TK.sl?'':'disabled'} aria-label="Stop loss unit"><option value="atr">× ATR</option><option value="px" ${TK.slm==='px'?'selected':''}>points</option></select></span></div>
   <div class="ln"><label class="ck"><input type="checkbox" id="tkT" ${TK.tp?'checked':''}><span>Take profit</span></label><span class="ip"><input id="tkTx" inputmode="decimal" value="${TK.tpm==='px'?TK.tpv:TK.tpx}" ${TK.tp?'':'disabled'} aria-label="Take profit distance"><select id="tkTm" ${TK.tp?'':'disabled'} aria-label="Take profit unit"><option value="r">× risk</option><option value="px" ${TK.tpm==='px'?'selected':''}>points</option></select></span></div>
   <p class="sum" id="tkQ"></p><div class="bs"><button class="sell" data-go="-1"><span>Sell${M?'':' '+S.type}</span><b></b></button><button class="buy" data-go="1"><span>Buy${M?'':' '+S.type}</span><b></b></button></div></div><div id="tkP"></div>
-  <p class="keys"><kbd>Space</kbd> play <kbd>→</kbd> next <kbd>B</kbd> buy <kbd>S</kbd> sell <kbd>X</kbd> close all</p>`;
+  <p class="keys">${S.mode==='arena'?'':'<kbd>Space</kbd> play <kbd>→</kbd> next '}<kbd>B</kbd> buy <kbd>S</kbd> sell <kbd>X</kbd> close all</p>`;
   const sv=()=>{store.set('rptk',TK);sideNums()},num=(id,f)=>{const i=$(id);if(i)i.oninput=()=>{const v=+i.value.replace(/,/g,'');if(v>=0)f(v);sv()}};
   $$('[data-ty]').forEach(b=>b.onclick=()=>{S.type=b.dataset.ty;if(S.type!=='market'){S.at=rnd(px()-(S.type==='limit'?1:-1)*atrNow());}else if(S.tool==='pick')tool('cur');side()});
   num('#tkAt',v=>{S.at=v});num('#tkV',v=>{TK.val=v});num('#tkSx',v=>{TK.slm==='px'?TK.slv=v:TK.slx=v});num('#tkTx',v=>{TK.tpm==='px'?TK.tpv=v:TK.tpx=v});const re=f=>x=>{f(x.target);store.set('rptk',TK);x.target.blur();side()};
@@ -350,9 +357,9 @@ function deskDlg(){
 window.LOS_DESK.open=deskDlg;
 
 /* ---------- the end ---------- */
-function leave(){if(!S)return home();if(S.a.hist.length||S.a.pos.length){const ov=pop(`<h2>Leave this session?</h2><p>Finish it to see your report${S.mode==='challenge'?' and get paid':''}, or leave without one.</p><div class="btns"><button class="primary" id="lF">Finish and see the report</button><button class="ghost" id="lX">Leave</button></div>`);ov.querySelector('#lF').onclick=()=>{ov.hidden=true;finish('You ended the session')};ov.querySelector('#lX').onclick=()=>{ov.hidden=true;home();window.scrollTo(0,0)}}else home()}
+function leave(){if(!S)return home();if(S.mode==='arena'){if(S.done){S.onLeave&&S.onLeave();return}const ov=pop('<h2>Leave the match?</h2><p>Leaving now counts as a loss.</p><div class="btns"><button class="primary" id="lS">Keep trading</button><button class="ghost" id="lX">Leave</button></div>');ov.querySelector('#lS').onclick=()=>{ov.hidden=true};ov.querySelector('#lX').onclick=()=>{ov.hidden=true;S&&S.onLeave&&S.onLeave(1)};return}if(S.a.hist.length||S.a.pos.length){const ov=pop(`<h2>Leave this session?</h2><p>Finish it to see your report${S.mode==='challenge'?' and get paid':''}, or leave without one.</p><div class="btns"><button class="primary" id="lF">Finish and see the report</button><button class="ghost" id="lX">Leave</button></div>`);ov.querySelector('#lF').onclick=()=>{ov.hidden=true;finish('You ended the session')};ov.querySelector('#lX').onclick=()=>{ov.hidden=true;home();window.scrollTo(0,0)}}else home()}
 function finish(why){
-  if(!S||S.done)return;pause();S.done=true;const A=S.a;A.flat(px(),S.i-1,'Session end',last().t);A.mark(px());const st=A.stats(px()),ch=S.mode==='challenge',pass=ch&&!A.bust&&st.ret>=S.target,seen=S.i-S.n0,real=st.n>0&&seen>=20;
+  if(!S||S.done)return;pause();if(S.mode==='arena'){logEdits();S.step=1}S.done=true;const A=S.a;A.flat(px(),S.i-1,'Session end',last().t);A.mark(px());const st=A.stats(px()),ch=S.mode==='challenge';if(S.mode==='arena'){clearTimeout(S.tm);each(redo);paintAll();S.onEnd&&S.onEnd({eq:A.bal,st,why,bust:A.bust,log:S.log,eqs:A.eq.slice(),start:A.start});return}const pass=ch&&!A.bust&&st.ret>=S.target,seen=S.i-S.n0,real=st.n>0&&seen>=20;
   const bh=S.bars[S.i-1].c/S.bars[S.n0-1].c-1,s=P.s;let earn=0,nb=false;if(real){s.rpN=(s.rpN||0)+1;if(pass)s.rpW=(s.rpW||0)+1;if(ch){const b=best();if(!b||st.ret>b.ret){nb=!!b||st.ret>0;store.set('rpbest',{ret:st.ret,t:Date.now()})}earn=pass?1000:seen>=60?250:0}}
   const title=!st.n?'No trades':A.bust?'Loss limit hit':pass?'Challenge passed':ch?(st.ret>0?'In profit, short of the target':'Not this time'):st.ret>0?'You finished in profit':'You finished down';
   const x=real?B.replayDone({title,ret:st.ret,right:Math.min(10,st.wins),pass,earn,ch}):null;sfx(pass?'victory':st.ret>0?'correct':'wrong');
@@ -371,8 +378,8 @@ function eqChart(c,x,base,lv){const w=c.clientWidth,h=c.clientHeight,r=Math.min(
 
 document.addEventListener('keydown',e=>{
   if(!S||!document.body.classList.contains('rpon')||!document.getElementById('ov').hidden)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'){if(e.key==='Enter'||e.key==='Escape')e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey||S.done)return;
-  const k=e.key.toLowerCase(),f={' ':()=>play(),arrowright:()=>{pause();adv(1)},arrowleft:()=>{if(S.mode!=='challenge')back()},b:()=>send(1),s:()=>send(-1),x:closeAll,escape:()=>{if(S.tool!=='cur')tool('cur');else if(S.sel){S.sel=null;S.dirty=1}},delete:()=>{S.dr=S.dr.filter(d=>d!==S.sel);S.sel=null;S.dirty=1},backspace:()=>{S.dr=S.dr.filter(d=>d!==S.sel);S.sel=null;S.dirty=1}}[k];
+  const k=e.key.toLowerCase(),f={' ':()=>play(),arrowright:()=>{if(S.mode==='arena')return;pause();adv(1)},arrowleft:()=>{if(S.mode!=='challenge'&&S.mode!=='arena')back()},b:()=>send(1),s:()=>send(-1),x:closeAll,escape:()=>{if(S.tool!=='cur')tool('cur');else if(S.sel){S.sel=null;S.dirty=1}},delete:()=>{S.dr=S.dr.filter(d=>d!==S.sel);S.sel=null;S.dirty=1},backspace:()=>{S.dr=S.dr.filter(d=>d!==S.sel);S.sel=null;S.dirty=1}}[k];
   if(f){e.preventDefault();e.stopImmediatePropagation();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();f()}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-window.LOS_RP={home,open(t){if(t)tab=t;home()},stop(){end();box.innerHTML=''},demo,get on(){return !!S},_s:()=>S};
+window.LOS_RP={begin,end:w=>finish(w),eqChart,desk:deskDlg,home,open(t){if(t)tab=t;home()},stop(){end();box.innerHTML=''},demo,get on(){return !!S},_s:()=>S};
 })();
