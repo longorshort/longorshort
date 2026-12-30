@@ -23,8 +23,8 @@ function pickChart(cat,rng=Math.random){
 
 /* ---------- 1-minute to hourly charts: one file per market and period in /intraday, built by scripts/build-intraday.py ---------- */
 const AC=window.LOS_AC,KIND=[['index','Indexes'],['stock','Stocks'],['metal','Metals and oil'],['crypto','Crypto']],CTF=[[1440,'Daily'],[60,'1 hour'],[5,'5 minutes'],[1,'1 minute']],FN={60:'1h',5:'5m',1:'1m'};let IX=null;
-const ixs=async()=>IX||(IX=await fetch('intraday/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
-async function intra(name){const d=await fetch(`intraday/${name}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});return {bars:AC.decode(d),dec:d.d}}
+const ixs=async()=>IX||(IX=await fetch('intraday/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}));
+async function intra(name){const d=await fetch(`intraday/${name}.json${AC.ver(await ixs(),name)}`).then(r=>{if(!r.ok)throw 0;return r.json()});return {bars:AC.decode(d),dec:d.d}}
 async function pickIntra(m){const L=(await ixs()).filter(x=>x[0].includes('-'+FN[m]+'-')),[n]=AC.pick(L,Math.random),d=await intra(n),pa=m===1?1600:700,O=RC.opens(d.bars,m).filter(i=>i>=pa&&i<=d.bars.length-CH.playI),at=O[Math.floor(Math.random()*O.length)],s=n.split('-')[0];return {e:{s:AC.tick(s),n:AC.MKT[s][0],k:AC.MKT[s][1]},bars:d.bars.slice(at-pa,at+CH.playI),at:pa,dec:d.dec}}
 
 /* ---------- saved charts of the player's own, kept in this browser ---------- */
