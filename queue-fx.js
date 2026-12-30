@@ -3,7 +3,7 @@
    LOS_Q.open({title,me,cap,seats,sub,btns}) -> view; view.set({...}); view.found(html,cb); view.close() */
 (()=>{
 'use strict';
-const TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)');let cur=null;
+const TAU=Math.PI*2,rm={get matches(){return LOS_SET.calm}};let cur=null;
 function open(o){
   if(cur)cur.kill();const ov=document.getElementById('ov');ov.hidden=false;
   ov.innerHTML='<div class="qfx" role="dialog" aria-label="Finding a match"><canvas aria-hidden="true"></canvas><div class="qv"></div><div class="qtop"><span class="qm"></span><span class="qt num" role="timer">0:00</span></div><div class="qseats"></div><div class="qlow"><h2 aria-live="polite"></h2><p></p><div class="btns"></div></div><i class="qslash"></i></div>';
