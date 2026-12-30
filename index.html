@@ -20,6 +20,7 @@
 <nav class="subs" id="subs" aria-label="Section" hidden></nav>
 
 <section class="screen on" id="home">
+<div class="nwh"><div class="nwc"><h1>Will it go <span class="up">up</span> or <span class="dn">down?</span></h1><p>This is a real price chart with the name hidden. <b>Long</b> means it goes up next. <b>Short</b> means it goes down. Make your call.</p></div><div class="nwf" id="nwf"></div><p class="nwa">Already trade? <button id="nwA">Compete against other people</button></p></div>
 <div class="hh"><div class="hhc"><h1>Same chart. Same clock. <span class="foiltx">Best trader wins.</span></h1><p>Trade real price history live against other people. Everyone starts with $100,000 and sees the same candles at the same second.</p><div class="cta"><button class="mega" id="hC">Compete</button><button class="ghost" id="qp">Practice in Replay</button></div></div>
 <div class="hhv"><div class="hhw"><canvas id="rhv" role="img" aria-label="A trade playing out on a real chart, with its stop and target"></canvas></div><div class="hhr"><b>Two accounts, one chart</b><canvas id="hRace" role="img" aria-label="Two account values racing on the same chart"></canvas></div></div></div>
 <div class="hbn">
@@ -55,6 +56,13 @@
     <p>Fifty three of the charts in the game are famous moments. Each one has its own page with the chart as it looked before the news, the full story and a table of what price did next. Start with the <a href="/moments/the-gamestop-squeeze">GameStop squeeze</a>, the <a href="/moments/the-covid-crash">COVID crash</a>, the <a href="/moments/the-swiss-franc-shock">Swiss franc shock</a> or the day <a href="/moments/the-deepseek-shock">DeepSeek</a> took $590 billion off Nvidia, or <a href="/moments">browse all of them by year</a>.</p>
   </div>
 </div></section>
+<script>
+/* A visitor who has never finished a game lands on a chart they can call. After the first game Home goes back to Compete. */
+window.LOS_FRESH=()=>{try{const p=JSON.parse(localStorage.getItem('los_prof')||'null');return !p||!p.welcome&&!Object.values((p.s||{}).games||{}).some(Boolean)}catch(e){return true}};
+window.LOS_LAND=()=>{const $=i=>document.getElementById(i),h=$('home'),on=LOS_FRESH(),was=h.classList.contains('nw');if(on===was)return false;h.classList.toggle('nw',on);
+  const fig=$('demo').closest('.fig'),tag=$('demoTag'),hero=h.querySelector('.b4 .hero');if(on)$('nwf').append(fig,tag);else{hero.prepend(fig);hero.append(tag);$('nwf').classList.remove('done')}return true};
+LOS_LAND();
+</script>
 
 <section class="screen" id="arena"><div id="arBox"></div></section>
 <section class="screen" id="replay"><div id="rpBox"></div></section>
@@ -334,20 +342,22 @@ function countdown(next){
 /* ---------- landing: a real chart to call right away. No clock, no score. ---------- */
 const demo={cv:$('#demo'),v:null,timer:0,n:0,lock:false};
 const HOPT={split:.68,top:.44,bot:.2,mtop:.6,mbot:.06,mline:.56,dim:24,novol:1,notitle:1};
+/* the same chart on a first visit: no text over it, so it uses the whole frame */
+const NOPT={split:.72,top:.1,bot:.1,msplit:.7,mtop:.1,mbot:.08,novol:1,notitle:1},nwOn=()=>$('#home').classList.contains('nw');
 const heroRed=t=>`<span class="nm">${t}</span>`;
 function heroNew(){
-  if(!DATA)return;const f=demo.cv.closest('.fig');f.classList.remove('run');demo.lock=false;demo.v=viewOf(newChart({cat:'all'}),HOPT);drawChart(demo.cv,demo.v);
+  if(!DATA)return;const f=demo.cv.closest('.fig');f.classList.remove('run');demo.lock=false;$('#nwf').classList.remove('done');demo.v=viewOf(newChart({cat:nwOn()&&!demo.n?'moments':'all'}),nwOn()?NOPT:HOPT);drawChart(demo.cv,demo.v);
   for(const b of [$('#hL'),$('#hS')]){b.disabled=false;b.classList.remove('pick')}
-  $('#demoTag').innerHTML=`<span class="nm">Name hidden</span><span class="st">${MYST[demo.v.ch.k]||'Famous moment'}, ${demo.v.ch.tf.toLowerCase()} candles. Where do the next 20 go?</span>`;
+  $('#demoTag').innerHTML=`<span class="nm">Name hidden</span><span class="st">${MYST[demo.v.ch.k]||'Famous moment'}, ${demo.v.ch.tf.toLowerCase()} candles. Where do the next ${demo.v.ch.H} go?</span>`;
 }
 function heroCall(dir){
   if(!demo.v||demo.lock)return;demo.lock=true;const v=demo.v,ch=v.ch,b=$(dir==='long'?'#hL':'#hS');b.classList.add('pick');for(const q of [$('#hL'),$('#hS')])q.disabled=true;v.you=dir;drawChart(demo.cv,v);if(window.SFX)window.SFX.play(dir);
   setTimeout(()=>{demo.cv.closest('.fig').classList.add('run');animateReveal(demo.cv,v,()=>{
     if(demo.v!==v)return;const ok=dir===ch.ans,unit=ch.tf==='Weekly'?'weeks':'days';demo.n++;if(window.SFX)window.SFX.play(ok?'correct':'wrong');
-    $('#demoTag').innerHTML=`<span class="nm">${esc(ch.mo?ch.mo.name:ch.name||ch.sym)}</span><b class="${ok?'up':'dn'}">${ok?'You called it.':'Not this time.'}</b><span class="st">${ch.real?fdate(ch.c[ch.N-1].t)+'. ':''}It went <span class="num ${ch.move>0?'up':'dn'}">${ch.move>0?'+':'−'}${Math.abs(ch.move).toFixed(1)}%</span> in ${ch.H} ${unit}.</span>${demo.n>=3?'<button class="primary" id="hplay">Play for points</button>':'<button class="ghost" id="hnext">Another chart</button>'}`;
-    const x=$('#hnext'),p=$('#hplay');if(x)x.onclick=heroNew;if(p)p.onclick=toMenu})},reduce?0:380);
+    $('#demoTag').innerHTML=`<span class="nm">${esc(ch.mo?ch.mo.name:ch.name||ch.sym)}</span><b class="${ok?'up':'dn'}">${ok?'You called it.':'Not this time.'}</b><span class="st">${ch.real?fdate(ch.c[ch.N-1].t)+'. ':''}It went <span class="num ${ch.move>0?'up':'dn'}">${ch.move>0?'+':'−'}${Math.abs(ch.move).toFixed(1)}%</span> in ${ch.H} ${unit}.</span>${nwOn()?'<span class="nwb"><button class="primary" id="h5">Start today\'s 5 charts</button><button class="ghost" id="hnext">Another chart</button></span><span class="st nws">Your first game. About a minute, the same five for everyone today, up to 15 seconds each.</span>':demo.n>=3?'<button class="primary" id="hplay">Play for points</button>':'<button class="ghost" id="hnext">Another chart</button>'}`;
+    const x=$('#hnext'),p=$('#hplay');if(x)x.onclick=heroNew;if(p)p.onclick=toMenu;const d5=$('#h5');if(d5){d5.onclick=()=>start('daily');$('#nwf').classList.add('done');$('#demoTag').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}})},reduce?0:380);
 }
-$('#hL').onclick=()=>heroCall('long');$('#hS').onclick=()=>heroCall('short');
+$('#hL').onclick=()=>heroCall('long');$('#hS').onclick=()=>heroCall('short');$('#nwA').onclick=()=>go('arena');
 /* the three featured modes and the how-it-works strip, drawn with real charts */
 const FV=[];
 function landArt(){
@@ -652,13 +662,23 @@ function finish(){
   if(c){rc=rate(c,rS,rO);mpReport(c,G.net?G.net.f.mid:rid(),rc,rS,rO,G.mm&&G.mm.humans)}
   if(rc){stats.unshift([RT_NAME[c]+' rating',`${rc.from} → ${rc.to} (${rc.d>=0?'+':''}${rc.d})`]);const a=rank(rc.from),b2=rank(rc.to);if(a.n!==b2.n){const up=rc.to>rc.from;sub+=up?` Promoted to ${b2.n}!`:` Dropped to ${b2.n}.`;if(up)toast(`<div><b>Rank up: ${b2.n}</b><span>${RT_NAME[c]} rating ${rc.to}</span></div>`)}}
   const xpg=postGame(m,pr),base=G.mm&&G.mm.private?privPay(pr):payout(m.k,pr),boosted=P.boost>0,earn=boosted?base*2:base;if(boosted){P.boost--;saveP()}setBits(earn);
+  const first=!P.welcome;trHold=Date.now()+1500;
   const won=nb||goodGame(m,pr)||m.daily&&G.correct>=3||m.cup&&G.correct>=6;
-  $('#resBox').innerHTML=`<div class="ra${won?' won':''}"><div class="rin"><div class="resh">${ringAv(myLook(),64)}</div><h1>${esc(title)}</h1><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}</div><div class="btns"><button class="primary" id="again">${m.daily?'Open the Daily tab':m.cup?'See the standings':'Play again'}</button><button class="ghost" id="back">All modes</button></div></div></div><div class="rbx">${tlRes()}<div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():chalBlock(m,pr)}${replayStrip()}${strongOffer(m,pr)}${rewardBtn()?`<div class="btns">${rewardBtn()}</div>`:''}${adSlot()}${mp}</div>`;
-  emoResult();recGame(m.k,pr,title,earn);$('#again').onclick=()=>m.cup?go('cup'):m.daily?go('daily'):start(m.k);$('#back').onclick=toMenu;
+  $('#resBox').innerHTML=`<div class="ra${won?' won':''}"><div class="rin"><div class="resh">${ringAv(myLook(),64)}</div><h1>${esc(title)}</h1><p class="sub">${esc(sub)}${nb?' <b class="up">New best.</b>':''}</p><div class="earn">${COIN}+${nf(earn)} t-bits${boosted?' <small>2x boost</small>':''}</div><div class="btns"><button class="primary" id="again">${first?'Now play someone':m.daily?'Open the Daily tab':m.cup?'See the standings':'Play again'}</button><button class="ghost" id="back">All modes</button></div></div></div><div class="rbx">${first?nextUp():''}${tlRes()}<div class="stats">${stats.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${table}${m.daily?shareBlock():chalBlock(m,pr)}${replayStrip()}${strongOffer(m,pr)}${rewardBtn()?`<div class="btns">${rewardBtn()}</div>`:''}${adSlot()}${mp}</div>`;
+  emoResult();recGame(m.k,pr,title,earn);$('#again').onclick=()=>first?ready('h2h'):m.cup?go('cup'):m.daily?go('daily'):start(m.k);$('#back').onclick=toMenu;
   show('result');$('#again').focus({preventScroll:true});requestAnimationFrame(()=>{drawStrip();wireShare();wireChal(m,pr)});
-  if(!P.welcome)setTimeout(()=>welcome(m,title),700);
-  else if(P.invitedBy&&!P.refPaid){P.refPaid=1;setBits(20000);P.s.earned+=20000;saveP();setTimeout(()=>toast('<div><b>+20,000 t-bits invite reward</b><span>Your friend gets 20,000 too</span></div>'),700)}
+  if(!P.welcome){setTimeout(()=>welcome(m,title),700);wireNext()}
+  else if(!P.starterSeen&&!P.starter)setTimeout(()=>{if($('#result').classList.contains('on')&&$('#ov').hidden)starterOffer()},2600);
+  if(!first&&P.invitedBy&&!P.refPaid){P.refPaid=1;setBits(20000);P.s.earned+=20000;saveP();setTimeout(()=>toast('<div><b>+20,000 t-bits invite reward</b><span>Your friend gets 20,000 too</span></div>'),700)}
 }
+
+/* one clear next step after a first game, and what is waiting tomorrow */
+function nextUp(){
+  const c=(k,t,p)=>`<button class="nx" data-nx="${k}" style="${k==='arena'?'':mc(k)}"><b>${t}</b><span>${p}</span></button>`;
+  return `<div class="nxt"><h3>Pick your next game</h3><div class="nxs">${c('h2h','Head to Head','You and one rival, the same 10 charts. Higher score wins.')}${c('royale','Battle Royale','100 traders, 3 hearts each. Last one standing wins.')}${c('arena','Compete','Buy and sell a live chart with $100,000 each. Takes about 5 minutes.')}</div>
+  <div class="nxd"><div><b>${todayDaily()?'Five new charts tomorrow':'Today\'s Daily is still open'}</b><span class="st">${todayDaily()?`They open in ${hm(untilMidnight())}. Come back and your streak goes to 2 days.`:'Five charts, the same for everyone, free to play.'} Daily login gifts grow to 3,000 t-bits by day 7.</span></div>${SB&&!USER?'<button class="ghost" id="nxs">Save my streak and t-bits</button>':''}</div></div>`;
+}
+function wireNext(){document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>b.dataset.nx==='arena'?go('arena'):ready(b.dataset.nx));const s=$('#nxs');if(s)s.onclick=()=>signInDlg('Your streak and t-bits only live in this browser right now. Add your email and they follow you to any device.')}
 
 /* ---------- t-bits wallet ---------- */
 const COIN='<svg class="coin" viewBox="0 0 20 20"><path d="M10 .8 18 5.400v9.200L10 19.200 2 14.600V5.400z" fill="#a4e02a"/><path d="M10 .8 18 5.400 10 10 2 5.400z" fill="#e4ff8f"/><path d="M2 5.400 10 10v9.200L2 14.600z" fill="#cbff4d"/><path d="M5.300 5.700h9.400v3.100h-3.100v6.700H8.400V8.800H5.300z" fill="#0d1206"/></svg>';
@@ -782,8 +802,12 @@ const TR=[
 let toastQ=[],toastOn=false;
 function toast(html){toastQ.push(html);if(!toastOn)nextToast()}
 function nextToast(){const h=toastQ.shift(),el=$('#toast');if(!h){toastOn=false;el.classList.remove('on');return}toastOn=true;el.innerHTML=h;el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,300)},3200)}
+/* trophy and quest popups wait until the game is over and nothing is open, so they never cover a chart or a button */
+let TRQ=[],trT=0,trHold=0;
+function trToast(h){TRQ.push(h);clearTimeout(trT);trT=setTimeout(trFlush,1000)}
+function trFlush(){clearTimeout(trT);if(!TRQ.length)return;if(G&&!G.over||!$('#ov').hidden||Date.now()<trHold){trT=setTimeout(trFlush,600);return}toast(TRQ.shift());trT=setTimeout(trFlush,600)}
 function checkTrophies(){
-  let again=true;while(again){again=false;for(const [id,name,,tier,f] of TR){if(!P.trophies[id]&&f(P.s)){P.trophies[id]=Date.now();const pay=TROPHY_PAY[tier];saveP();setBits(pay);P.s.earned+=pay;saveP();again=true;toast(`<div class="trt t-${tier}"><span class="tzi">${trPic(id,88)}</span><div><b>Trophy: ${name}</b><span>${tier} · +${nf(pay)} t-bits</span></div></div>`)}}}
+  let again=true;while(again){again=false;for(const [id,name,,tier,f] of TR){if(!P.trophies[id]&&f(P.s)){P.trophies[id]=Date.now();const pay=TROPHY_PAY[tier];saveP();setBits(pay);P.s.earned+=pay;saveP();again=true;trToast(`<div class="trt t-${tier}"><span class="tzi">${trPic(id,88)}</span><div><b>Trophy: ${name}</b><span>${tier} · +${nf(pay)} t-bits</span></div></div>`)}}}
 }
 /* every trophy is a picture rendered from its own 3D model (scripts/trophies/tro.py) */
 const trPic=(id,sz)=>`<img src="/trophies/${id}.webp" alt="" width="${sz||448}" height="${Math.round((sz||448)*1.125)}" loading="lazy" decoding="async">`;
@@ -1385,9 +1409,9 @@ function welcome(m,title){
   const rb2=P.invitedBy&&!P.refPaid?20000:0;if(rb2)P.refPaid=1;P.welcome=1;saveP();setBits(10000+rb2);P.s.earned+=10000+rb2;saveP();
   const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="show wel" style="--tc:#8B85FF"><div class="rays"></div><div class="glow"></div><canvas class="pc"></canvas><div class="flash"></div>
-  <div class="reveal"><div class="welav">${ringAv(myLook(),96)}</div><h2 class="rh">First game complete!</h2><p>You finished <b>${esc(m.name)}</b>: ${esc(title)}</p><div class="earn big">${COIN}+${nf(10000+rb2)} t-bits</div><p class="st" style="color:#c9c9d6">${rb2?'10,000 welcome bonus plus 20,000 for joining through a friend\'s invite. Your friend gets 20,000 too.':'A welcome bonus to spend on gear, frames, name colors and packs.'}</p><div class="btns" style="justify-content:center"><button class="primary" id="wok">Let's go</button><button class="ghost" id="wshop" style="color:#fff">Visit the shop</button></div></div></div>`;
+  <div class="reveal"><div class="welav">${ringAv(myLook(),96)}</div><h2 class="rh">First game complete!</h2><p>You finished <b>${esc(m.name)}</b>: ${esc(title)}</p><div class="earn big">${COIN}+${nf(10000+rb2)} t-bits</div><p class="st" style="color:#c9c9d6">${rb2?'10,000 welcome bonus plus 20,000 for joining through a friend\'s invite. Your friend gets 20,000 too.':'A welcome bonus to spend on gear, frames, name colors and packs.'}</p><div class="btns" style="justify-content:center"><button class="primary" id="wok">Keep going</button><button class="ghost" id="wshop" style="color:#fff">Visit the shop</button></div></div></div>`;
   const sh=ov.querySelector('.show');requestAnimationFrame(()=>{sh.classList.add('build','hot','boom');burst(sh.querySelector('.pc'),['#ffb020','#ff2bd6','#00e5ff','#7dffb2','#fff','#ffe14d'])});
-  $('#wok').onclick=()=>{ov.hidden=true;setTimeout(starterOffer,600)};$('#wshop').onclick=()=>{ov.hidden=true;go('shop')};$('#wok').focus();
+  $('#wok').onclick=()=>{ov.hidden=true};$('#wshop').onclick=()=>{ov.hidden=true;go('shop')};$('#wok').focus();
 }
 function resetDemo(){try{const ks=Object.keys(localStorage).filter(k=>k.startsWith('los_'));for(const k of ks)localStorage.setItem(k,'null')}catch(e){}location.reload()}
 
@@ -1696,7 +1720,7 @@ const QP=[
 ];
 const QPM=Object.fromEntries(QP.map(q=>[q.id,q]));
 function quests(){const t=dk();if(!P.q||P.q.day!==t){const r=mulberry(hashS('q'+t+refCode())),ids=[],pool=QP.map(q=>q.id);while(ids.length<3){const id=pool.splice(Math.floor(r()*pool.length),1)[0];ids.push(id)}P.q={day:t,l:ids.map(id=>({id,p:0,c:0}))};saveP()}return P.q.l}
-function qEvent(ev,n,isMax){let ch=false;for(const s of quests()){const q=QPM[s.id];if(q.ev!==ev||s.p>=q.g)continue;const was=s.p;s.p=Math.min(q.g,isMax?Math.max(s.p,n):s.p+n);if(s.p!==was)ch=true;if(s.p>=q.g&&was<q.g)toast(`<div><b>Quest complete</b><span>${esc(q.t)}. Claim it on the Daily tab.</span></div>`)}if(ch)saveP()}
+function qEvent(ev,n,isMax){let ch=false;for(const s of quests()){const q=QPM[s.id];if(q.ev!==ev||s.p>=q.g)continue;const was=s.p;s.p=Math.min(q.g,isMax?Math.max(s.p,n):s.p+n);if(s.p!==was)ch=true;if(s.p>=q.g&&was<q.g)trToast(`<div><b>Quest complete</b><span>${esc(q.t)}. Claim it on the Daily tab.</span></div>`)}if(ch)saveP()}
 function claimQuest(i){const s=quests()[i],q=QPM[s.id];if(!s||s.c||s.p<q.g)return;s.c=1;setBits(q.b);P.s.earned+=q.b;saveP();addXP(q.x);toast(`<div><b>+${nf(q.b)} t-bits</b><span>+${q.x} battle pass XP</span></div>`);if(BG3)BG3.pulse('#ffb020');renderDaily()}
 const qDone=()=>quests().filter(s=>s.p>=QPM[s.id].g).length;
 
@@ -2289,11 +2313,11 @@ function paintNav(id){
 }
 $('#bits').onclick=()=>{shopTab='bits';go('shop')};
 $('#meAv').onclick=()=>go('avatar');$('#setBtn').onclick=()=>LOS_SET.open();
-for(const n of ['#tabs','#subs'])$(n).addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab==='shop'&&shopTab==='bits')shopTab='deals';go(n==='#tabs'&&b.dataset.tab==='play'?'arena':b.dataset.tab)}});
+for(const n of ['#tabs','#subs'])$(n).addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab==='shop'&&shopTab==='bits')shopTab='deals';go(n==='#tabs'&&b.dataset.tab==='play'?(LOS_FRESH()?'play':'arena'):b.dataset.tab)}});
 function go(id){
   if(id==='settings'){LOS_SET.open();return}
   stopSpec();if(G&&G.net&&!G.over)mpLeave();if(G)G.over=true;G=null;clearInterval(TICK);
-  if(window.LOS_RP)window.LOS_RP.stop();if(id==='arena'){if(window.LOS_AR)window.LOS_AR.home();show('arena');checkLogin();return}if(id==='home'){show('home');demoLoop();return}if(id==='play'){toMenu();return}if(id==='replay'){if(window.LOS_RP)window.LOS_RP.home();show('replay');checkLogin();return}
+  if(window.LOS_RP)window.LOS_RP.stop();if(id==='arena'){if(window.LOS_AR)window.LOS_AR.home();show('arena');checkLogin();return}if(id==='home'){if(LOS_LAND())demo.v=null;show('home');demoLoop();return}if(id==='play'){toMenu();return}if(id==='replay'){if(window.LOS_RP)window.LOS_RP.home();show('replay');checkLogin();return}
   ({avatar:renderAvatar,shop:renderShop,chests:renderChests,trophies:renderTrophies,stats:renderStats,board:renderBoard,invite:renderInvite,daily:renderDaily,cup:()=>renderCup(),pass:renderPass,level:renderLevel,social:renderSocial,contact:renderContact,tools:renderTools})[id]();show(id);
 }
 
