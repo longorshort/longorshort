@@ -90,6 +90,30 @@ function home(){const el=document.getElementById('hFit');if(!el||!AV3)return;hom
   AV3.mountLive(el,L,{focus:'stage',clear:true,play:'wave',gap:1100,moves:[...AV3.stand,'point','point',...c.dances().slice(0,4)]})}
 /* the trade on the chart behind you just ended */
 function chart(won){if(!stage||stage.el.id!=='hFit'||!AV3||!stage.el.clientWidth)return;const d=c.dances();AV3.act(won?(d.length&&Math.random()<.5?d[Math.floor(Math.random()*d.length)]:Math.random()<.5?'pump':'cheer'):Math.random()<.5?'palm':'shrug')}
+/* ---------- who you are up against ----------
+   Players send st with their name: [level, games, wins, hit rate or -1, best streak, Compete matches, Compete wins].
+   It comes from another browser, so anything that isn't seven sane numbers is dropped. */
+const myStats=()=>c.rawStats();
+const okSt=a=>Array.isArray(a)&&a.length===7&&a.every(n=>typeof n==='number'&&isFinite(n)&&n>=-1&&n<1e7)?a.map(Math.round):null;
+/* [label, value] pairs, most telling first */
+function facts(x){
+  if(x.desk){const r=x.desk.rec;return r?[['Win rate',r.w+'%'],['Average result',(r.a<0?'−':'+')+Math.abs(r.a).toFixed(1)+'%'],['Best match','+'+r.b+'%'],['Matches',nf(r.n)]]:[]}
+  const s=okSt(x.st);if(!s)return [];const [lv,g,w,h,b,cm,cw]=s;
+  return [['Win rate',cm?Math.min(100,Math.round(cw/cm*100))+'%':'—'],['Compete wins',cm?`${nf(cw)} of ${nf(cm)}`:'0'],['Level',lv],['Games',nf(g)],['Wins',nf(w)],['Right calls',h<0?'—':h+'%'],['Best streak',nf(b)]]}
+const bust=(L,sz)=>c.avatar(Object.assign({},L,{bgi:''}),sz,'shape:cut'),dl=f=>f.length?`<dl class="hfs">${f.map(([a,b])=>`<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>`:'';
+/* full card: figure, name, rating and every stat. x: {name, look, r, st, desk} */
+function card(x){const s=setOf(x.look||{}),f=facts(x);
+  return `<div class="wc${s?' fglow':''}" style="--fc:${s?s.col:x.desk?x.desk.c:'#8f86ff'}"><div class="wcf">${c.avatar(Object.assign({},x.look,{bgi:''}),200,'full:cut')}</div><div class="wcx"><b class="wcn">${x.desk?esc(x.name):c.nameH(x.name,x.look)}</b><span class="wcr">${c.badge(x.r)}<b class="num">${nf(x.r)}</b></span>${x.desk?`<span class="st">House desk. ${esc(x.desk.d)}.</span>`:''}${dl(f)}</div></div>`}
+
+/* the same card as a popover under a bar, until the next tap elsewhere */
+function peek(bar,x,at){const box=bar.parentNode,old=box.querySelector('.whoc'),key=x.id||x.name;if(old){old.remove();if(old._k===key)return}
+  const e=document.createElement('div');e.className='whoc';e._k=key;e.innerHTML=`<button class="x" aria-label="Close">✕</button>${card(x)}`;if(getComputedStyle(box).position==='static')box.style.position='relative';box.append(e);
+  const E=bar.getBoundingClientRect(),W=box.getBoundingClientRect(),R=(at||bar).getBoundingClientRect(),mid=at?R.left+R.width/2:R.right;e.style.top=E.bottom-W.top+8+'px';e.style.left=Math.max(10,Math.min(W.width-e.offsetWidth-10,mid-e.offsetWidth/2-W.left))+'px';
+  const off=v=>{if(e.isConnected&&(e.contains(v.target)||bar.contains(v.target)))return;e.remove();document.removeEventListener('pointerdown',off)};document.addEventListener('pointerdown',off);e.querySelector('.x').onclick=()=>e.remove()}
+/* the two sides of a quick one-on-one. Career numbers show when the other side sent them, this match's calls always do. */
+const vsPic=L=>`<button class="vpic" aria-label="See stats">${bust(L,96)}</button>`;
+const vsStats=(x,live)=>{const f=facts(x).filter(a=>/^(Wins|Right|Best)/.test(a[0]));return `<div class="fps">${live?'<span><i>Right this match</i><b class="num vnow">—</b></span>':''}${f.map(([l,v])=>`<span><i>${l}</i><b class="num">${v}</b></span>`).join('')}</div>`};
+
 /* match intro: both traders full height, facing off */
 function vs(seat,look,i){const f=document.createElement('div');f.className='qfig';f.innerHTML='<div></div>';seat.prepend(f);aura(f,look);still(f.firstChild,look,i?':arms:.5':'');const t=tag(Object.assign({},look));if(t)seat.insertAdjacentHTML('beforeend',t)}
 /* result screens: your trader reacts. A win plays the newest dance you own */
@@ -99,5 +123,5 @@ function result(box,won,earn){const r=box.querySelector('.resh');if(!r)return;co
   const plus=s?earn-Math.round(earn/(1+s.pct/100)):0;
   e.innerHTML='<div class="frs"><div class="fstage"></div></div>';r.replaceWith(e);
   box.querySelector('.rin>.btns').insertAdjacentHTML('afterend',`${plus?`<p class="frb">Your ${s.name} set made you <b class="num">${nf(plus)}</b> of those t-bits.</p>`:''}<div data-fit-card>${goalCard()}</div>`);react(e.querySelector('.fstage'),won)}
-return {SETS,worth,setOf,pay,goalBtn,shelf,earned,home,chart,vs,react,result,tag};
+return {myStats,facts,bust,card,peek,vsPic,vsStats,SETS,worth,setOf,pay,goalBtn,shelf,earned,home,chart,vs,react,result,tag};
 };
