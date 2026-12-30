@@ -78,8 +78,18 @@ function live(el,play){if(!AV3)return;const L=c.myLook();aura(el.parentNode,L);e
   stage={el};AV3.mountLive(el,L,{focus:'full',clear:!L.bgi,fidget:true,play})}
 const tag=L=>{const s=setOf(L),w=worth(L);return s||w?`<span class="ftag${s?' set':''}"${s?` style="--fc:${s.col}"`:''}>${s?`<b>${s.name}</b>`:''}<span class="num">${nf(w)} t-bit fit</span></span>`:''};
 
-function homePlate(){const e=document.getElementById('hFitP');if(!e)return;const L=c.myLook();e.innerHTML=`<div class="hfn">${c.nameH(P.name,L)}${tag(L)}</div><button class="primary sm" data-fit-go="avatar">Change outfit</button>${goalCard()}`}
-function home(){const el=document.getElementById('hFit');if(!el)return;homePlate();live(el,'wave')}
+/* Home: you in front of the moving chart, with your numbers beside you */
+function homePlate(){
+  const e=document.getElementById('hFitP'),g=document.getElementById('hFitG');if(!e)return;const L=c.myLook(),t=c.stats();
+  e.innerHTML=`<div class="hfn">${c.nameH(P.name,L)}${tag(L)}</div>
+  <button class="hflv" data-fit-go="level" style="--c:${t.col}"><span><b>Level ${t.lv}</b><span class="num">${nf(t.into)} / ${nf(t.need)} XP</span></span><span class="fgb"><i style="width:${Math.min(100,t.into/t.need*100)}%"></i></span></button>
+  <dl class="hfs">${t.rows.map(([n,v,sub,col])=>`<div><dt>${n}</dt><dd class="num"${col?` style="color:${col}"`:''}${sub?` title="${sub}"`:''}>${v}</dd></div>`).join('')}</dl><button class="primary sm" data-fit-go="avatar" aria-label="Change outfit">Outfit</button>`;
+  g.innerHTML=goalCard()}
+/* the dances you own come up here too */
+function home(){const el=document.getElementById('hFit');if(!el||!AV3)return;homePlate();const L=c.myLook();aura(el.parentNode,L);stage={el};
+  AV3.mountLive(el,L,{focus:'stage',clear:true,play:'wave',gap:1100,moves:[...AV3.stand,'point','point',...c.dances().slice(0,4)]})}
+/* the trade on the chart behind you just ended */
+function chart(won){if(!stage||stage.el.id!=='hFit'||!AV3||!stage.el.clientWidth)return;const d=c.dances();AV3.act(won?(d.length&&Math.random()<.5?d[Math.floor(Math.random()*d.length)]:Math.random()<.5?'pump':'cheer'):Math.random()<.5?'palm':'shrug')}
 /* match intro: both traders full height, facing off */
 function vs(seat,look,i){const f=document.createElement('div');f.className='qfig';f.innerHTML='<div></div>';seat.prepend(f);aura(f,look);still(f.firstChild,look,i?':arms:.5':'');const t=tag(Object.assign({},look));if(t)seat.insertAdjacentHTML('beforeend',t)}
 /* result screens: your trader reacts. A win plays the newest dance you own */
@@ -89,5 +99,5 @@ function result(box,won,earn){const r=box.querySelector('.resh');if(!r)return;co
   const plus=s?earn-Math.round(earn/(1+s.pct/100)):0;
   e.innerHTML='<div class="frs"><div class="fstage"></div></div>';r.replaceWith(e);
   box.querySelector('.rin>.btns').insertAdjacentHTML('afterend',`${plus?`<p class="frb">Your ${s.name} set made you <b class="num">${nf(plus)}</b> of those t-bits.</p>`:''}<div data-fit-card>${goalCard()}</div>`);react(e.querySelector('.fstage'),won)}
-return {SETS,worth,setOf,pay,goalBtn,shelf,earned,home,vs,react,result,tag};
+return {SETS,worth,setOf,pay,goalBtn,shelf,earned,home,chart,vs,react,result,tag};
 };

@@ -21,7 +21,7 @@
 
 <section class="screen on" id="home">
 <div class="hh"><div class="hhc"><h1>Same chart. Same clock. <span class="foiltx">Best trader wins.</span></h1><p>Trade real price history live against other people. Everyone starts with $100,000 and sees the same candles at the same second.</p><div class="cta"><button class="mega" id="hC">Compete</button><button class="ghost" id="qp">Practice in Replay</button></div></div>
-<div class="hhv"><div class="hhw"><canvas id="rhv" role="img" aria-label="A trade playing out on a real chart, with its stop and target"></canvas></div><div class="hfig"><div id="hFit"></div></div><div class="hfp" id="hFitP"></div><div class="hhr"><b>Two accounts, one chart</b><canvas id="hRace" role="img" aria-label="Two account values racing on the same chart"></canvas></div></div></div>
+<div class="hhv"><div class="hhw"><canvas id="rhv" role="img" aria-label="A trade playing out on a real chart, with its stop and target"></canvas></div><div class="hfig"><div id="hFit"></div></div><div class="hfp" id="hFitP"></div><div class="hfgl" id="hFitG" data-fit-card></div></div></div>
 <div class="hbn">
 <button class="b1" data-ar="ko"><i id="hBrk" aria-hidden="true"></i><span class="arcc"><span class="tagl">8 traders</span><strong>Knockout</strong><span class="t">Half the table goes home at every cut. Last one trading takes 2,500 t-bits.</span></span></button>
 <button class="b2 foil" data-ar="day"><span class="arcc"><span class="tagl foiltx">Daily Tournament</span><strong>One chart. One try.</strong><span class="t">Everybody gets the same 240 candles today.</span><span class="hpz"><span><b class="num">5,000</b>1st</span><span><b class="num">2,500</b>2nd</span><span><b class="num">1,500</b>3rd</span></span></span></button>
@@ -361,7 +361,7 @@ function landStatic(){
   $('#fv3').innerHTML=`<svg viewBox="0 0 400 200" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${Array.from({length:100},(_,i)=>{const me=i===47,o=me?1:(i*7919%17)<5?.95:(i*104729%11)<3?.45:.1;return `<rect x="${(i%20)*20+1}" y="${Math.floor(i/20)*40+3}" width="17" height="33" rx="2" fill="${me?'var(--bone)':'var(--ink)'}" opacity="${o}"/>`}).join('')}</svg>`;
   for(const [i,k] of [['#fmA','classic'],['#fmB','h2h'],['#qr','royale']])$(i).style.setProperty('--mc',MCOL[k]);
 }
-function demoLoop(){if(!$('#home').classList.contains('on'))return;if(window.LOS_RP)window.LOS_RP.demo($('#rhv'));if(window.LOS_AR)window.LOS_AR.front();FIT.home();if(!demo.v)heroNew();else drawChart(demo.cv,demo.v);landArt()}
+function demoLoop(){if(!$('#home').classList.contains('on'))return;if(window.LOS_RP)window.LOS_RP.demo($('#rhv'),FIT.chart);if(window.LOS_AR)window.LOS_AR.front();FIT.home();if(!demo.v)heroNew();else drawChart(demo.cv,demo.v);landArt()}
 
 /* ---------- screens ---------- */
 let G=null,TICK=0;
@@ -1799,7 +1799,10 @@ function replayDone(o){
 function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
   const boost=o.earn>0&&P.boost>0,e=FIT.pay(boost?o.earn*2:o.earn);if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
 /* outfits: sets, savings goal and the full-body figure (fits.js) */
-const FIT=window.LOS_FIT=LOS_FITS({AP,APM,SLOTS,AV0,P,AV3,store,nf,esc,COIN,inv,myLook,setLook,saveP,setBits,grant,wearIt,avatar,itemPic,nameH,toast,go,renderShop,checkTrophies:()=>checkTrophies(),dances:()=>danOwn(),openShop(k){shopTab=k;go('shop')}});
+/* the numbers next to your character on Home */
+function homeStats(){const s=P.s,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),a=tlNow(),r=peakR(),k=r?rank(r):null;
+  return {lv:a.l,col:tlCol(a.l),into:a.into,need:a.need,rows:[['Rating',r?nf(r):'—',k?k.n:'Not rated yet',k&&k.c],['Wins',nf(sum(s.wins))],['Games',nf(sum(s.games))],['Hit rate',s.calls?Math.round(s.right/s.calls*100)+'%':'—'],['Best streak',nf(s.bestStreak||0)],['Trophies',`${Object.keys(P.trophies).length}/${TR.length}`]]}}
+const FIT=window.LOS_FIT=LOS_FITS({AP,APM,SLOTS,AV0,P,AV3,store,nf,esc,COIN,inv,myLook,setLook,saveP,setBits,grant,wearIt,avatar,itemPic,nameH,toast,go,renderShop,checkTrophies:()=>checkTrophies(),dances:()=>danOwn(),stats:homeStats,openShop(k){shopTab=k;go('shop')}});
 window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
