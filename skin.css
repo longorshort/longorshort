@@ -398,3 +398,5 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 .puc .b p{flex:none;min-height:0}.puc .b .puh{display:flex;justify-content:space-between;margin-top:auto}@media(min-width:761px){.puc .b>p:first-of-type{min-height:3em}}.puc .st b{color:var(--ink);font-weight:650}
 .g-Trivia .cards{grid-template-columns:1fr}
 @media(min-width:1001px){#groups>.g-Solo,#groups>.g-Trivia{display:flex;flex-direction:column}#groups>.g-Solo>.cards,#groups>.g-Trivia>.cards{flex:1}}
+.lmodes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));flex:1 1 420px}.lgrid .tfs{flex-wrap:wrap}
+.dfr{flex:none}.clh .btns{margin:0}.clh>div:nth-child(2){flex:1 1 320px}@media(max-width:620px){.addf{flex-wrap:wrap}.addf input{flex:1 1 160px;width:auto}.dfr{flex:1 0 100%}}
