@@ -1087,7 +1087,14 @@ function profDlg(){
 /* ---------- shop (themes and apparel) ---------- */
 let confirmId=null,confirmT=0,shopCat='all',shopTab='deals';
 const rb=r=>`<span class="rb" style="--rc:${RAR[r][1]}">${RAR[r][0]}</span>`;
-function shopItems(){
+/* the shop has a few sections; each one opens on a row of every kind it holds, and shopTab is a section ('s:wear') or one kind ('hat') */
+const SHOPSEC=[['deals','Daily deals'],['s:av','Avatar',['shape','bgi','frame','name']],['s:wear','Clothing',['hat','eyes','top','neck','bot','shoes']],['s:emo','Emotes',['emote','dance']],['s:look','Themes & Music',['themes','music']],['pu','Power-ups']];
+const shopKind=k=>({shape:'Characters',themes:'Themes',emote:'Emotes',dance:'Dances',music:'Music'}[k]||SLOTS[k]);
+const shopKinds=s=>(s[2]||[]).filter(k=>k==='emote'?EMO:k==='dance'?DAN:k==='music'?window.MUSIC:true);
+function shopTabs(){
+  const sec=SHOPSEC.find(s=>s[0]===shopTab||(s[2]||[]).includes(shopTab)),ks=sec?shopKinds(sec):[],tb=(k,l,on,c)=>`<button data-stab="${k}" class="${on?'on':''}${c||''}"${on?' aria-current="true"':''}>${l}</button>`;
+  return `<div class="stabs">${SHOPSEC.filter(s=>!s[2]||shopKinds(s).length).map(s=>tb(s[0],s[1].replace('&','&amp;'),s===sec,s[0]==='deals'?' hot':'')).join('')}</div>${ks.length>1?`<div class="skinds">${tb(sec[0],'All',shopTab===sec[0])}${ks.map(k=>tb(k,shopKind(k),k===shopTab)).join('')}</div>`:''}`}
+function shopItems(shopTab){
   const th=SK.map(t=>({id:t.id,kind:'theme',slot:'theme',name:t.name,price:t.tier==='Chest'?0:t.price,r:t.r,desc:t.desc,t}));
   const ap=AP.map(a=>Object.assign({kind:'ap'},a));
   return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
@@ -1097,7 +1104,7 @@ function saleBanner(){const s=saleUsd('lifetime');if(!s||subActive())return '';c
 function renderShop(){
   setTimeout(tickSale);
   const bal=store.get('bits',0),own=store.get('owned',['floor']),iv=inv(),cur=store.get('skin','floor'),look=myLook();
-  let stabs=`<div class="stabs">${[['deals','Daily deals'],['shape','Characters'],['themes','Themes'],...(EMO?[['emote','Emotes']]:[]),...(DAN?[['dance','Dances']]:[]),...(window.MUSIC?[['music','Music']]:[]),...Object.entries(SLOTS),['pu','Power-ups'],['bits','Buy T-bits']].map(([k,l])=>`<button data-stab="${k}" class="${k===shopTab?'on':''}${k==='deals'?' hot':k==='bits'?' gold':''}">${l}</button>`).join('')}</div>`;
+  let stabs=shopTabs();
   var vault,big;{const dl=bestDeal(),it=dl&&(dl.ap||dl.th),own1=it&&(dl.ap?iv.includes(it.id):own.includes(it.id)),k1=it&&(dl.th?'t:':'')+dl.id+':'+dl.now;
   vault=`<div class="vault"><div><span class="kick">Your balance</span><div class="shb">${COIN}<b class="num">${nf(bal)}</b></div></div><button class="mega" data-stab="bits">Get more t-bits</button></div>`;
   big=it&&shopTab==='deals'?`<div class="case${it.r==='R'||it.r==='L'?' foil':''}" style="--rc:${RAR[it.r][1]}"><div class="cp">${dl.th?preview(it):it.slot==='dance'?danPv(it.id):it.slot==='emote'?emoPv(it.id):it.slot==='music'?musPv(it.id):it.slot==='name'?`<div class="npv">${nameH(P.name,{name:it.id})}</div>`:it.slot==='frame'?`<div class="fpv">${framed(avatar(look,130,'full'),{frame:it.id})}</div>`:`<div class="rig" id="rig"></div>`}</div><div class="ci"><div class="rr">${rb(it.r)}<span class="st">${dl.th?'Theme':SLOTS[it.slot].replace(/s$/,'')}, today's best deal</span></div><h2>${esc(it.name)}</h2><p class="lead" style="margin:0">${esc(it.desc)}</p><div class="shp"><s>${nf(dl.price)}</s>${COIN}<span>${nf(dl.now)}</span><span class="off2">-${dl.off}%</span></div>${own1?'<button class="ghost" disabled>You own this</button>':`<button class="mega" data-deal="${k1}" ${bal<dl.now?'disabled':''}>${bal<dl.now?`Need ${nf(dl.now-bal)} more`:'Buy it'}</button>`}<span class="st">Ends in ${hm(untilMidnight())}</span></div></div>`:'';
@@ -1106,10 +1113,8 @@ function renderShop(){
   if(shopTab==='bits'){$('#shopGrid').innerHTML=stabs+renderPacks();return}
   if(shopTab==='pu'){$('#shopGrid').innerHTML=stabs+renderPU();return}
   if(shopTab==='deals'){$('#shopGrid').innerHTML=vault+tabsH+`<div class="g-sh">${big}<div class="g-dl">${renderDeals()}</div></div>${shopPacks()}${saleBanner()}`;return}
-  const cats=[['all','All gear'],...Object.entries(SLOTS)];
-  const items=shopItems();if(shopTab==='music')items.push(...FREEMU);if(shopTab==='music')items.sort((a,b)=>a.price-b.price);
-  $('#shopGrid').innerHTML=stabs+
-  (shopTab==='music'?['*']:RORD.split('')).map(r=>{const list=r==='*'?items:items.filter(i=>i.r===r);if(!list.length)return '';return `<div class="group${r==='*'?' mus':''}">${r==='*'?'':`<h2 style="color:${RAR[r][1]}">${RAR[r][0]}</h2>`}<div class="cards">${list.map(i=>{
+  const itemsOf=k=>{const l=shopItems(k);if(k==='music'){l.push(...FREEMU);l.sort((a,b)=>a.price-b.price)}return l};
+  const card=i=>{
     const key=(i.kind==='theme'?'t:':'')+i.id,has=i.kind==='theme'?own.includes(i.id):i.own||iv.includes(i.id),on=i.kind==='theme'?cur===i.id:i.slot==='music'?MUSIC.track===i.id:look[i.slot]===i.id;let btn;
     if(on)btn=i.kind==='theme'||i.own?'<button class="eq" disabled>Equipped</button>':`<button class="eq" data-uneq="${i.slot}">${i.slot==='music'?'Stop using':'Take off'}</button>`;
     else if(has&&i.slot==='dance')btn='<button class="eq" disabled>In your dances</button>';
@@ -1119,11 +1124,18 @@ function renderShop(){
     else if(bal<i.price)btn=`<button disabled>Need ${nf(i.price-bal)} more</button>`;
     else btn=`<button data-buy="${key}" class="${confirmId===key?'cfm':''}">${confirmId===key?'Tap again to buy':'Buy'}</button>`;
     const pv=i.kind==='theme'?preview(i.t):i.slot==='dance'?danPv(i.id):i.slot==='emote'?emoPv(i.id):i.slot==='music'?musPv(i.id):i.slot==='name'?`<div class="npv">${nameH(P.name,{name:i.id})}</div>`:i.slot==='frame'?`<div class="fpv">${framed(avatar(look,130,'full'),{frame:i.id})}</div>`:itemPic(look,i.slot,i.id);
-    return `<div class="sk r${i.r}${i.r==='L'?' foil':''}${on?' on':''}">${pv}<div class="b"><div class="rr">${rb(i.r)}<span class="st">${i.kind==='theme'?'Theme':SLOTS[i.slot].replace(/s$/,'')}</span></div><h3>${i.name}</h3><p>${i.desc}</p><div class="pr">${i.price?COIN+nf(i.price):i.id==='floor'||i.own?'Free':i.life?'Lifetime only':i.pass?'Battle pass':i.lvl?'Trader Level only':'Packs only'}</div>${btn}</div></div>`}).join('')}</div></div>`}).join('');
+    return `<div class="sk r${i.r}${i.r==='L'?' foil':''}${on?' on':''}">${pv}<div class="b"><div class="rr">${rb(i.r)}<span class="st">${i.kind==='theme'?'Theme':SLOTS[i.slot].replace(/s$/,'')}</span></div><h3>${i.name}</h3><p>${i.desc}</p><div class="pr">${i.price?COIN+nf(i.price):i.id==='floor'||i.own?'Free':i.life?'Lifetime only':i.pass?'Battle pass':i.lvl?'Trader Level only':'Packs only'}</div>${btn}</div></div>`};
+  const sec=SHOPSEC.find(s=>s[2]&&s[0]===shopTab);
+  /* a section: four of each kind, spread from the cheapest to the rarest */
+  if(sec){$('#shopGrid').innerHTML=stabs+shopKinds(sec).map(k=>{const l=itemsOf(k),n=Math.min(4,l.length),pick=Array.from({length:n},(_,i)=>l[n<2?0:Math.round(i*(l.length-1)/(n-1))]);
+    return n?`<div class="group shelf"><div class="shh"><h2>${shopKind(k)}</h2>${l.length>n?`<button class="ghost" data-stab="${k}" data-top="1" aria-label="See all ${l.length} ${shopKind(k).toLowerCase()}">See all ${l.length}</button>`:''}</div><div class="cards">${pick.map(card).join('')}</div></div>`:''}).join('');return}
+  const items=itemsOf(shopTab);
+  $('#shopGrid').innerHTML=stabs+
+  (shopTab==='music'?['*']:RORD.split('')).map(r=>{const list=r==='*'?items:items.filter(i=>i.r===r);if(!list.length)return '';return `<div class="group${r==='*'?' mus':''}">${r==='*'?'':`<h2 style="color:${RAR[r][1]}">${RAR[r][0]}</h2>`}<div class="cards">${list.map(card).join('')}</div></div>`}).join('');
 }
 $('#shopGrid').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.stab){shopTab=b.dataset.stab;renderShop();return}
+  if(b.dataset.stab){shopTab=b.dataset.stab;renderShop();if(b.dataset.top)scrollTo(0,0);return}
   if(b.dataset.life){paywall(null);return}
   if(b.dataset.gopass){go('pass');return}if(b.dataset.golvl){go('level');return}
   if(b.dataset.pu){buyPU(b.dataset.pu);return}
@@ -1139,7 +1151,7 @@ $('#shopGrid').addEventListener('click',e=>{
   const key=b.dataset.buy;if(!key)return;const th=key.startsWith('t:'),id=th?key.slice(2):key,it=th?SK.find(x=>x.id===id):APM[id];if(!it)return;
   if(confirmId!==key){confirmId=key;clearTimeout(confirmT);confirmT=setTimeout(()=>{confirmId=null;if($('#shop').classList.contains('on'))renderShop()},4000);renderShop();return}
   confirmId=null;clearTimeout(confirmT);if(store.get('bits',0)<it.price)return;setBits(-it.price);P.s.spent+=it.price;saveP();grant(it);
-  if(!th)wearIt(it);else applySkin(id);toast(`<div><b>${esc(it.name)} ${th?'unlocked and equipped':it.slot==='emote'||it.slot==='dance'?'is yours':it.slot==='music'?'is yours':'bought and equipped'}</b><span>${th?'Switch themes anytime in Shop, Themes':it.slot==='emote'?'Use it in any match against other players':it.slot==='dance'?'Use it in any match against other players, or on your Avatar tab':it.slot==='music'?'It plays across the whole site now. Switch tracks from the sound button':it.slot==='shape'?'Change color, expression and build on the Avatar tab':'Change it anytime on the Avatar tab'}</span></div>`);if(BG3)BG3.pulse('#ffe14d');renderShop();checkTrophies();
+  if(!th)wearIt(it);else applySkin(id);toast(`<div><b>${esc(it.name)} ${th?'unlocked and equipped':it.slot==='emote'||it.slot==='dance'?'is yours':it.slot==='music'?'is yours':'bought and equipped'}</b><span>${th?'Switch themes anytime in Shop, Themes &amp; Music':it.slot==='emote'?'Use it in any match against other players':it.slot==='dance'?'Use it in any match against other players, or on your Avatar tab':it.slot==='music'?'It plays across the whole site now. Switch tracks from the sound button':it.slot==='shape'?'Change color, expression and build on the Avatar tab':'Change it anytime on the Avatar tab'}</span></div>`);if(BG3)BG3.pulse('#ffe14d');renderShop();checkTrophies();
 });
 function grant(it){if(!SK.includes(it)){const v=inv();if(!v.includes(it.id)){v.push(it.id);store.set('inv',v)}}else{const o=store.get('owned',['floor']);if(!o.includes(it.id)){o.push(it.id);store.set('owned',o)}}}
 
@@ -1521,9 +1533,11 @@ function usePU(k){
   toast(`<div><b>${PU[k].n} used</b><span>${PU[k].d}</span></div>`);
 }
 $('#pubar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pushop){shopTab='pu';go('shop');return}usePU(b.dataset.use)});
+/* where each one works, read from the modes so the shop can't fall out of step: flash charts go dark, and a shared clock can't be stopped */
+const puModes=k=>[...MORD.Solo,...MORD.Versus].filter(x=>k==='freeze'?!RT_OF[x]:!MODES[x].flash).map(x=>MODES[x].name);
 function renderPU(){
   const bal=store.get('bits',0);
-  return `<p class="lead">Power-ups work in every chart mode except the Daily Challenge. Use each one once per chart. Keys: Z, P and F.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st">You have <b>${puN(k)}</b></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}><span>${n===5?'Buy 5':'Buy 1'}</span><i>${COIN}${nf(c)}</i></button>`}).join('')}</div></div></div>`).join('')}</div>`;
+  return `<p class="lead">Use power-ups in Quick games, each one once per chart. Compete, Replay, the Daily Challenge, the Weekly Cup, Flash Duel and Trivia are played without them.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st puw"><b>Works in</b> ${puModes(k).join(', ')}</p><p class="st puh"><span>You have <b>${puN(k)}</b></span><span>Key <b>${p.key}</b></span></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}><span>${n===5?'Buy 5':'Buy 1'}</span><i>${COIN}${nf(c)}</i></button>`}).join('')}</div></div></div>`).join('')}</div>`;
 }
 function buyPU(s){const [k,n,c]=s.split(':');if(store.get('bits',0)<+c)return;setBits(-c);P.s.spent+=+c;addPU(k,+n);toast(`<div><b>+${n} ${PU[k].n}</b><span>You have ${puN(k)} now</span></div>`);renderShop()}
 
