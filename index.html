@@ -1976,7 +1976,6 @@ function socLobby(){
 function duelInfo(L){return `<div><h3>${L.host?'Set up the chart':'Waiting for the host'}</h3>${L.host?LOS_AR.tfUi():`<p class="st">${esc(L.hostName)} picks the candles and starts the duel.</p>`}<p class="st">You both trade the same mystery chart from $100,000. The bigger account at the end wins.${L.host&&!L.peers.length?' Send the invite link to a friend or clanmate to fill the other seat.':''}</p></div>`}
 function duelLobby(){if(!SB){toast('<div><b>Duels need a connection</b><span>Try again in a moment</span></div>');return}
   if(LOBBY&&!LOBBY.net)LOBBY=null;if(!LOBBY)netLobbyNew();if(LOBBY.host){LOBBY.mode='arena';LOBBY.bm=[];netLobbyMembers(LOBBY);netLobbyTrack(LOBBY)}socMsg='';socTab='lobby';renderSocial()}
-const canPlay=()=>subActive()||freeLeft()>0||(P.adfree||0)>0;
 function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};(L.net?L.bm:L.m).push(e);if(L.net)netLobbyMembers(L);
   if(st.s!=='off')setTimeout(()=>{if(LOBBY!==L||!(L.net?L.bm:L.m).includes(e))return;e.st='in';if(L.net)netLobbyMembers(L);toast(`<div><b>${esc(p.name)} joined your lobby</b><span>${L.code}</span></div>`);if($('#social').classList.contains('on')&&socTab==='lobby')renderSocial()},st.s==='on'?rnd(1200,3200):rnd(5000,9000))}
 function lobbyStart(){
@@ -2826,14 +2825,14 @@ function netLobbyStart(L){
   if(L.peers.length+1>cap){toast(`<div><b>Too many players for ${LMODES[k]}</b><span>It takes ${cap}. Remove someone or pick another mode.</span></div>`);return}
   if(cap===2&&!L.peers.length&&!bots.length)return;
   /* starting a duel takes the game off the player's count itself, so only check here that one is left */
-  if(k==='arena'){if(!canPlay()){paywall(k,()=>netLobbyStart(L));return}const g=LOS_AR.lobbyDuel([me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))]);const f={k,host:me.id,ids:g.ros.map(x=>x.id),g};L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);return}
+  if(k==='arena'){if(!hasGame(k,()=>netLobbyStart(L)))return;const g=LOS_AR.lobbyDuel([me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))]);const f={k,host:me.id,ids:g.ros.map(x=>x.id),g};L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);return}
   if(!gate(k,()=>netLobbyStart(L)))return;
   const ps=[me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))];
   const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps,host:me.id,priv:1,fill:L.fill||cap===2?1:0,bots:bots.map(b=>({name:b.name,look:b.look,r:b.rating}))};
   L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);
 }
 function netLobbyGo(L,f){
-  if(f.k==='arena'){netLobbyClose();if(!canPlay()){paywall('arena',()=>{});if(onSocLobby())renderSocial();return}LOS_AR._begin(f.g);return}
+  if(f.k==='arena'){netLobbyClose();if(!hasGame('arena',()=>{})){if(onSocLobby())renderSocial();return}LOS_AR._begin(f.g);return}
   netLobbyClose();if(f.host!==mpId()&&!gate(f.k,()=>{})){socMsg='';if(onSocLobby())renderSocial();return}
   const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="ovb mm"><h2>Starting ${LMODES[f.k]}</h2><p class="st">Get ready.</p></div>`;
   mpJoin(f,mm=>{ov.hidden=true;start(f.k,mm)},()=>{ov.innerHTML='<div class="ovb"><h2>Couldn\'t connect to the game</h2><p class="st">Check your connection and try again.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true});
