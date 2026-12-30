@@ -9,6 +9,8 @@ const index=async()=>IX||(IX=await fetch('/intraday/index.json',{cache:'no-cache
 const me=()=>({id:B.mpId(),name:B.P.name,look:B.myLook(),r:B.rt('versus')});
 const deskSeat=d=>({id:'d-'+d.id,name:d.n,desk:d,r:1200});
 const face=(x,sz)=>x.desk?`<span class="dsf" style="--c:${x.desk.c};--sz:${sz}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${{trend:'M3 17l6-6 4 3 8-9',break:'M3 16h9V8M8 11l4-4 4 4M14 4h7',fade:'M3 6c6 0 6 12 12 12h6M17 14l4 4-4 3',mom:'M13 2L5 13h6l-1 9 9-12h-6z',range:'M3 5h18M3 19h18M4 16l4-8 4 8 4-8 4 8',swing:'M2 14c3-8 6-8 9 0s6 8 11-2',vwap:'M3 12h18M5 17l4-9 4 7 3-5 3 4'}[x.desk.id]}"/></svg></span>`:B.ringAv(x.look||{},sz);
+/* a seat: the player's card, or a House desk with its mark */
+const seatH=(x,w,sz,sub)=>x.desk?`${face(x,sz)}<b>${nm(x)}</b><span>${sub||''}</span>`:B.pCard(x.name,x.look||{},{t:B.badge(x.r),r:x.r,w});
 const nm=x=>x.desk?`${esc(x.name)} <i class="hs">House</i>`:B.nameH(x.name,x.look)+' '+B.flagH(x.look,15);
 const toast=(a,b)=>B.toast(`<div><b>${a}</b>${b?`<span>${b}</span>`:''}</div>`);
 
@@ -18,7 +20,7 @@ function brk(){const y=[22,62,102,142,182,222,262,302];return `<svg class="brk" 
 function home(){
   if(M&&!M.over)return;const a=B.P.ar||{n:0,w:0},r=B.rt('versus');clearInterval(home.t);
   box.innerHTML=`<div class="band arh"><div class="arhd"><div><h1 class="pt">Compete</h1><p class="lead">Same chart, same candles, same clock. Trade it better than they do.</p></div>
-  <div class="arme">${B.ringAv(B.myLook(),52)}<div><b>${B.nameH(B.P.name,B.myLook())} ${B.flagH(B.myLook(),16)}</b><span>${B.badge(r)} <span class="num">${nf(r)}</span></span></div><dl><div><dt>Matches</dt><dd class="num">${nf(a.n)}</dd></div><div><dt>Won</dt><dd class="num">${nf(a.w)}</dd></div></dl><button class="ghost" id="arDesk">My setup</button></div></div>
+  <div class="arme">${B.myCard({w:'280px'})}<dl><div><dt>Matches</dt><dd class="num">${nf(a.n)}</dd></div><div><dt>Won</dt><dd class="num">${nf(a.w)}</dd></div></dl><button class="ghost" id="arDesk">My setup</button></div></div>
   <div id="arTf">${tfUi()}</div>
   <div class="arg">
    <div class="arc1"><canvas id="arDemo" aria-hidden="true"></canvas><div class="arcc"><span class="tagl">1 v 1</span><h2>Duel</h2><p>One mystery chart, dealt to both of you at the same second. You both start with $100,000. The bigger account at the end wins.</p><div class="btns"><button class="mega" id="arDuel">Find an opponent</button><span class="st">750 t-bits for a win, plus rating</span></div></div></div>
@@ -50,10 +52,10 @@ function tfOn(root,after){root.querySelectorAll('[data-tfp]').forEach(b=>b.oncli
 /* ---------- finding a match ---------- */
 const ov=document.getElementById('ov');
 function dlg(h){const st=!ov.hidden&&ov.querySelector('.arq')?' still':'';ov.hidden=false;ov.innerHTML=`<div class="ovb rdy arq${st}">${h}</div>`;return s=>ov.querySelector(s)}
-const vsUi=(ros,cap)=>`<div class="seats n${cap}">${Array.from({length:cap},(_,i)=>ros[i]?`<div class="on">${face(ros[i],cap>2?52:92)}<b>${nm(ros[i])}</b><span class="num">${ros[i].desk?'':nf(ros[i].r)}</span></div>`:`<div><span class="nos" style="--sz:${cap>2?52:92}px"></span><b>Open seat</b><span>&nbsp;</span></div>`).join('')}</div>`;
+const vsUi=(ros,cap)=>`<div class="seats n${cap}">${Array.from({length:cap},(_,i)=>ros[i]?`<div class="on">${seatH(ros[i],'100%',cap>2?52:92)}</div>`:`<div><span class="nos" style="--sz:${cap>2?52:92}px"></span><b>Open seat</b><span>&nbsp;</span></div>`).join('')}</div>`;
 function queue(k){
   if(!B.gate('replay',()=>queue(k)))return;leaveQ();const cap=k==='ko'?A.RULES.ko.cap:2,my={...me(),at:Date.now()},SB=B.SB,wait=k==='ko'?25:20,pk=setup(),q=Q={k,cap,pk,list:[my],t0:Date.now(),done:false};
-  const sz=cap>2?(innerWidth<620?52:64):innerWidth<620?104:132,seat=x=>({id:x.id,html:`${face(x,sz)}<b>${nm(x)}</b><span class="${x.desk?'':'num'}">${x.desk?(cap>2?'':x.desk.d):nf(x.r)}</span>`}),mine=L=>L.slice().sort((a,b)=>(b.id===my.id)-(a.id===my.id)).slice(0,cap);
+  const sz=cap>2?(innerWidth<620?52:64):innerWidth<620?84:110,cw=(cap>2?(innerWidth<620?164:Math.min(240,innerWidth*.21)):innerWidth<620?168:Math.min(340,innerWidth*.27))+'px',seat=x=>({id:x.id,html:seatH(x,cw,sz,cap>2?'':x.desk&&x.desk.d)}),mine=L=>L.slice().sort((a,b)=>(b.id===my.id)-(a.id===my.id)).slice(0,cap);
   const paint=()=>{if(Q!==q||q.done)return;const s=Math.floor((Date.now()-q.t0)/1000),o={title:(k==='ko'?'Knockout':'Duel')+` <small>${tfN(pk.tf)}${pk.n!==180||pk.st!==1500?`, ${pk.n} candles`:''}</small>`,cap,seats:mine(q.list.slice(0,cap)).map(seat),head:k==='ko'?'Filling the table':!SB||s>=wait?'Nobody free yet':'Hunting for an opponent',sub:!SB?'Live play needs a connection to our servers, and it isn\'t up right now.':k==='ko'?`Starts in ${Math.max(0,wait-s)}s, or when 8 are in. House desks fill the seats left over.`:s<wait?'Looking for a trader near your rating.':'Keep waiting, or play a House desk.',btns:[{label:k==='ko'?'Start now with House desks':'Play a House desk',id:'qH',primary:k==='duel'&&s>=wait||!SB,fn:()=>launch(q,true)},{label:'Cancel',id:'qX',fn(){leaveQ();q.v.close()}}]};if(q.v)q.v.set(o);else q.v=LOS_Q.open(o)};
   const slam=g=>{const L=mine([...g.ros,...g.dk.map(i=>deskSeat(A.DESKS.find(d=>d.id===i)))]);q.v?q.v.found({head:k==='ko'?'Table full':'Match found',sub:'Get ready.',seats:L.map(seat)},()=>begin(g),1300):begin(g)};
   const host=()=>{const L=q.list;return L[0]&&L[0].id===my.id};

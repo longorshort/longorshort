@@ -349,7 +349,7 @@ body.playing .toast{bottom:auto;top:calc(var(--head) + 12px);transform:translate
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 @media(max-width:760px){
 .hud .mode:not(:has(+.pips)){display:none}
-.vsb .vp .ring{--sz:32px!important}.hud.vsb .vp{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;padding:8px var(--gut);align-content:center}.vsb .vp .ring,.vsb .vp .rg{display:block}.vsb .vp .who{grid-column:1/-1;grid-row:2;min-width:0}.vsb .vp .sc{margin:0;align-self:center;font-size:27px}
+.hud.vsb .vp{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;padding:8px var(--gut);align-content:center}.vsb .vp .ring,.vsb .vp .rg{display:block}.vsb .vp .who{grid-column:1/-1;grid-row:2;min-width:0}.vsb .vp .sc{margin:0;align-self:center;font-size:27px}
 .hud.vsb .vp.o{grid-template-columns:1fr auto;direction:ltr}.vsb .vp.o .sc{grid-column:1;grid-row:1;text-align:right}.vsb .vp.o>:nth-child(2){grid-column:2;grid-row:1}
 }
 @media(max-width:760px){#tabs [data-s="Ranks"]{font-size:0}#tabs [data-s="Ranks"]::after{content:"Ranks";font-size:11.5px}}
