@@ -1335,6 +1335,8 @@ function freeLine(){if(subActive())return 'Unlimited games';const n=freeLeft(),x
 function gate(k,cont){cont=cont||(()=>start(k));if(subActive()||freeLeft()>0)return true;
   if((P.adfree||0)>0){P.adfree--;saveP();if(!P.adfree)setTimeout(()=>toast(`<div><b>That was your last extra game</b><span>Grab 10 more or go Lifetime for unlimited games</span></div>`),900);return true}
   paywall(k,cont);return false}
+/* same check, but takes nothing off the pack: for waiting rooms, where the match itself uses the game when it starts */
+function hasGame(k,cont){if(subActive()||freeLeft()>0||(P.adfree||0)>0)return true;paywall(k,cont);return false}
 const lockSvg='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="6" fill="#f5c542"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28" stroke="#f5c542" stroke-width="6" fill="none"/><circle cx="32" cy="42" r="5" fill="#7a5510"/><rect x="30" y="44" width="4" height="8" fill="#7a5510"/></svg>';
 function paywall(k,cont){
   if(window.losTrack)window.losTrack('paywall',k?'gate':'menu');
@@ -1794,7 +1796,7 @@ function replayDone(o){
 /* a finished Compete match: XP, t-bits and the record used for rings */
 function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
   const boost=o.earn>0&&P.boost>0,e=boost?o.earn*2:o.earn;if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
-window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
+window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,hasGame,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
 /* ---------- Trader Level: permanent, never resets, never sold ----------
