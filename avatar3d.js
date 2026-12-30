@@ -116,6 +116,9 @@ window.LOS_AV3=function(opt){
     const nn=new Float32Array(N*3);for(let i=0;i<N;i++){const x=b.n[i*4],y=b.n[i*4+1],z=b.n[i*4+2],l=Math.hypot(x,y,z)||1;nn[i*3]=x/l;nn[i*3+1]=y/l;nn[i*3+2]=z/l}g.setAttribute('normal',new T3.BufferAttribute(nn,3));
     const M=MO.filter(e=>b['mi_'+e]);if(M.length){g.morphAttributes.position=MO.map(e=>{const d=new Float32Array(N*3),ix=b['mi_'+e],v=b['md_'+e],s=b['s_'+e];if(ix)for(let i=0;i<ix.length;i++)for(let c=0;c<3;c++)d[ix[i]*3+c]=v[i*3+c]*s;return new T3.BufferAttribute(d,3)});g.morphTargetsRelative=true}
     g.boundingSphere=new T3.Sphere(V(0,1,0),3);return g});
+  /* a shirt worn under a vest: the back is drawn in so no fold shows through; front, sleeves and collar stay as they are */
+  const under=(k,n)=>once('un'+k+n,()=>{const g=geo(k,n).clone(),p=g.attributes.position,m=g.attributes.normal,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array;
+    for(let i=0;i<p.count;i++){let w=0;for(let c=0;c<4;c++){const b=si[i*4+c];if(b<4||b===5||b===28)w+=sw[i*4+c]}const y=p.getY(i),d=.035*sm(.55,.95,w/255)*(1-sm(1.46,1.52,y))*(1-sm(-.03,.03,p.getZ(i)));p.setXYZ(i,p.getX(i)-m.getX(i)*d,y-m.getY(i)*d,p.getZ(i)-m.getZ(i)*d)}return g});
   const MO=['blink','smile','grin','cool','smirk','brow'];
 
   const GX=x=>512+x*1060,GY=y=>(1.55-y)*1700;
@@ -371,7 +374,7 @@ H=.00120*g1+.00075*dome*(1.-vPaint.r*.7)+.00012*v2.y;vec3 top=uA*(.55+.75*mot)*(
       const o=mesh(strands(st,n,cover,lenOf(L)),m('hair'+hc,()=>new T3.MeshStandardMaterial({color:hb,vertexColors:true,side:T3.DoubleSide,roughness:.5,envMapIntensity:.55})),null)
       const hg=new T3.Group();hg.position.copy(R[I.head]).negate();bones[I.head].add(hg);hg.add(o);o.castShadow=o.receiveShadow=true;o.frustumCulled=false}}
     /* clothes */
-    const o0={tx:tp.tx,nm:tp.nm,rough:tp.rough,lea:tp.lea},mats=tp.c.map((c,i)=>c==='o'?garm('o','#ffffff',{tx:tp.tx+'_o'}):i===1&&tp.lea?garm('i',c,{tx:tp.tx,nm:1}):i===1&&tp.rough1?armhole(garm('s'+n,c,{tx:tp.tx,nm:1,rough:tp.rough1}),tp.c[0],R[I.uarmL],R[I.farmL]):garm('b',c,o0));while(mats.length<3)mats.push(mats[mats.length-1]);if(tp.rough1)mats[0]=mats[1];it(tp.f,mats);
+    const o0={tx:tp.tx,nm:tp.nm,rough:tp.rough,lea:tp.lea},mats=tp.c.map((c,i)=>c==='o'?garm('o','#ffffff',{tx:tp.tx+'_o'}):i===1&&tp.lea?garm('i',c,{tx:tp.tx,nm:1}):i===1&&tp.rough1?armhole(garm('s'+n,c,{tx:tp.tx,nm:1,rough:tp.rough1}),tp.c[0],R[I.uarmL],R[I.farmL]):garm('b',c,o0));while(mats.length<3)mats.push(mats[mats.length-1]);if(tp.rough1)mats[0]=mats[1];tp.shell?put(under(tp.f,n),mats):it(tp.f,mats);
     if(tp.dec)put(decalGeo(tp.f,n),decalMat(topK,tp.dec)).castShadow=false;
     if(tp.shell){const [k,c,o]=tp.shell;it(k,m('shell'+k,()=>PM(c,Object.assign({bumpMap:bump('weave',60,60),bumpScale:.0004,side:T3.DoubleSide},o))));if(tp.dec2)put(decalGeo(k,n),decalMat(topK+'2',tp.dec2)).castShadow=false}
     if(tp.armor){const st=m('plate',()=>PM('#b9c4d4',{metalness:1,roughness:.24,envMapIntensity:1.4,side:T3.DoubleSide}));it('t_plate',st);it('t_abs',m('plate2',()=>PM('#48525f',{metalness:.9,roughness:.34,side:T3.DoubleSide})))}
