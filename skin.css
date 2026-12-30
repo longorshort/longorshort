@@ -395,3 +395,4 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @media(max-width:760px){.shop .stabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.shop .stabs button{padding:0 4px;font-size:14px;background:var(--panel)}.shop .stabs button.on{background:var(--panel2)}.skinds{padding:0 4px;column-gap:20px}}
 @media(min-width:761px){.shop .shelf .apv{height:auto;aspect-ratio:236/210}}
 @media(max-width:760px){.shop .stabs button{font-size:13px;letter-spacing:-.01em;white-space:nowrap}}
+.puc .b p{flex:none;min-height:0}.puc .b .puh{display:flex;justify-content:space-between;margin-top:auto}@media(min-width:761px){.puc .b>p:first-of-type{min-height:3em}}.puc .st b{color:var(--ink);font-weight:650}

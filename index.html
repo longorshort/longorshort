@@ -1533,9 +1533,11 @@ function usePU(k){
   toast(`<div><b>${PU[k].n} used</b><span>${PU[k].d}</span></div>`);
 }
 $('#pubar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pushop){shopTab='pu';go('shop');return}usePU(b.dataset.use)});
+/* where each one works, read from the modes so the shop can't fall out of step: flash charts go dark, and a shared clock can't be stopped */
+const puModes=k=>[...MORD.Solo,...MORD.Versus].filter(x=>k==='freeze'?!RT_OF[x]:!MODES[x].flash).map(x=>MODES[x].name);
 function renderPU(){
   const bal=store.get('bits',0);
-  return `<p class="lead">Power-ups work in every chart mode except the Daily Challenge. Use each one once per chart. Keys: Z, P and F.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st">You have <b>${puN(k)}</b></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}><span>${n===5?'Buy 5':'Buy 1'}</span><i>${COIN}${nf(c)}</i></button>`}).join('')}</div></div></div>`).join('')}</div>`;
+  return `<p class="lead">Use power-ups in Quick games, each one once per chart. Compete, Replay, the Daily Challenge, the Weekly Cup, Flash Duel and Trivia are played without them.</p><div class="cards pus">${Object.entries(PU).map(([k,p])=>`<div class="sk puc"><div class="puic">${p.ic}</div><div class="b"><h3>${p.n}</h3><p>${p.d}</p><p class="st puw"><b>Works in</b> ${puModes(k).join(', ')}</p><p class="st puh"><span>You have <b>${puN(k)}</b></span><span>Key <b>${p.key}</b></span></p><div class="pubuy">${[1,5].map(n=>{const c=n===5?Math.round(p.price*5*.8):p.price;return `<button data-pu="${k}:${n}:${c}" ${bal<c?'disabled':''}><span>${n===5?'Buy 5':'Buy 1'}</span><i>${COIN}${nf(c)}</i></button>`}).join('')}</div></div></div>`).join('')}</div>`;
 }
 function buyPU(s){const [k,n,c]=s.split(':');if(store.get('bits',0)<+c)return;setBits(-c);P.s.spent+=+c;addPU(k,+n);toast(`<div><b>+${n} ${PU[k].n}</b><span>You have ${puN(k)} now</span></div>`);renderShop()}
 
