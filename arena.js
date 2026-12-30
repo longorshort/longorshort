@@ -4,7 +4,7 @@
 'use strict';
 const B=window.LOSB,A=window.LOS_AC,RP=window.LOS_RP,{esc,nf,store}=B,box=document.getElementById('arBox'),$=s=>box.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const pc=(v,d=2)=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(d)+'%',ret=eq=>eq/A.RULES.cash-1,cls=v=>v>0?'up':v<0?'dn':'',ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),rid=()=>Math.random().toString(36).slice(2,10);
-const VER='a1b',LEAD=7000;let IX=null,Q=null,T=null,M=null,DAY=null,dayAt=0,F={};
+const VER='a1c',LEAD=7000;let IX=null,Q=null,T=null,M=null,DAY=null,dayAt=0,F={};
 const index=async()=>IX||(IX=await fetch('/intraday/index.json').then(r=>{if(!r.ok)throw 0;return r.json()})),load=n=>F[n]=F[n]||fetch(`/intraday/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete F[n];throw e});
 const me=()=>({id:B.mpId(),name:B.P.name,look:B.myLook(),r:B.rt('versus')});
 const deskSeat=d=>({id:'d-'+d.id,name:d.n,desk:d,r:1200});
@@ -27,7 +27,7 @@ function home(){
    <div class="arc4"><div class="arcc"><span class="tagl">Private</span><h2>Table with friends</h2><p>Up to 8 traders on one link. You pick the format and when it starts.</p><div class="btns"><button class="primary" id="arNew">Make a table</button></div><form class="jn" id="arJ"><input id="arC" maxlength="5" placeholder="Table code" autocomplete="off" aria-label="Table code"><button class="ghost">Join</button></form></div></div>
   </div>
   <h2 class="sh">House desks <span class="st">They take the empty seats. Each one trades a fixed, public rule on the same candles you see.</span></h2>
-  <div class="dsks">${A.DESKS.map(d=>`<div style="--c:${d.c}">${face({desk:d},44)}<b>${d.n}</b><span>${d.d}</span></div>`).join('')}</div></div>`;
+  <div class="dsks">${A.DESKS.map(d=>`<div style="--c:${d.c}">${face({desk:d},44)}<b>${d.n}</b><span>${d.d}</span></div>`).join('')}</div><p class="dcr">${A.CREDIT}</p></div>`;
   $('#arDuel').onclick=()=>queue('duel');$('#arKo').onclick=()=>queue('ko');$('#arDay').onclick=enterDay;$('#arNew').onclick=()=>table(code(),true);$('#arJ').onsubmit=e=>{e.preventDefault();const c=$('#arC').value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))table(c,false);else toast('Codes are 5 letters or numbers')};$('#arDesk').onclick=()=>window.LOS_DESK.open();
   const tfr=()=>{const e=$('#arTf');if(!e)return;e.innerHTML=tfUi();tfOn(e,tfr)};tfr();
   demo($('#arDemo'));paintDay();if(Date.now()-dayAt>20000)getDay();home.t=setInterval(()=>{if(!box.closest('.screen').classList.contains('on')){clearInterval(home.t);return}const e=$('#dyEnd');if(e)e.textContent='Closes in '+left()},1000);{const e=$('#dyEnd');e.textContent='Closes in '+left()}}
@@ -84,7 +84,7 @@ async function begin(g){
   const m=M={g,k:g.k,R,mine,over:false,out:null,fin:{},cut:{},res:{},ros:[...g.ros.map(x=>({...x,h:1,eq:A.RULES.cash})),...(g.dk||[]).map(i=>{const x=deskSeat(A.DESKS.find(d=>d.id===i));return {...x,cur:A.desk(x.desk,d.bars,d.at,R.tf),eq:A.RULES.cash}}),...(g.goals||[])]};m.humans=g.ros.length;
   if(m.humans>1&&B.SB)net(m);
   const wait=(g.wait??LEAD)-(performance.now()-recv);ov.hidden=true;
-  await RP.begin({mode:'arena',free:!!g.free,name:'Mystery chart',full:d.name,sym:d.sym+'/USD',bars:d.bars,at:d.at,cash:A.RULES.cash,lev:A.RULES.lev,floor:A.RULES.cash*.5,base:R.tf,hide:true,dec:d.dec,kind:'crypto',t0:Date.now()+wait,stepMs:R.step,
+  await RP.begin({mode:'arena',free:!!g.free,name:'Mystery chart',full:d.name,sym:d.sym,bars:d.bars,at:d.at,cash:A.RULES.cash,lev:A.RULES.lev,floor:A.RULES.cash*.5,base:R.tf,hide:true,dec:d.dec,kind:d.kind,cr:1,t0:Date.now()+wait,stepMs:R.step,
     onBar:(i,eq)=>bar(m,i,eq),onEnd:e=>end(m,e),onLeave:f=>quit(m,f)});if(!RP.on){kill(m);M=null;home();return}race(m)}
 function net(m){const ch=m.ch=B.SB.channel('los-ar-m-'+m.g.mid,{config:{presence:{key:m.mine},broadcast:{self:false}}});m.seen=new Set([m.mine]);
   ch.on('presence',{event:'sync'},()=>{const on=new Set(Object.keys(ch.presenceState()));on.forEach(x=>m.seen.add(x));for(const x of m.ros)if(x.h&&x.id!==m.mine&&m.seen.has(x.id)){const gone=!on.has(x.id);if(gone&&!x.gone){x.gone=1;x.gt=Date.now()}else if(!gone)x.gone=0}});
@@ -128,7 +128,7 @@ function sheet(h){const rp=document.querySelector('#rpBox .rp');if(!rp)return nu
 function result(m,o){const e=m.e,s=RP._s(),L=o.list||[],top=L.slice(0,3);
   const el=sheet(`<div class="arrh ${o.win?'won':''}"><h1 class="${o.win?'foiltx':''}">${esc(o.title)}</h1><p>${esc(o.sub||(m.walk?'Your opponent left the match.':m.cutOut?'You were in the bottom half at the cut.':e.bust?'Your account hit the 50% loss limit.':`You finished ${pc(ret(e.eq))} on ${s.full}.`))}</p><div class="arrs">${o.earn?`<span>${B.COIN}+${nf(o.earn)}</span>`:''}<span>+${o.xp} XP</span>${o.rc?`<span class="${o.rc.d>=0?'up':'dn'}">${o.rc.d>=0?'+':'−'}${Math.abs(o.rc.d)} rating, ${nf(o.rc.to)}</span>`:''}</div></div>
    <div class="arr2"><div><h3>Standings</h3><table class="lb"><tbody>${L.map((x,i)=>`<tr class="${x.id===m.mine||x.me?'me':''}"><td class="num">${x.place||x.out||i+1}</td><td class="pl">${face(x,30)}<span>${x.id===m.mine||x.me?'You':nm(x)}</span></td><td class="r num ${cls(ret(x.eq))}">${pc(ret(x.eq))}</td></tr>`).join('')}</tbody></table></div>
-   <div><h3>Your account</h3><canvas id="arEq"></canvas><div class="sts">${[['Trades',e.st.n],['Won',e.st.n?Math.round(e.st.wr*100)+'%':'0%'],['Best trade',e.st.n?money(e.st.best):'None'],['Biggest dip',pc(-e.st.dd||0)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="st">The chart was ${esc(s.full)}, ${esc(s.sym)}, ${tfL(m.R.tf)} candles, ${new Date(s.bars[s.n0].t*1e3).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}.</p></div></div>
+   <div><h3>Your account</h3><canvas id="arEq"></canvas><div class="sts">${[['Trades',e.st.n],['Won',e.st.n?Math.round(e.st.wr*100)+'%':'0%'],['Best trade',e.st.n?money(e.st.best):'None'],['Biggest dip',pc(-e.st.dd||0)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="st">The chart was ${esc(s.full)}, ${esc(s.sym)}, ${tfL(m.R.tf)} candles, ${new Date(s.bars[s.n0].t*1e3).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/New_York'})}. ${A.CREDIT}</p></div></div>
    <div class="btns">${m.k==='day'?'':`<button class="primary" id="arA">${m.g.priv?'Back to Compete':'Play again'}</button>`}<button class="ghost" id="arV">Look at the chart</button><button class="ghost" id="arM">All of Compete</button></div>`);if(!el)return;
   const q=z=>el.querySelector(z);if(e.eqs&&e.eqs.length)RP.eqChart(q('#arEq'),[e.start,...e.eqs],e.start,[]);const out=()=>{RP.stop();B.show('arena');M=null;home()};s.onLeave=out;
   if(q('#arA'))q('#arA').onclick=()=>{out();if(!m.g.priv)queue(m.k)};q('#arM').onclick=out;q('#arV').onclick=()=>{el.hidden=true;const b=document.getElementById('rpEnd');b.textContent='Result';b.onclick=()=>{el.hidden=false}}}

@@ -1,9 +1,7 @@
 """Sculpts the monkey, elephant and alligator heads as smooth solids and writes them for avatar3d.js.
 Units are metres in the avatar's space: eyes near y=1.70, face looks along +z."""
-import numpy as np,json,struct,sys
-from skimage.measure import marching_cubes
-from skimage import measure
-OUT='/home/user/longorshort/av/'
+import numpy as np,json,struct,sys,os
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','av','')
 Y0=1.70
 def ell(P,c,r,rot=None):
     q=P-np.array(c)
@@ -120,8 +118,9 @@ def normals(p,t):
     for i in range(3):np.add.at(n,t[:,i],f)
     return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
 def solid(f,lo,hi,h):
+    from skimage.measure import marching_cubes
     ax=[np.arange(l,u+h,h) for l,u in zip(lo,hi)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype('f4');D=f(G.reshape(-1,G.shape[1]*G.shape[2],3).astype(float)).reshape(G.shape[:3])
-    v,t,_,_=marching_cubes(D,0,spacing=(h,h,h));v=v+np.array(lo);l=measure.label(D<0);return clean(v,t)
+    v,t,_,_=marching_cubes(D,0,spacing=(h,h,h));v=v+np.array(lo);return clean(v,t)
 def clean(v,t):
     par=np.arange(len(v))
     for _ in range(200):
@@ -132,12 +131,14 @@ def clean(v,t):
         par=q
     c=np.bincount(par,minlength=len(v));b=c.argmax();k=par==b;ix=-np.ones(len(v),int);ix[k]=np.arange(k.sum());t=t[k[t[:,0]]];return v[k],ix[t]
 def rotx(p,c,a):q=p-np.array(c);ca,sa=np.cos(a),np.sin(a);return np.stack([q[:,0],q[:,1]*ca-q[:,2]*sa,q[:,1]*sa+q[:,2]*ca],1)+np.array(c)
-def out(name,v,t,col,morph):
+def out(name,v,t,col,morph,n=None,coat=None):
     # weld nothing, just write; skin to neck and head bones
-    n=normals(v,t)
-    if ((n*(v-v.mean(0))).sum(1)).mean()<0:t=t[:,::-1];n=-n
+    given=n is not None
+    if not given:n=normals(v,t)
+    if not given and ((n*(v-v.mean(0))).sum(1)).mean()<0:t=t[:,::-1];n=-n
     P=v+np.array([0,Y0,0]);y=v[:,1];h=ss(-.20,-.09,y);c=(P.max(0)+P.min(0))/2;m=abs(P-c).max()/32767
     A=dict(p=np.round((P-c)/m).astype('<i2'),nn=np.pad(np.round(n*127),((0,0),(0,1))).astype('i1'),c=np.round(np.clip(col,0,1)*255).astype('u1'),i=t.ravel().astype('<u2'),w=np.round(h*255).astype('u1'));H=dict(n=len(v),o=c.round(6).tolist(),m=float(m))
+    if coat is not None:A['k']=np.round(np.clip(coat,0,1)*255).astype('u1')
     for k,d in morph.items():
         I=np.where(np.linalg.norm(d,axis=1)>2e-5)[0];s=abs(d).max()/127;A['mi_'+k]=I.astype('<u2');A['md_'+k]=np.round(d[I]/s).astype('i1');H['s_'+k]=float(s)
     assert len(v)<65536,len(v)
