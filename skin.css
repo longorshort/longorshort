@@ -396,3 +396,37 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @media(min-width:761px){.shop .shelf .apv{height:auto;aspect-ratio:236/210}}
 @media(max-width:760px){.shop .stabs button{font-size:13px;letter-spacing:-.01em;white-space:nowrap}}
 .puc .b p{flex:none;min-height:0}.puc .b .puh{display:flex;justify-content:space-between;margin-top:auto}@media(min-width:761px){.puc .b>p:first-of-type{min-height:3em}}.puc .st b{color:var(--ink);font-weight:650}
+/* ---------- outfits (fits.js) ---------- */
+/* the figure stands in a glow that takes the color of a finished set */
+.fstage,#hFit,.qfig>div{position:absolute;inset:0;z-index:1}.frs,.hfig,.qfig{--fc:#8f86ff;position:relative;isolation:isolate}
+.frs::before,.hfig::before,.qfig::before{content:"";position:absolute;inset:4% -6% 0;z-index:0;background:radial-gradient(50% 46% at 50% 52%,color-mix(in srgb,var(--fc) 30%,transparent),transparent)}
+.frs::after,.hfig::after,.qfig::after{content:"";position:absolute;left:14%;right:14%;bottom:1%;height:9%;z-index:0;border-radius:50%;background:radial-gradient(closest-side,#000a,transparent)}
+.fglow::before{background:radial-gradient(50% 50% at 50% 54%,color-mix(in srgb,var(--fc) 72%,transparent),color-mix(in srgb,var(--fc) 22%,transparent) 62%,transparent);animation:fbreath 3.2s ease-in-out infinite alternate}@keyframes fbreath{from{opacity:.65}to{opacity:1}}
+.fglow::after{background:radial-gradient(closest-side,transparent 52%,var(--fc) 66%,color-mix(in srgb,var(--fc) 40%,transparent) 78%,transparent)}html.calm .fglow::before{animation:none}
+.fstage{inset:-12% -14% -3%}.fstage img,#hFit img,.qfig img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
+.fstage.bd,#hFit.bd{border-radius:22px;overflow:hidden}
+/* what it is worth */
+.ftag{display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--sans);color:var(--mute);white-space:nowrap}.ftag.set b{padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--fc) 22%,#0b0e12);color:color-mix(in srgb,var(--fc) 70%,#fff);font-weight:700}
+.qs .ftag{flex-direction:column;gap:6px;margin-top:2px;color:#b9c0cb}
+/* home: the chart on the left, you on the right */
+.hhw canvas{width:60%!important}.hfig{position:absolute!important;right:2%;bottom:0;width:40%;top:0}#hFit{inset:-10px -12% 118px -30%}#hFit.bd{inset:14px 6px 140px 0}.hfig::before{bottom:118px}.hfig::after{bottom:124px;height:40px;left:4%;right:24%}
+.hhr{width:min(300px,42%)}.hfp{position:absolute;right:14px;bottom:-74px;z-index:3;width:min(380px,58%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:12px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 92%,transparent);box-shadow:0 26px 60px -20px #000}
+.hfn{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;font:700 18px var(--disp),Saira}.hfn .ftag{flex-wrap:wrap}.hfp .fgoal{grid-column:1/-1;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:8px}.hfp .fgp,.hfp .fgp .apv{width:44px;height:50px}.hfp .fgs,.hfp .fgx .st:first-child{display:none}.hfp .fgx b{font-size:15px}.hh{padding-bottom:64px}.hfp .primary.sm{min-height:40px;padding:0 16px;font-size:14.5px}
+/* what you are saving for */
+.fgoal{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border-radius:16px;background:var(--bg);color:var(--ink);text-align:left}
+.fgp,.fgp .apv{display:block;width:64px;height:72px}.fgp .apv{border-radius:10px;overflow:hidden;position:relative;background:var(--panel2)}.fgp img.av{width:100%!important;height:100%!important;object-fit:cover}
+.fgx{display:flex;flex-direction:column;gap:3px;min-width:0}.fgx b{font-size:16px;line-height:1.2}.fgx .st{font-size:13px}.fgb{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:3px 0 1px}.fgb i{display:block;height:100%;border-radius:9px;background:var(--bone)}.fgs{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--fc) 75%,var(--ink))}
+.fgoal>button{min-height:40px!important;padding:0 16px!important;font-size:14.5px}
+/* result screens */
+.fres .frs{height:clamp(220px,32vh,320px);width:260px}.ra .fgoal .primary{background:var(--bone)!important;border-color:var(--bone)!important;color:var(--boneInk)!important}.ra .fgoal .ghost{color:var(--ink)!important;border-color:var(--line)!important}.fgoal{max-width:560px}.frb{font-size:16px;font-weight:600}
+.arrh:has(.fstage){position:relative;padding-right:270px;min-height:290px}.arrh .frs{position:absolute;right:0;top:0;bottom:0;width:250px}
+/* match intro */
+.qfig{width:min(30vw,300px);height:min(48vh,440px)}.qs:not(.fg)>.qfig{position:absolute;visibility:hidden}.qs.fg>.ring,.qs.fg>.rvo{display:none}.qfig>div{left:-14%;right:-14%}.duo .qseats:has(.fg~.fg){align-items:start}
+/* sets in the shop */
+.fsl{margin:-4px 0 16px;max-width:74ch}.fset{--fc:var(--rc)}.fset .apv{height:270px!important;aspect-ratio:auto!important;background:radial-gradient(60% 60% at 50% 55%,color-mix(in srgb,var(--rc) 60%,transparent),transparent),var(--panel2)!important}.fset .apv img.av{position:absolute;inset:8px 0 0;width:100%!important;height:calc(100% - 8px)!important;object-fit:contain!important}
+.fpc{padding:4px 11px;border-radius:99px;font:700 13.5px var(--sans);background:color-mix(in srgb,var(--rc) 20%,transparent);color:color-mix(in srgb,var(--rc) 75%,var(--ink))}
+.fset ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:var(--mute)}.fset li{display:flex;justify-content:space-between;gap:10px}.fset li b{font-weight:600}.fset li.have{color:var(--ink)}.fset li.have b{color:var(--up)}.fset .pr s{color:var(--mute);font-weight:500;font-size:14px}
+.sk .b>button.fsv{position:relative;overflow:hidden}.fsv i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--bone) 28%,transparent)}.fsv span{position:relative}
+@media(max-width:760px){.hhv{height:400px}.hhr{display:none}.hhw canvas{width:58%!important}.hfig{width:50%;right:0}#hFit{inset:0 -8% 96px -20%}.hfig::before{bottom:96px}.hfig::after{bottom:100px;height:30px;left:8%;right:18%}.hfp{left:10px;right:10px;width:auto;bottom:-96px}.hhv{margin-bottom:40px}
+.fres .frs{height:230px;width:200px;margin:0 auto}.arrh:has(.fstage){padding:0 0 20px;min-height:0}.arrh .frs{position:relative;height:240px;width:190px;margin:0 auto}
+.fset .apv{height:190px!important}.fset ul{font-size:13px}.fsl{font-size:15px}.qfig{width:38vw;height:34vh}.qfig>div{left:-24%;right:-24%}.duo .qseats{gap:8vw!important}.sk .b>button.fsv,.sk .b>button.eq{white-space:normal}}
