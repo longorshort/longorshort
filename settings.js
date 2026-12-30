@@ -62,7 +62,7 @@ function open(t){
   const flip={ses:v=>window.LOS_DESK.ses(v),snd:v=>S.setOn(v),mus:v=>M.setOn(v),calm:v=>L.set('calm',v),cd:v=>L.set('cd',v),emo:v=>B.store.set('emute',v?0:1)};
   const body=()=>{const b=q('#stB');b.innerHTML=`<h2>${TABS.find(x=>x[0]===tab)[1]}</h2>${V[tab]()}`;b.scrollTop=0;ov.querySelectorAll('[data-st]').forEach(x=>{const on=x.dataset.st===tab;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')});
     const on=(id,ev,f)=>{const e=q(id);if(e)e[ev]=f};
-    on('#stN','onsubmit',e=>{e.preventDefault();const v=q('#stNi').value.trim(),x=B.setName(v);q('#stE').textContent=x||'';if(!x)B.toast(`<div><b>Name saved</b><span>You're ${esc(v)}</span></div>`)});
+    on('#stN','onsubmit',async e=>{e.preventDefault();const v=q('#stNi').value.trim(),x=await B.setName(v);if(!q('#stE'))return;q('#stE').textContent=x||'';if(!x)B.toast(`<div><b>Name saved</b><span>You're ${esc(v)}</span></div>`)});
     on('#stC','onchange',e=>B.setLook({cc:e.target.value}));on('#stP','onclick',()=>{ov.hidden=true;B.profDlg()});on('#stA','onclick',()=>{ov.hidden=true;B.go('avatar')});
     on('#stT','onchange',e=>{L.set('tz',e.target.value);q('#stZ').textContent=now()});on('#stD','onclick',()=>window.LOS_DESK.open());
     on('#stM','onchange',e=>M.setTrack(e.target.value));on('#stU','onclick',()=>B.acctDlg());

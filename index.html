@@ -1019,7 +1019,8 @@ const shapePic=(id,sz)=>`<img class="av shape in" src="/av/shop/${id}.webp" widt
 const itemPic=(L,slot,id,sz=130)=>`<div class="apv${slot==='bgi'?' bd':''}">${slot==='shape'?shapePic(id,sz):avatar(Object.assign({},L,{[slot]:id},slot==='bgi'?{}:{bgi:'',bg:{C:'#56616f',U:'#1f7a59',R:'#2561a8',L:'#a87420'}[(APM[id]||{}).r]||L.bg}),sz,CAMS.includes(slot)?slot:'full')}</div>`;
 const myLook=()=>Object.assign({},AV0,P.av||{});
 /* one place to change the username: returns what is wrong with it, or nothing once it is saved */
-function setName(v){if(!/^[A-Za-z0-9_ .-]{3,16}$/.test(v))return 'Use 3 to 16 letters, numbers, spaces, dots, dashes or underscores.';if(v!==P.name&&BOARDf().some(b=>b.name.toLowerCase()===v.toLowerCase()))return 'That name is taken.';P.name=v;saveP();meRepaint();return ''}
+async function setName(v){v=v.trim();if(!/^[A-Za-z0-9_ .-]{3,16}$/.test(v)||v.replace(/[^A-Za-z0-9]/g,'').length<2)return 'Use 3 to 16 letters, numbers, spaces, dots, dashes or underscores.';if(v!==P.name&&PLf().some(b=>b.name.toLowerCase()===v.toLowerCase()))return 'That name is taken. Try another one.';
+  const x=window.LOS_FR?await LOS_FR.claim(v):'';if(x)return x;P.name=v;saveP();meRepaint();return ''}
 function setLook(o){P.av=Object.assign(myLook(),o);saveP();meRepaint()}
 /* everything on screen that shows your name or flag */
 function meRepaint(){refreshAv();renderAcct();const s=document.querySelector('.screen.on'),id=s&&s.id;if(id==='arena'){if(window.LOS_AR&&!LOS_AR._m())LOS_AR.home();return}const f={stats:renderStats,avatar:()=>renderAvatar(true),board:renderBoard,social:renderSocial}[id];if(f)f()}
@@ -1074,14 +1075,14 @@ function profDlg(){
   const draw=()=>{const Q=Object.assign({},L,{halo:d.halo,cc:d.cc});
     ov.innerHTML=`<div class="ovb rdy prd"><button class="x" id="pdX" aria-label="Close">✕</button><h2>Profile</h2><div class="prc"><div><div class="prtop">${ringAv(Q,168)}<b class="prn">${nameH(d.name,L)} ${flagH(Q,20)}</b><button class="ghost sm" id="pdAv">Change avatar</button></div>
     <h3>Ring</h3><div class="hls">${['',...Object.keys(HALO)].map(k=>{const own=!k||haloOwn(k),H=HALO[k];return `<button data-hl="${k}" class="${d.halo===k?'on':''}${own?'':' lock'}" ${own?'':'aria-disabled="true"'} title="${k?(own?H[0]:H[2]==='Rank'?'Reach '+H[0]+', '+nf(+k.slice(1))+' rating':H[2]):'No ring'}"><i class="hlr${k?' halo':''}${k&&H[1]==='prism'?' prism':''}" style="${haloCss(k)}"></i><b>${k?H[0]:'None'}</b><span>${!k?'':own?'Unlocked':H[2]==='Rank'?nf(+k.slice(1))+' rating':H[2]}</span></button>`}).join('')}</div></div>
-    <div class="prf"><label>Username<input id="pdN" maxlength="18" value="${esc(d.name)}" autocomplete="off"></label><div class="pr2"><label>Title<select id="pdT">${['',...P.titles].map(t=>`<option value="${esc(t)}"${t===d.title?' selected':''}>${t?esc(t):'No title'}</option>`).join('')}</select></label><label>Country<select id="pdC"><option value="">Not shown</option>${Object.entries(CCS).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${k}"${k===d.cc?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <div class="prf"><label>Username<input id="pdN" maxlength="16" value="${esc(d.name)}" autocomplete="off"></label><div class="pr2"><label>Title<select id="pdT">${['',...P.titles].map(t=>`<option value="${esc(t)}"${t===d.title?' selected':''}>${t?esc(t):'No title'}</option>`).join('')}</select></label><label>Country<select id="pdC"><option value="">Not shown</option>${Object.entries(CCS).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${k}"${k===d.cc?' selected':''}>${n}</option>`).join('')}</select></label></div>
     <label>Bio<textarea id="pdB" maxlength="160" rows="3" placeholder="How do you trade?">${esc(d.bio)}</textarea></label><h3>What you trade</h3><div class="chips">${ASSETS.map(a=>`<button data-as="${a}" class="${d.assets.includes(a)?'on':''}">${a}</button>`).join('')}</div><h3>Trader type <span class="st">Pick up to 3</span></h3><div class="chips">${KINDS.map(a=>`<button data-kd="${a}" class="${d.kinds.includes(a)?'on':''}">${a}</button>`).join('')}</div>
     <div class="btns"><button class="primary" id="pdS">Save profile</button><button class="ghost" id="pdZ">Cancel</button></div></div></div></div>`;
     const q=s=>ov.querySelector(s),keep=()=>{d.name=q('#pdN').value;d.bio=q('#pdB').value;d.title=q('#pdT').value;d.cc=q('#pdC').value},re=()=>{const s=q('.prd').scrollTop;keep();draw();q('.prd').scrollTop=s};
     q('#pdX').onclick=q('#pdZ').onclick=()=>{ov.hidden=true};q('#pdC').onchange=re;q('#pdAv').onclick=()=>{ov.hidden=true;go('avatar')};
     ov.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>{const k=b.dataset.hl;if(k&&!haloOwn(k)){toast(`<div><b>${HALO[k][0]} ring is locked</b><span>${b.title}</span></div>`);return}d.halo=k;re()});
     ov.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{const a=b.dataset.as;d.assets=d.assets.includes(a)?d.assets.filter(x=>x!==a):[...d.assets,a];re()});ov.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{const a=b.dataset.kd;if(d.kinds.includes(a))d.kinds=d.kinds.filter(x=>x!==a);else if(d.kinds.length<3)d.kinds.push(a);else return;re()});
-    q('#pdS').onclick=()=>{keep();const n=d.name.trim(),e=n===P.name||/^[A-Za-z0-9_ .-]{3,16}$/.test(n)?'':'Names are 3 to 16 letters, numbers, spaces, dots or dashes';if(e){toast(`<div><b>${esc(e)}</b></div>`);return}P.name=n||P.name;P.title=d.title;P.bio=d.bio.trim();P.kinds=d.kinds;P.assets=d.assets;P.av=Object.assign(myLook(),{halo:d.halo,cc:d.cc});saveP();refreshAv();ov.hidden=true;renderStats()}};
+    q('#pdS').onclick=async()=>{keep();const n=d.name.trim(),b=q('#pdS');if(n!==P.name){b.disabled=true;const e=await setName(n);if(!b.isConnected)return;b.disabled=false;if(e){toast(`<div><b>${esc(e)}</b></div>`);return}}P.title=d.title;P.bio=d.bio.trim();P.kinds=d.kinds;P.assets=d.assets;P.av=Object.assign(myLook(),{halo:d.halo,cc:d.cc});saveP();refreshAv();ov.hidden=true;renderStats()}};
   draw()}
 
 /* ---------- shop (themes and apparel) ---------- */
@@ -1199,7 +1200,7 @@ function renderAvatar(keep){
   <div class="avwrap"><div class="avbig"><div class="avst"><div id="avFr">${framed(`<div class="av3" id="av3">${AV3?'':avatarSvg(L,220)}</div>`,L)}</div>${ar(-1)}${ar(1)}</div>${AV3?`<div class="avm">${[['wave','Wave'],['finger','Middle finger'],['twerk','Twerk'],['pump','Fist pump'],['long','Call Long'],['cheer','Cheer'],['shrug','Shrug'],['think','Think']].map(([a,l])=>`<button data-act="${a}">${l}</button>`).join('')}${DAN?danOwn().map(id=>`<button class="dnc" data-act="${id}">${DAN.name(id)}</button>`).join('')+'<button class="dnc more" data-shopslot="dance">Get dances</button>':''}</div>`:''}<div class="avn" id="avNm">${nm}</div><form class="namebox" id="nform"><input id="nin" maxlength="16" value="${esc(P.name)}" aria-label="Username" autocomplete="off"><button>Save name</button></form><div class="nerr" id="nerr"></div></div>
   <div class="avopts" id="avOpts">${opts}</div></div>`;
   if(AV3)AV3.mountLive($('#av3'),L,{focus:AVF(),fidget:true});
-  $('#nform').onsubmit=e=>{e.preventDefault();const v=$('#nin').value.trim(),x=setName(v);if(x){$('#nerr').textContent=x;return}$('#nerr').textContent='';toast(`<div><b>Name changed</b><span>You're now ${esc(v)}</span></div>`)};
+  $('#nform').onsubmit=async e=>{e.preventDefault();const v=$('#nin').value.trim(),x=await setName(v);if(!$('#nerr'))return;if(x){$('#nerr').textContent=x;return}$('#nerr').textContent='';toast(`<div><b>Name changed</b><span>You're now ${esc(v)}</span></div>`)};
 }
 $('#avBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.act){AV3&&AV3.act(b.dataset.act);return}
@@ -1793,7 +1794,7 @@ function replayDone(o){
 /* a finished Compete match: XP, t-bits and the record used for rings */
 function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
   const boost=o.earn>0&&P.boost>0,e=boost?o.earn*2:o.earn;if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
-window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
+window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get PULLED(){return PULLED},get LOBBY(){return LOBBY},inGame:()=>!!(G&&!G.over)||document.body.classList.contains('rpon'),nameIs:n=>{P.name=n;saveP();meRepaint()},signOut,socRefresh,joinLobby:c=>{socTab='lobby';go('social');lobbyJoin(c);renderSocial()},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
 /* ---------- Trader Level: permanent, never resets, never sold ----------
@@ -1930,10 +1931,11 @@ $('#groups').addEventListener('click',e=>{
 let PL_=null;
 const PLf=()=>PL_||(PL_=(()=>{const r=mulberry(4242),out=BOARDf().map(x=>({name:x.name,look:x.look,rating:x.rating}));const seen=new Set(out.map(x=>x.name));
   while(out.length<70){const n=NA[Math.floor(r()*NA.length)]+NB[Math.floor(r()*NB.length)]+(r()<.5?Math.floor(r()*99):'');if(seen.has(n))continue;seen.add(n);out.push({name:n,look:randLook(r),rating:Math.round(850+r()*1300)})}return out})());
-const plByName=n=>PLf().find(p=>p.name.toLowerCase()===n.toLowerCase());
+const realFr=()=>window.LOS_FR?LOS_FR.friends():[];
+const plByName=n=>realFr().find(p=>p.name.toLowerCase()===n.toLowerCase())||PLf().find(p=>p.name.toLowerCase()===n.toLowerCase());
 const LIVE_MODES=['Head to Head','Battle Royale','Survival Duel','Trivia Party','Classic'];
-function pStat(p){const r=mulberry(hashS(p.name+Math.floor(Date.now()/24e4)));const x=r();return x<.3?{s:'off',t:'Offline'}:x<.68?{s:'on',t:'Online'}:{s:'game',t:'In '+LIVE_MODES[Math.floor(r()*LIVE_MODES.length)],m:LIVE_MODES[Math.floor(r()*2)]}}
-function friends(){if(!P.friends){P.friends=PLf().slice(3,8).map(p=>p.name);saveP()}return P.friends.map(plByName).filter(Boolean)}
+function pStat(p){if(p.real)return p.on?{s:'on',t:'Online'}:{s:'off',t:'Offline'};const r=mulberry(hashS(p.name+Math.floor(Date.now()/24e4)));const x=r();return x<.3?{s:'off',t:'Offline'}:x<.68?{s:'on',t:'Online'}:{s:'game',t:'In '+LIVE_MODES[Math.floor(r()*LIVE_MODES.length)],m:LIVE_MODES[Math.floor(r()*2)]}}
+function friends(){if(!P.friends){P.friends=PLf().slice(3,8).map(p=>p.name);saveP()}const l=realFr(),on=l.filter(p=>p.on);return [...on,...l.filter(p=>!p.on),...P.friends.map(n=>PLf().find(p=>p.name===n)).filter(Boolean)]}
 let socTab='friends',socMsg='';
 function renderSocial(){
   const tabs=[['friends','Friends'],['lobby','Private lobby'],['watch','Watch live'],['clans','Clans']];
@@ -1941,17 +1943,29 @@ function renderSocial(){
   if(socTab==='friends')body=socFriends();else if(socTab==='lobby')body=socLobby();else if(socTab==='watch')body=socWatch();else body=socClans();
   $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
 }
+/* fresh friend data redraws the page without losing what you're typing */
+function socRefresh(){if(!$('#social').classList.contains('on')||socTab==='watch'||socTab==='clans')return;const a=document.activeElement,id=a&&a.id&&$('#soBox').contains(a)&&a.tagName==='INPUT'&&a.type!=='checkbox'?a.id:'',v=['fname','lcode'].map(k=>[k,$('#'+k)&&$('#'+k).value]);renderSocial();for(const [k,x] of v)if(x&&$('#'+k))$('#'+k).value=x;if(id&&$('#'+id)){$('#'+id).focus();const n=$('#'+id).value.length;$('#'+id).setSelectionRange(n,n)}}
 const stDot=st=>`<span class="sdot ${st.s}"></span>${esc(st.t)}`;
+function reqs(){
+  if(!window.LOS_FR||LOS_FR.off)return '';const row=(p,b)=>`<div class="fr2">${ringAv(p.look,40)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span></div><div class="fa">${b}</div></div>`,w=LOS_FR.waiting(),o=LOS_FR.sent();
+  return w.length||o.length?`<div class="frq">${w.length?`<h2 class="sh">Friend requests <span class="st">${w.length}</span></h2><div class="fl">${w.map(p=>row(p,`<button class="primary sm" data-fryes="${esc(p.id)}">Accept</button><button class="ghost sm" data-frno="${esc(p.id)}">Decline</button>`)).join('')}</div>`:''}${o.length?`<h2 class="sh">Waiting for an answer <span class="st">${o.length}</span></h2><div class="fl">${o.map(p=>row(p,'<span class="st">Request sent</span>')).join('')}</div>`:''}</div>`:''}
 function socFriends(){
   const fr=friends(),sug=PLf().filter(p=>!P.friends.includes(p.name)).slice(0,30);const r=mulberry(hashS('sug'+dk()));const sg=shuffle(sug).slice(0,4);
-  return `<div class="addf"><input id="fname" placeholder="Add a friend by username" maxlength="24" autocomplete="off"><button class="primary" id="fadd">Add friend</button></div>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}
+  return `<div class="addf"><input id="fname" placeholder="Add a friend by username" maxlength="24" autocomplete="off"><button class="primary" id="fadd">Add friend</button></div>${socMsg?`<p class="st smsg" role="status">${esc(socMsg)}</p>`:''}${reqs()}
   <div class="g-so"><div><h2 class="sh">Friends <span class="st">${fr.length} · ${fr.filter(p=>pStat(p).s!=='off').length} online</span></h2>
-  <div class="fl">${fr.length?fr.map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,40)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span><span class="st">${stDot(st)}</span></div><div class="fa">${st.s==='on'?`<button class="primary sm" data-chal="${esc(p.name)}">Challenge</button>`:''}${st.s==='game'?`<button class="primary sm" data-watchf="${esc(p.name)}">Watch</button>`:''}${LOBBY&&LOBBY.host&&!LOBBY.m.find(x=>x.name===p.name)?`<button class="ghost sm" data-linv="${esc(p.name)}">Invite to lobby</button>`:''}<button class="ghost sm" data-unf="${esc(p.name)}" title="Remove friend">Remove</button><button class="primary sm" data-gift="${esc(p.name)}">Gift</button></div></div>`}).join(''):'<p class="st">No friends yet. Add someone below.</p>'}</div>
+  <div class="fl">${fr.length?fr.map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,40)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span><span class="st">${stDot(st)}</span></div><div class="fa">${st.s==='on'?`<button class="primary sm" data-chal="${esc(p.name)}">Challenge</button>`:''}${st.s==='game'?`<button class="primary sm" data-watchf="${esc(p.name)}">Watch</button>`:''}${LOBBY&&LOBBY.host&&!LOBBY.m.find(x=>x.name===p.name)?`<button class="ghost sm" data-linv="${esc(p.name)}">Invite to lobby</button>`:''}<button class="ghost sm" data-unf="${esc(p.name)}"${p.real?` data-unid="${esc(p.id)}"`:''} title="Remove friend">Remove</button>${p.real?'':`<button class="primary sm" data-gift="${esc(p.name)}">Gift</button>`}</div></div>`}).join(''):'<p class="st">No friends yet. Add someone below.</p>'}</div>
   </div><div><h2 class="sh">Suggested players</h2><div class="fl">${sg.map(p=>`<div class="fr2">${ringAv(p.look,40)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span></div><div class="fa"><button class="ghost sm" data-addf="${esc(p.name)}">Add</button></div></div>`).join('')}</div></div></div>`;
 }
-function addFriend(n){n=(n||'').trim();if(!n){socMsg='Type a username first.';return}const p=plByName(n);if(!p){const near=PLf().filter(x=>x.name.toLowerCase().startsWith(n.toLowerCase().slice(0,3))).slice(0,3).map(x=>x.name);socMsg=`No player named ${n}.`+(near.length?` Did you mean ${near.join(', ')}?`:'');return}
-  if(P.friends.includes(p.name)){socMsg=`${p.name} is already your friend.`;return}P.friends.unshift(p.name);saveP();socMsg=`${p.name} is now your friend.`;toast(`<div><b>Friend added</b><span>${esc(p.name)}</span></div>`)}
-function challenge(n){const p=plByName(n);if(!p||!gate('h2h',()=>challenge(n)))return;start('h2h',{opp:{name:p.name,look:p.look,rating:p.rating},private:true})}
+/* a username: real accounts first, asked on the server */
+async function addFriend(n){
+  n=(n||'').trim().replace(/^@/,'');if(!n){socMsg='Type a username first.';renderSocial();return}
+  const p=PLf().find(x=>x.name.toLowerCase()===n.toLowerCase());let r=null;
+  if(!p&&SB&&window.LOS_FR&&!LOS_FR.off){socMsg='Looking…';renderSocial();r=await LOS_FR.add({n});if(typeof r==='string'){socMsg=r;renderSocial();return}}
+  if(!p)socMsg=`No player named ${n}.`+(r&&r.near.length?` Did you mean ${r.near.join(', ')}?`:' Check the spelling. They need to sign in and pick a username before you can add them.');
+  else if(P.friends.includes(p.name))socMsg=`${p.name} is already your friend.`;
+  else{P.friends.unshift(p.name);saveP();socMsg=`${p.name} is now your friend.`;toast(`<div><b>Friend added</b><span>${esc(p.name)}</span></div>`)}
+  renderSocial()}
+function challenge(n){const p=plByName(n);if(p&&p.real){if(LOBBY&&LOBBY.net)netLobbyClose();netLobbyNew('h2h');socTab='lobby';lobbyInvite(n);renderSocial();return}if(!p||!gate('h2h',()=>challenge(n)))return;start('h2h',{opp:{name:p.name,look:p.look,rating:p.rating},private:true})}
 
 /* ---------- private lobbies ---------- */
 let LOBBY=null;const LCAP=k=>MP_CAP[k]-1,LMODES={race:'Profit Race',h2h:'Head to Head',duel:'Survival Duel',party:'Trivia Party',royale:'Battle Royale'};
@@ -1963,12 +1977,14 @@ function socLobby(){
   return `<div class="lobby"><div class="lbh"><div><span class="kick">${L.host?'Your private lobby':esc(L.hostName)+'\'s lobby'}</span><h2 class="code">${L.code}</h2><button class="ghost sm" id="lcopy">Copy code</button>${L.net?'<button class="ghost sm" id="llink">Copy invite link</button>':''}</div><div class="lmodes">${Object.entries(LMODES).map(([k,l])=>`<button data-lmode="${k}" style="${mc(k)}" class="${k===L.mode?'on':''}" ${L.host?'':'disabled'}>${artBox(k)}<span>${l}</span></button>`).join('')}</div></div>
   <div class="lgrid"><div><h3>Players <span class="st">${joined.length+1} in${L.mode==='h2h'||L.mode==='duel'?' · needs exactly 2':''}</span></h3><div class="fl">
   <div class="fr2">${ringAv(myLook(),36)}<div class="fi"><b>${nameH(P.name,myLook())}</b><span class="st">${L.host?'Host':'Ready'}</span></div></div>
-  ${L.m.map(x=>`<div class="fr2${x.st==='in'?'':' dim'}">${ringAv(x.look,36)}<div class="fi"><b>${nameH(x.name,x.look)}</b><span class="st">${x.st==='in'?(x.name===L.hostName?'Host':'Joined'):x.st==='off'?'Invited · offline':'Invite sent…'}</span></div>${L.host?`<div class="fa"><button class="ghost sm" data-lkick="${esc(x.name)}">Remove</button></div>`:''}</div>`).join('')}</div>
+  ${L.m.map(x=>`<div class="fr2${x.st==='in'?'':' dim'}">${ringAv(x.look,36)}<div class="fi"><b>${nameH(x.name,x.look)}</b><span class="st">${x.st==='in'?(x.name===L.hostName?'Host':'Joined'):x.st==='off'?'Invited · offline':'Invite sent…'}</span></div><div class="fa">${x.real&&x.st==='in'&&window.LOS_FR?LOS_FR.slot(x.id):''}${L.host?`<button class="ghost sm" data-lkick="${esc(x.name)}">Remove</button>`:''}</div></div>`).join('')}</div>
   ${cap>1&&L.host?`<label class="tog"><input type="checkbox" id="lfill" ${L.fill?'checked':''}> Fill empty spots (up to ${cap+1} players)</label>`:''}</div>
   ${L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,32)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} ${L.net?'starts the game when everyone\'s in.':'will start the game in a few seconds.'}</p></div>`}</div>
   <div class="btns">${L.host?`<button class="mega" id="lstart" ${ok?'':'disabled'}>Start ${LMODES[L.mode]}</button>`:''}<button class="ghost" id="lleave">${L.host?'Close lobby':'Leave lobby'}</button></div></div>`;
 }
-function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};(L.net?L.bm:L.m).push(e);if(L.net)netLobbyMembers(L);
+function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;
+  if(p.real){if(!L.net)return;const e={id:p.id,name:p.name,look:p.look,rating:p.rating,st:p.on?'sent':'off',real:1};L.bm.push(e);netLobbyMembers(L);LOS_FR.invite(p.id,'lobby',L.code,LMODES[L.mode]).then(ok=>{if(!ok&&LOBBY===L){L.bm=L.bm.filter(x=>x!==e);netLobbyMembers(L);if(onSocLobby())renderSocial()}});return}
+  const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};(L.net?L.bm:L.m).push(e);if(L.net)netLobbyMembers(L);
   if(st.s!=='off')setTimeout(()=>{if(LOBBY!==L||!(L.net?L.bm:L.m).includes(e))return;e.st='in';if(L.net)netLobbyMembers(L);toast(`<div><b>${esc(p.name)} joined your lobby</b><span>${L.code}</span></div>`);if($('#social').classList.contains('on')&&socTab==='lobby')renderSocial()},st.s==='on'?rnd(1200,3200):rnd(5000,9000))}
 function lobbyStart(){
   const L=LOBBY;if(!L)return;if(L.net)return netLobbyStart(L);const k=L.mode,joined=L.m.filter(x=>x.st==='in'),c=RT_OF[k],bot=()=>({name:botName(),rating:Math.round(rt(c)+gauss()*120),look:randLook()});
@@ -2039,9 +2055,10 @@ function socClans(){
 $('#soBox').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.soc){socTab=d.soc;socMsg='';leaveConfirm=false;clanForm=false;renderSocial();return}
-  if(b.id==='fadd'){addFriend($('#fname').value);renderSocial();return}
-  if(d.addf){addFriend(d.addf);renderSocial();return}
+  if(b.id==='fadd'){addFriend($('#fname').value);return}
+  if(d.addf){addFriend(d.addf);return}
   if(d.gift){giftDlg(d.gift);return}
+  if(d.unid){b.disabled=true;LOS_FR.remove(d.unid);socMsg=`Removed ${d.unf}.`;return}
   if(d.unf){P.friends=P.friends.filter(n=>n!==d.unf);saveP();socMsg=`Removed ${d.unf}.`;renderSocial();return}
   if(d.chal){challenge(d.chal);return}
   if(d.watchf){const g=liveGames().find(x=>x.a.name===d.watchf);const p=plByName(d.watchf);startSpec(g||{a:p,b:PLf()[(hashS(p.name)%60)+1],mode:'Head to Head',v:7});return}
@@ -2063,7 +2080,7 @@ $('#soBox').addEventListener('click',e=>{
   if(b.id==='cleave'){if(!leaveConfirm){leaveConfirm=true;renderSocial();return}leaveConfirm=false;P.clan=null;saveP();renderSocial();return}
 });
 $('#soBox').addEventListener('change',e=>{if(e.target.id==='lfill'&&LOBBY){LOBBY.fill=e.target.checked;if(LOBBY.net)netLobbyTrack(LOBBY);renderSocial()}});
-$('#soBox').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fname'){addFriend(e.target.value);renderSocial()}if(e.target.id==='lcode'){lobbyJoin(e.target.value);renderSocial()}});
+$('#soBox').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fname'){addFriend(e.target.value)}if(e.target.id==='lcode'){lobbyJoin(e.target.value);renderSocial()}});
 const clanTag=()=>{const c=myClan();return c?`[${c.tag}] `:''};
 const hearts=(n,max)=>`<span class="hearts">${Array.from({length:max},(_,i)=>`<svg viewBox="0 0 24 22" class="${i<n?'':'x'}" aria-hidden="true"><path d="M12 21 L3 12 Q-1 7 3 3 Q7 -1 12 4 Q17 -1 21 3 Q25 7 21 12Z"/></svg>`).join('')}</span>`;
 FRD.s1frame=`<i class="d topc" style="--s:46px"><svg viewBox="0 0 48 32"><path d="M6 8 Q2 0 12 3 Q11 9 16 12 L32 12 Q37 9 36 3 Q46 0 42 8 Q40 15 34 17 L34 26 Q24 34 14 26 L14 17 Q8 15 6 8Z" fill="#f5c542" stroke="#0f7a4a" stroke-width="2"/><circle cx="19" cy="19" r="2" fill="#0f3b24"/><circle cx="29" cy="19" r="2" fill="#0f3b24"/></svg></i>`;
@@ -2313,7 +2330,7 @@ const CFG=window.LOS_CFG||{},LIVE=!!CFG.live;
 /* an expired email link or a cancelled Google sign-in comes back with the reason in the address */
 const AUTHERR=(()=>{const q=new URLSearchParams(location.hash.slice(1)),c=q.get('error_code')||q.get('error');return c&&q.has('error_description')?c:''})();
 const SB=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true,/* the link in the email works in whichever browser opens it */flowType:'implicit'}}):null;
-let USER=null,lastPushed='';
+let USER=null,PULLED='',lastPushed='';
 const NOSYNC=['los_uid','los_ts','los_age','los_cookie','los_gid','los_anon','los_seen','los_email'];
 /* Usage events for the owner's growth tracker: daily visits, games started and finished, and paywall views, with a random per-browser id (no personal data). */
 const anonId=()=>{try{let a=localStorage.getItem('los_anon');if(!a){a=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('los_anon',a)}return a}catch(e){return null}};
@@ -2411,13 +2428,14 @@ function acctDlg(){
   $('#acX').onclick=()=>ov.hidden=true;$('#acP').onclick=()=>{ov.hidden=true;profDlg()};
   isOwner().then(o=>{const el=$('#acOw');if(o&&el){el.innerHTML='<div class="sg-r"><div><b>Owner tools</b><span>Add t-bits or paid items to your account.</span></div><button class="ghost" id="acT">Open</button></div>';$('#acT').onclick=ownerDlg}});
   $('#acS').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Saving…';const ok=await pushSave(true).catch(()=>false);if(!b.isConnected)return;b.disabled=false;b.textContent='Save now';$('#acL').textContent=ok?line()+'. It saves by itself.':'Couldn\'t save. Check your connection and try again.'};
-  $('#acO').onclick=async e=>{e.currentTarget.disabled=true;await pushSave(true).catch(()=>{});await SB.auth.signOut();USER=null;ov.hidden=true;renderAcct();toast('<div><b>Signed out</b><span>Your progress is saved to your account</span></div>')};
+  $('#acO').onclick=e=>{e.currentTarget.disabled=true;signOut()};
 }
+async function signOut(){await pushSave(true).catch(()=>{});await SB.auth.signOut();USER=null;PULLED='';$('#ov').hidden=true;renderAcct();toast('<div><b>Signed out</b><span>Your progress is saved to your account</span></div>')}
 /* owner tools: only the owner's account gets a yes from /api/owner, and the server re-checks every grant */
 let OWNER=null;
 async function authHdr(){const {data:{session}}=await SB.auth.getSession();return {'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token)}}
 /* say who is signed in, once per visit */
-async function hello(){await isOwner();if(!USER||sessionStorage.getItem('hi')===USER.id)return;sessionStorage.setItem('hi',USER.id);toast(`<div><b>Signed in as ${esc(P.name||USER.email)}</b><span>This browser keeps you signed in, and your progress saves to your account</span></div>`)}
+async function hello(){await isOwner();if(!USER||sessionStorage.getItem('hi')===USER.id)return;sessionStorage.setItem('hi',USER.id);toast(`<div><b>Signed in as ${esc(P.name==='You'?USER.email:P.name)}</b><span>This browser keeps you signed in, and your progress saves to your account</span></div>`)}
 async function isOwner(){if(!SB||!USER)return false;if(OWNER&&OWNER.id===USER.id)return OWNER.ok;
   try{const j=await (await fetch('/api/owner',{headers:await authHdr()})).json();OWNER={id:USER.id,ok:!!j.owner};window.LOS_OWNER=OWNER.ok;if(OWNER.ok)ownPerks()}catch(e){return false}return OWNER.ok}
 function ownPerks(){setBits(0);const n=!(P.sub&&P.sub.plan==='life')||!bp().prem;P.sub={plan:'life',until:0};bp().prem=true;grant(APM.founder);grant(APM.vault);saveP();renderAcct();if(n){pushSave(true);toast('<div><b>Owner account</b><span>Unlimited t-bits, Lifetime and the premium pass are on</span></div>')}const on=document.querySelector('.screen.on');if(on&&on.id==='shop')renderShop()}
@@ -2484,8 +2502,8 @@ async function waitForPaid(){
   ov.innerHTML='<div class="ovb"><h2>Almost there</h2><p class="st">Your payment went through. It can take a minute to show up; it will be added the next time the game loads.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true;
 }
 if(SB){
-  SB.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;renderAcct();if(USER&&$('.sgn:not(.acm)'))$('#ov').hidden=true;if(!USER)window.LOS_OWNER=false;else if(USER.id!==was)setTimeout(hello,0);
-    if(USER&&USER.id!==was)setTimeout(async()=>{await pullSave();await claimPurchases();await syncRatings();cupRefresh(true)},0)});
+  SB.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;renderAcct();if(USER&&$('.sgn:not(.acm):not(.unm)'))$('#ov').hidden=true;if(!USER)window.LOS_OWNER=false;else if(USER.id!==was)setTimeout(hello,0);
+    if(USER&&USER.id!==was)setTimeout(async()=>{const u=USER.id;await pullSave().catch(()=>{});PULLED=u;await claimPurchases();await syncRatings();cupRefresh(true)},0)});
   setInterval(()=>pushSave(),20000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pushSave()});
   if(AUTHERR)setTimeout(()=>{history.replaceState(null,'',location.pathname+location.search);if(!USER)signInDlg('',/otp|expired/.test(AUTHERR)?'That link has expired or was already used. Send a new one.':'Sign-in didn\'t finish. Try again.')},700);
@@ -2509,7 +2527,9 @@ const netOn=()=>!!(SB&&SB.channel&&DATA);
 const mpVer=()=>'v1-'+(DATA?DATA.length:0)+'-'+QS.length;
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function mpId(){if(USER)return USER.id;let g=localStorage.getItem('los_gid');if(!g){g='g'+rid();localStorage.setItem('los_gid',g)}return g}
-const mpMe=c=>({id:mpId(),name:P.name,look:myLook(),r:rt(c)});
+/* players who haven't picked a name are saved as 'You', which is wrong on anyone else's screen */
+const pubName=()=>P.name==='You'?'Guest':P.name;
+const mpMe=c=>({id:mpId(),name:pubName(),look:myLook(),r:rt(c)});
 const mpChart=(seed,n,id)=>realChart({rng:mulberry((seed+n*7919+(id?hashS(id):0))>>>0),cat:'all'});
 const mpQs=seed=>{const r=mulberry(seed>>>0),a=QS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)};
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -2795,7 +2815,7 @@ function startNetSpec(e){
 }
 
 /* private lobbies with real players: one presence channel per code */
-function netLobbyNew(){LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[],bm:[],peers:[],net:true};netLobbyOpen(LOBBY)}
+function netLobbyNew(mode='party'){LOBBY={code:lcode(),host:true,mode,fill:true,m:[],bm:[],peers:[],net:true};netLobbyOpen(LOBBY)}
 function netLobbyOpen(L){
   const me=mpId(),ch=SB.channel('los-l-'+L.code,{config:{presence:{key:me},broadcast:{self:false}}});L.ch=ch;L.me=me;L.peers=L.peers||[];L.bm=L.bm||[];L.m=L.m||[];
   ch.on('presence',{event:'sync'},()=>{if(LOBBY!==L)return;const all=Object.values(ch.presenceState()).map(a=>a&&a[0]).filter(x=>x&&x.id),h=all.find(x=>x.host);
@@ -2808,8 +2828,8 @@ function netLobbyOpen(L){
   if(!L.host)setTimeout(()=>{if(LOBBY===L&&!L.found){netLobbyClose();socMsg=`No open lobby with code ${L.code}. Check the code and try again.`;if(onSocLobby())renderSocial()}},6000);
 }
 const onSocLobby=()=>$('#social').classList.contains('on')&&socTab==='lobby';
-function netLobbyMembers(L){L.m=[...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,rating:x.r,st:'in',real:1})),...L.bm]}
-function netLobbyTrack(L){if(!L.ch)return;try{L.ch.track({id:L.me,name:P.name,look:myLook(),r:rt(RT_OF[L.mode]),host:L.host?1:0,mode:L.mode,fill:L.fill?1:0})}catch(e){}}
+function netLobbyMembers(L){L.bm=L.bm.filter(b=>!b.real||!L.peers.some(x=>x.id===b.id));L.m=[...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,rating:x.r,st:'in',real:1})),...L.bm]}
+function netLobbyTrack(L){if(!L.ch)return;try{L.ch.track({id:L.me,name:pubName(),look:myLook(),r:rt(RT_OF[L.mode]),host:L.host?1:0,mode:L.mode,fill:L.fill?1:0})}catch(e){}}
 function netLobbyClose(){const L=LOBBY;LOBBY=null;if(L&&L.ch){const ch=L.ch;try{ch.untrack()}catch(e){}setTimeout(()=>SB.removeChannel(ch),1200)}}
 function netLobbyStart(L){
   const k=L.mode,cap=MP_CAP[k],bots=L.bm.filter(x=>x.st==='in'),me=mpMe(RT_OF[k]);
@@ -2861,5 +2881,5 @@ addEventListener('hashchange',()=>{if(DATA){mpHash();linkHash()}cupHash()});cupH
 document.fonts&&document.fonts.ready.then(()=>{if(demo.v)drawChart(demo.cv,demo.v)});
 }
 </script>
-<script src="/replay-core.js"></script><script src="/arena-core.js"></script><script src="/replay.js"></script><script src="/arena.js"></script>
+<script src="/replay-core.js"></script><script src="/arena-core.js"></script><script src="/replay.js"></script><script src="/arena.js"></script><script src="/friends.js"></script>
 </body></html>
