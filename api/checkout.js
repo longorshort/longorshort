@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { CATALOG, TAX_CODE, SALES, priceCents } from '../lib/catalog.js';
+import { CATALOG, TAX_CODE, SALES, priceCents, forSale } from '../lib/catalog.js';
 import { userFromToken, db } from '../lib/supa.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -25,7 +25,8 @@ async function priceFor(sku) {
 export async function POST(request) {
   try {
     const { sku, pay } = await request.json().catch(() => ({}));
-    if (!CATALOG[sku] || CATALOG[sku].retired) return json({ error: 'Unknown item' }, 400);
+    if (!CATALOG[sku]) return json({ error: 'Unknown item' }, 400);
+    if (!forSale(sku)) return json({ error: 'This isn\'t for sale right now' }, 400);
     const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const user = await userFromToken(token);
     if (!user?.id) return json({ error: 'Sign in first' }, 401);

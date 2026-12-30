@@ -396,6 +396,8 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @media(min-width:761px){.shop .shelf .apv{height:auto;aspect-ratio:236/210}}
 @media(max-width:760px){.shop .stabs button{font-size:13px;letter-spacing:-.01em;white-space:nowrap}}
 .puc .b p{flex:none;min-height:0}.puc .b .puh{display:flex;justify-content:space-between;margin-top:auto}@media(min-width:761px){.puc .b>p:first-of-type{min-height:3em}}.puc .st b{color:var(--ink);font-weight:650}
+.lmodes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));flex:1 1 420px}.lgrid .tfs{flex-wrap:wrap}
+.dfr{flex:none}.clh .btns{margin:0}.clh>div:nth-child(2){flex:1 1 320px}@media(max-width:620px){.addf{flex-wrap:wrap}.addf input{flex:1 1 160px;width:auto}.dfr{flex:1 0 100%}}
 /* ---------- round profiles (ringAv in index.html) ----------
    From the inside out: the picture, the player's ring or frame, the Trader Level ring that fills clockwise, and a halo that swells slowly.
    Everything is a share of --sz, the picture's width, so a rule can resize one by setting --sz on .rvo. */

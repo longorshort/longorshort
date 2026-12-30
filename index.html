@@ -318,7 +318,7 @@ const HOWTO={
   daily:[['Charts','5, one try a day'],['Clock','15 seconds a chart']]};
 function ready(k){
   const m=MODES[k],ov=$('#ov');if(!m||k==='cup'){cupStart();return}if(m.daily&&todayDaily()){go('daily');return}
-  const charts=!m.trivia&&!m.daily&&!RT_OF[k],left=!subActive()&&!m.daily;ov.hidden=false;
+  const charts=!m.trivia&&!m.daily&&!RT_OF[k],left=!noLimit()&&!subActive()&&!m.daily;ov.hidden=false;
   const paint=()=>{ov.innerHTML=`<div class="ovb rdy" style="${mc(k)}" role="dialog" aria-label="${m.name}"><div class="art">${m.daily?ICONS.classic:ICONS[k]}<button class="x" id="rdx" aria-label="Close">✕</button></div><div class="in"><h2>${m.name}</h2><p>${m.desc}</p><dl>${HOWTO[k].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Pays</dt><dd>${PAY[k]}</dd>${RT_OF[k]?`<dt>${RT_NAME[RT_OF[k]]} rating</dt><dd>${rt(RT_OF[k])} ${badge(rt(RT_OF[k]))}</dd>`:''}${best[k]?`<dt>Your best</dt><dd>${esc(best[k].label)}</dd>`:''}</dl>${charts?`<div class="chips">${Object.entries(CATS2).map(([c,l])=>`<button data-rc="${c}" class="${c===curCat()?'on':''}">${l}</button>`).join('')}</div>`:''}<button class="primary go" id="rdgo">${RT_OF[k]?(MP_CAP[k]===2?'Find an opponent':'Join a lobby'):'Start'}</button>${left?`<p class="fl2">${freeLine()}</p>`:''}</div></div>`;
     $('#rdx').onclick=()=>{ov.hidden=true};$('#rdgo').onclick=()=>{ov.hidden=true;start(k)};ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{P.cat=b.dataset.rc;saveP();if($('#play').classList.contains('on'))renderHome();paint()});$('#rdgo').focus({preventScroll:true})};
   paint();
@@ -820,7 +820,7 @@ function renderStats(){
   const vr=rt('versus'),vk=rank(vr),vn=RANKS.find(x=>x[0]>vr);
   const pl=myLook(),kd=[...(P.kinds||[]),...(P.assets||[])];
   $('#stBox').innerHTML=`<div class="g-st"><aside><div class="pfc" style="${haloCss(pl.halo)}"><div class="pfa">${ringAv(pl,innerWidth<760?210:240,{live:1})}</div><h1>${nameH(P.name,pl)} ${flagH(pl,22)}</h1><p class="st">${P.title?esc(P.title):'No title yet'}</p>${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}${kd.length?`<div class="tags">${kd.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
-  <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
+  <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${noLimit()||subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
   <h2>Ratings</h2><div class="ladder">${RANKS.map(x=>`<div class="${x===RANKS.find(y=>y[1]===vk.n)?'now':vr>=x[0]?'hit':''}">${x[1]}<br><span class="num">${nf(x[0])}</span></div>`).join('')}</div><div class="stats">${Object.keys(RT_NAME).map(c=>`<div class="stat"><span>${RT_NAME[c]}${prov(c)?' (provisional)':''}</span><b>${rt(c)}</b> ${badge(rt(c))}${spark(P.rtH[c])}<span>${P.rtN[c]||0} rated games</span></div>`).join('')}</div><h2 style="margin:24px 0 10px">Career</h2><div class="stats">${cards.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
   <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['arena','replay',...Object.keys(MODES)].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','duel','flashvs','royale','party'].includes(k)||k==='arena'?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
   <div><h2>Your best and worst stocks</h2>${tk.length?`<table><thead><tr><th>Stock</th><th class="r">Calls</th><th class="r">Hit rate</th></tr></thead><tbody>${[...tk.slice(0,4),...(tk.length>8?tk.slice(-4):tk.slice(4,8))].map(([k,r,n])=>`<tr><td>${esc(k)} <span class="st">${esc(nm(k))}</span></td><td class="r num">${n}</td><td class="r num ${r>=.5?'up':'dn'}">${Math.round(r*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="st">Make 3 or more calls on a stock to see it here.</p>'}</div></div>
@@ -849,7 +849,7 @@ const AV3=window.THREE&&window.LOS_AV3?LOS_AV3({reduce}):null;
 if(window.GFX)GFX.onauto=()=>toast('Switched to Low graphics so the game runs smoothly. You can change it in Settings.');
 const BG3=null;
 /* one flat picture per mode, drawn in currentColor on that mode's own color */
-const MCOL={classic:'#35D399',strikes:'#F36B76',trial:'#FFB454',flash:'#FFE14D',race:'#9EE05A',h2h:'#8B85FF',duel:'#FF8A4C',flashvs:'#4CD7F0',royale:'#FF5C8A',trivia:'#58A6FF',party:'#F58BE0',daily:'#FFC45C',cup:'#FFC45C'};
+const MCOL={classic:'#35D399',strikes:'#F36B76',trial:'#FFB454',flash:'#FFE14D',race:'#9EE05A',arena:'#CBFF4D',h2h:'#8B85FF',duel:'#FF8A4C',flashvs:'#4CD7F0',royale:'#FF5C8A',trivia:'#58A6FF',party:'#F58BE0',daily:'#FFC45C',cup:'#FFC45C'};
 const mc=k=>`--mc:${MCOL[k]||'var(--ink)'}`;
 const ICONS=(()=>{
   const s=b=>`<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="currentColor">${b}</svg>`,can=(x,y,h,w=16,u=14,d=12,o=1)=>`<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/><rect x="${x+w/2-1.5}" y="${y-u}" width="3" height="${h+u+d}"/></g>`;
@@ -861,6 +861,7 @@ const ICONS=(()=>{
   trial:s('<g fill="none" stroke="currentColor"><circle cx="160" cy="84" r="62" stroke-width="14" opacity=".28"/><path d="M160 22a62 62 0 1 1-53.700 93" stroke-width="14"/></g><rect x="146" y="0" width="28" height="12"/><path d="M155 50h10v36h34v10h-44z"/>'),
   flash:s([[20,70,40],[48,56,36],[76,66,28],[104,44,40]].map((a,i)=>can(...a,16,12,10,.55-i*.12)).join('')+bolt(150,8,1.42)+[[262,40,40],[290,28,36]].map((a,i)=>can(...a,16,12,10,.2+i*.1)).join('')),
   race:s([[.42,.35],[.66,.55],[.88,1],[.52,.45],[.3,.3]].map(([w,o],i)=>`<g opacity="${o}"><rect x="0" y="${14+i*26}" width="${w*280}" height="16"/><path d="M${w*280} ${8+i*26}l22 14-22 14z"/></g>`).join('')+Array.from({length:20},(_,i)=>i%2^(Math.floor(i/2)%2)?`<rect x="${292+(i%2)*14}" y="${Math.floor(i/2)*15}" width="14" height="15"/>`:'').join('')),
+  arena:s('<path d="M0 118 40 96l34 14 44-52 36 18 46-50 40 22 80-40" fill="none" stroke="currentColor" stroke-width="9"/><path d="M0 74 44 88l38-30 40 34 42 20 40-26 44 26 72-18" fill="none" stroke="currentColor" stroke-width="9" opacity=".4"/>'),
   h2h:s('<path d="M0 0h150l-24 150H0z" opacity=".2"/><path d="M20 112 74 34l54 78H98v24H50v-24z"/><path d="m192 38 54 78 54-78h-30V14h-48v24z" opacity=".62"/><path d="M168 0h7l-24 150h-7z"/>'),
   duel:s([0,1,2].map(i=>`<rect x="${18+i*42}" y="52" width="34" height="46" rx="3" opacity="${i<2?1:.25}"/><rect x="${184+i*42}" y="52" width="34" height="46" rx="3" opacity="${i>1?1:.25}"/>`).join('')+'<path d="m160 16 9 59-9 59-9-59z"/>'),
   flashvs:s('<path d="M160 0h160v150H136z" opacity=".18"/>'+bolt(48,14,1.28)+`<g transform="translate(272 137) rotate(180)">${bolt(0,0,1.28)}</g>`),
@@ -1108,9 +1109,9 @@ function shopTabs(){
 function shopItems(shopTab){
   const th=SK.map(t=>({id:t.id,kind:'theme',slot:'theme',name:t.name,price:t.tier==='Chest'?0:t.price,r:t.r,desc:t.desc,t}));
   const ap=AP.map(a=>Object.assign({kind:'ap'},a));
-  return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
+  return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab&&!(i.life&&noLimit()&&!inv().includes(i.id))).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
 }
-function saleBanner(){const s=saleUsd('lifetime');if(!s||subActive())return '';const p=PLANS.find(x=>x.id==='life');
+function saleBanner(){const s=saleUsd('lifetime');if(!s||noLimit()||subActive())return '';const p=PLANS.find(x=>x.id==='life');
   return `<div class="salebn"><div><span class="kick">Launch sale · this week only</span><h3>Lifetime: unlimited games forever</h3><div class="shp"><s>$${p.usd}</s><b class="num">$${s}</b><span class="off2">-50%</span></div><span class="st">Ends in <b class="num" data-saleclk></b></span></div><button class="mega" data-life="1">Get Lifetime $${s}</button></div>`}
 function renderShop(){
   setTimeout(tickSale);
@@ -1330,23 +1331,28 @@ function saleClk(ms){const t=Math.max(0,Math.ceil(ms/1e3)),d=Math.floor(t/86400)
 function tickSale(){clearInterval(tickSale.t);const go=()=>{const els=document.querySelectorAll('[data-saleclk]');if(!els.length){clearInterval(tickSale.t);return}const v=saleClk(saleLeft());els.forEach(el=>el.textContent=v)};go();tickSale.t=setInterval(go,1000)}
 const priceHtml=p=>{const s=saleUsd(planSku(p.id));return s?`<span class="usd num"><s>$${p.usd}</s> $${s}</span>`:`<span class="usd num">$${p.usd}</span>`};
 const FREE_GAMES=3,FREE_WINDOW=864e5;
+/* No game limit while FREE_UNLIMITED is true in lib/catalog.js (sent by /api/config). Set it to false there and the limit, the paywall and the game offers all come back. */
+const noLimit=()=>(window.LOS_CFG||{}).freeUnlimited!==false;
 const subActive=()=>!!P.sub&&(P.sub.plan==='life'||P.sub.until>Date.now());
 function freeWin(){const f=P.free;if(!f||!f.t||Date.now()-f.t>=FREE_WINDOW)return {t:0,n:0};return f}
-const freeLeft=()=>Math.max(0,FREE_GAMES-freeWin().n);
+const freeLeft=()=>noLimit()?Infinity:Math.max(0,FREE_GAMES-freeWin().n);
 const freeBackAt=()=>{const f=freeWin();return f.t?f.t+FREE_WINDOW:0};
 /* free games are used first; bundle games are only spent (in gate) once today's free games are gone */
-function useFree(){if(subActive()||!freeLeft())return;const f=freeWin();P.free={t:f.t||Date.now(),n:f.n+1}}
+function useFree(){if(noLimit()||subActive()||!freeLeft())return;const f=freeWin();P.free={t:f.t||Date.now(),n:f.n+1}}
 function hms(ms){const t=Math.max(0,Math.ceil(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`}
 const xg=n=>`${n} extra game${n===1?'':'s'}`;
 function subLabel(){if(subActive())return 'Lifetime member';return 'Free player'}
-function freeLine(){if(subActive())return 'Unlimited games';const n=freeLeft(),x=P.adfree||0;
+function freeLine(){if(subActive())return 'Unlimited games';if(noLimit())return 'Unlimited free games';const n=freeLeft(),x=P.adfree||0;
   if(n)return `${n} of ${FREE_GAMES} free games left today${x?` · ${xg(x)}`:''}`;
   return `${x?`${xg(x)} left · `:''}Free games back in ${hm(freeBackAt()-Date.now())}`}
 function gate(k,cont){cont=cont||(()=>start(k));if(subActive()||freeLeft()>0)return true;
   if((P.adfree||0)>0){P.adfree--;saveP();if(!P.adfree)setTimeout(()=>toast(`<div><b>That was your last extra game</b><span>Grab 10 more or go Lifetime for unlimited games</span></div>`),900);return true}
   paywall(k,cont);return false}
+/* same check, but takes nothing off the pack: for waiting rooms, where the match itself uses the game when it starts */
+function hasGame(k,cont){if(subActive()||freeLeft()>0||(P.adfree||0)>0)return true;paywall(k,cont);return false}
 const lockSvg='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="6" fill="#f5c542"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28" stroke="#f5c542" stroke-width="6" fill="none"/><circle cx="32" cy="42" r="5" fill="#7a5510"/><rect x="30" y="44" width="4" height="8" fill="#7a5510"/></svg>';
 function paywall(k,cont){
+  if(noLimit())return;
   if(window.losTrack)window.losTrack('paywall',k?'gate':'menu');
   const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="ovb pw">${lockSvg}
@@ -1389,7 +1395,7 @@ function rewardAd(btn){
 }
 const rewardBtn=()=>adsOn()&&rwLeft()>0?`<button class="ghost sm" data-rwad="1">▶ Watch an ad for +${nf(ADS.rewardBits)} t-bits</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rwad]');if(b)rewardAd(b)});
-const freeBar=()=>subActive()?'':`<div class="freebar${!P.adfree&&!freeLeft()?' out':''}"><span>${freeLine()}</span><button class="primary sm" data-more="1">Get more games</button></div>`;
+const freeBar=()=>noLimit()||subActive()?'':`<div class="freebar${!P.adfree&&!freeLeft()?' out':''}"><span>${freeLine()}</span><button class="primary sm" data-more="1">Get more games</button></div>`;
 const adSlot=()=>adsOn()&&ADS.banner?`<div class="adslot"><span class="adl">Ad</span><ins class="adsbygoogle" style="display:block;flex:1;min-height:90px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.banner}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`:''; /* nothing shows until ADS.banner holds a real slot id */
 document.addEventListener('click',e=>{if(e.target.closest('[data-more]'))paywall(null)});
 function welcome(m,title){
@@ -1403,7 +1409,7 @@ function welcome(m,title){
 function resetDemo(){try{const ks=Object.keys(localStorage).filter(k=>k.startsWith('los_'));for(const k of ks)localStorage.setItem(k,'null')}catch(e){}location.reload()}
 
 /* ---------- ratings and matchmaking ---------- */
-const RT_OF={race:'versus',h2h:'versus',duel:'versus',flashvs:'versus',royale:'royale',party:'trivia'};
+const RT_OF={race:'versus',arena:'versus',h2h:'versus',duel:'versus',flashvs:'versus',royale:'royale',party:'trivia'};
 const RT_NAME={versus:'Versus',royale:'Battle Royale',trivia:'Trivia'};
 function rt(c){P.rt=P.rt||{};P.rtN=P.rtN||{};P.rtH=P.rtH||{};return P.rt[c]??1200}
 const accFor=r=>Math.max(.45,Math.min(.84,.4+r/6000));
@@ -1804,7 +1810,7 @@ function replayDone(o){
 /* a finished Compete match: XP, t-bits and the record used for rings */
 function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
   const boost=o.earn>0&&P.boost>0,e=boost?o.earn*2:o.earn;if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
-window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
+window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,hasGame,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
 /* ---------- Trader Level: permanent, never resets, never sold ----------
@@ -1951,13 +1957,14 @@ function renderSocial(){
   let body='';
   if(socTab==='friends')body=socFriends();else if(socTab==='lobby')body=socLobby();else if(socTab==='watch')body=socWatch();else body=socClans();
   $('#soBox').innerHTML=`<h1 class="pt">Social</h1><p class="lead">Friends, private lobbies, live games to watch and clans.</p><div class="stabs">${tabs.map(([k,l])=>`<button data-soc="${k}" class="${k===socTab?'on':''}">${l}</button>`).join('')}</div>${body}`;
+  if(socTab==='lobby'&&LOBBY&&LOBBY.host&&LOBBY.mode==='arena')LOS_AR.tfOn($('#soBox'),renderSocial);
 }
 const stDot=st=>`<span class="sdot ${st.s}"></span>${esc(st.t)}`;
 function socFriends(){
   const fr=friends(),sug=PLf().filter(p=>!P.friends.includes(p.name)).slice(0,30);const r=mulberry(hashS('sug'+dk()));const sg=shuffle(sug).slice(0,4);
-  return `<div class="addf"><input id="fname" placeholder="Add a friend by username" maxlength="24" autocomplete="off"><button class="primary" id="fadd">Add friend</button></div>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}
+  return `<div class="addf"><input id="fname" placeholder="Add a friend by username" maxlength="24" autocomplete="off"><button class="primary" id="fadd">Add friend</button><button class="ghost dfr" data-duel>Duel a friend</button></div>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}
   <div class="g-so"><div><h2 class="sh">Friends <span class="st">${fr.length} · ${fr.filter(p=>pStat(p).s!=='off').length} online</span></h2>
-  <div class="fl">${fr.length?fr.map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,68)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span><span class="st">${stDot(st)}</span></div><div class="fa">${st.s==='on'?`<button class="primary sm" data-chal="${esc(p.name)}">Challenge</button>`:''}${st.s==='game'?`<button class="primary sm" data-watchf="${esc(p.name)}">Watch</button>`:''}${LOBBY&&LOBBY.host&&!LOBBY.m.find(x=>x.name===p.name)?`<button class="ghost sm" data-linv="${esc(p.name)}">Invite to lobby</button>`:''}<button class="ghost sm" data-unf="${esc(p.name)}" title="Remove friend">Remove</button><button class="primary sm" data-gift="${esc(p.name)}">Gift</button></div></div>`}).join(''):'<p class="st">No friends yet. Add someone below.</p>'}</div>
+  <div class="fl">${fr.length?fr.map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,68)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span><span class="st">${stDot(st)}</span></div><div class="fa">${st.s==='on'?`<button class="primary sm" data-chal="${esc(p.name)}">Challenge</button>`:''}${st.s==='game'?`<button class="primary sm" data-watchf="${esc(p.name)}">Watch</button>`:''}${LOBBY&&LOBBY.host&&LOBBY.mode!=='arena'&&!LOBBY.m.find(x=>x.name===p.name)?`<button class="ghost sm" data-linv="${esc(p.name)}">Invite to lobby</button>`:''}<button class="ghost sm" data-unf="${esc(p.name)}" title="Remove friend">Remove</button><button class="primary sm" data-gift="${esc(p.name)}">Gift</button></div></div>`}).join(''):'<p class="st">No friends yet. Add someone below.</p>'}</div>
   </div><div><h2 class="sh">Suggested players</h2><div class="fl">${sg.map(p=>`<div class="fr2">${ringAv(p.look,68)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span>${badge(p.rating)} <span class="num">${p.rating}</span></span></div><div class="fa"><button class="ghost sm" data-addf="${esc(p.name)}">Add</button></div></div>`).join('')}</div></div></div>`;
 }
 function addFriend(n){n=(n||'').trim();if(!n){socMsg='Type a username first.';return}const p=plByName(n);if(!p){const near=PLf().filter(x=>x.name.toLowerCase().startsWith(n.toLowerCase().slice(0,3))).slice(0,3).map(x=>x.name);socMsg=`No player named ${n}.`+(near.length?` Did you mean ${near.join(', ')}?`:'');return}
@@ -1965,20 +1972,24 @@ function addFriend(n){n=(n||'').trim();if(!n){socMsg='Type a username first.';re
 function challenge(n){const p=plByName(n);if(!p||!gate('h2h',()=>challenge(n)))return;start('h2h',{opp:{name:p.name,look:p.look,rating:p.rating},private:true})}
 
 /* ---------- private lobbies ---------- */
-let LOBBY=null;const LCAP=k=>MP_CAP[k]-1,LMODES={race:'Profit Race',h2h:'Head to Head',duel:'Survival Duel',party:'Trivia Party',royale:'Battle Royale'};
+let LOBBY=null;const LCAP=k=>MP_CAP[k]-1,LMODES={arena:'Duel',race:'Profit Race',h2h:'Head to Head',duel:'Survival Duel',party:'Trivia Party',royale:'Battle Royale'};
 const lcode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 function socLobby(){
   if(!LOBBY)return `<div class="lb2"><div class="lbx"><h2>Host a private lobby</h2><p>Pick a mode, invite friends, then start when everyone's in. Private games are unrated and pay 150 t-bits for a win, 50 otherwise.</p><button class="mega" id="lnew">Create lobby</button></div><div class="lbx"><h2>Join with a code</h2><p>Got a code from a friend? Enter it here.</p><div class="addf"><input id="lcode" placeholder="5-letter code" maxlength="5" autocomplete="off" style="text-transform:uppercase"><button class="primary" id="ljoin">Join</button></div>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}</div></div>`;
   if(LOBBY.net&&!LOBBY.host&&!LOBBY.found)return `<div class="lobby"><h2>Joining lobby ${LOBBY.code}…</h2><p class="st">Connecting to your friend's lobby.</p><div class="btns"><button class="ghost" id="lleave">Cancel</button></div></div>`;
   const L=LOBBY,joined=L.m.filter(x=>x.st==='in'),need=L.mode==='h2h'||L.mode==='duel'?1:1,cap=LCAP(L.mode),ok=L.host?(joined.length>=need||(L.fill&&cap>1))&&joined.length<=cap:false;
-  return `<div class="lobby"><div class="lbh"><div><span class="kick">${L.host?'Your private lobby':esc(L.hostName)+'\'s lobby'}</span><h2 class="code">${L.code}</h2><button class="ghost sm" id="lcopy">Copy code</button>${L.net?'<button class="ghost sm" id="llink">Copy invite link</button>':''}</div><div class="lmodes">${Object.entries(LMODES).map(([k,l])=>`<button data-lmode="${k}" style="${mc(k)}" class="${k===L.mode?'on':''}" ${L.host?'':'disabled'}>${artBox(k)}<span>${l}</span></button>`).join('')}</div></div>
-  <div class="lgrid"><div><h3>Players <span class="st">${joined.length+1} in${L.mode==='h2h'||L.mode==='duel'?' · needs exactly 2':''}</span></h3><div class="fl">
+  return `<div class="lobby"><div class="lbh"><div><span class="kick">${L.host?'Your private lobby':esc(L.hostName)+'\'s lobby'}</span><h2 class="code">${L.code}</h2><button class="ghost sm" id="lcopy">Copy code</button>${L.net?'<button class="ghost sm" id="llink">Copy invite link</button>':''}</div><div class="lmodes">${Object.entries(LMODES).filter(([k])=>k!=='arena'||L.net).map(([k,l])=>`<button data-lmode="${k}" style="${mc(k)}" class="${k===L.mode?'on':''}" ${L.host?'':'disabled'}>${artBox(k)}<span>${l}</span></button>`).join('')}</div></div>
+  <div class="lgrid"><div><h3>Players <span class="st">${joined.length+1} in${cap===1?' · needs exactly 2':''}</span></h3><div class="fl">
   <div class="fr2">${ringAv(myLook(),58)}<div class="fi"><b>${nameH(P.name,myLook())}</b><span class="st">${L.host?'Host':'Ready'}</span></div></div>
   ${L.m.map(x=>`<div class="fr2${x.st==='in'?'':' dim'}">${ringAv(x.look,58)}<div class="fi"><b>${nameH(x.name,x.look)}</b><span class="st">${x.st==='in'?(x.name===L.hostName?'Host':'Joined'):x.st==='off'?'Invited · offline':'Invite sent…'}</span></div>${L.host?`<div class="fa"><button class="ghost sm" data-lkick="${esc(x.name)}">Remove</button></div>`:''}</div>`).join('')}</div>
   ${cap>1&&L.host?`<label class="tog"><input type="checkbox" id="lfill" ${L.fill?'checked':''}> Fill empty spots (up to ${cap+1} players)</label>`:''}</div>
-  ${L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,50)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} ${L.net?'starts the game when everyone\'s in.':'will start the game in a few seconds.'}</p></div>`}</div>
+  ${L.mode==='arena'?duelInfo(L):L.host?`<div><h3>Invite friends</h3><div class="fl">${friends().filter(p=>!L.m.find(x=>x.name===p.name)).map(p=>{const st=pStat(p);return `<div class="fr2">${ringAv(p.look,50)}<div class="fi"><b>${nameH(p.name,p.look)}</b><span class="st">${stDot(st)}</span></div><div class="fa"><button class="ghost sm" data-linv="${esc(p.name)}" ${L.m.length>=cap?'disabled':''}>Invite</button></div></div>`}).join('')||'<p class="st">Everyone on your list is already invited.</p>'}</div></div>`:`<div><h3>Waiting for the host</h3><p class="st">${esc(L.hostName)} ${L.net?'starts the game when everyone\'s in.':'will start the game in a few seconds.'}</p></div>`}</div>
   <div class="btns">${L.host?`<button class="mega" id="lstart" ${ok?'':'disabled'}>Start ${LMODES[L.mode]}</button>`:''}<button class="ghost" id="lleave">${L.host?'Close lobby':'Leave lobby'}</button></div></div>`;
 }
+/* Duel is the Compete game. It takes two live people, so the other seat fills from the link or the code. */
+function duelInfo(L){return `<div><h3>${L.host?'Set up the chart':'Waiting for the host'}</h3>${L.host?LOS_AR.tfUi():`<p class="st">${esc(L.hostName)} picks the candles and starts the duel.</p>`}<p class="st">You both trade the same mystery chart from $100,000. The bigger account at the end wins.${L.host&&!L.peers.length?' Send the invite link to a friend or clanmate to fill the other seat.':''}</p></div>`}
+function duelLobby(){if(!SB){toast('<div><b>Duels need a connection</b><span>Try again in a moment</span></div>');return}
+  if(LOBBY&&!LOBBY.net)LOBBY=null;if(!LOBBY)netLobbyNew();if(LOBBY.host){LOBBY.mode='arena';LOBBY.bm=[];netLobbyMembers(LOBBY);netLobbyTrack(LOBBY)}socMsg='';socTab='lobby';renderSocial()}
 function lobbyInvite(n){const L=LOBBY,p=plByName(n);if(!L||!p||L.m.find(x=>x.name===n))return;const st=pStat(p),e={name:p.name,look:p.look,rating:p.rating,st:st.s==='off'?'off':'sent'};(L.net?L.bm:L.m).push(e);if(L.net)netLobbyMembers(L);
   if(st.s!=='off')setTimeout(()=>{if(LOBBY!==L||!(L.net?L.bm:L.m).includes(e))return;e.st='in';if(L.net)netLobbyMembers(L);toast(`<div><b>${esc(p.name)} joined your lobby</b><span>${L.code}</span></div>`);if($('#social').classList.contains('on')&&socTab==='lobby')renderSocial()},st.s==='on'?rnd(1200,3200):rnd(5000,9000))}
 function lobbyStart(){
@@ -2042,13 +2053,14 @@ function socClans(){
   const svgd='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="embg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>';
   let top='';
   if(mc){const rk=all.findIndex(x=>x.c.id===mc.id)+1,mem=mc.own?PLf().slice(50,50+mc.n-1):clanMembers(mc).slice(0,mc.n-1),r=mulberry(mc.seed+WEEK()),mp=mem.map(p=>({p,pts:Math.round(hrs()*(10+r()*30))})).sort((a,b)=>b.pts-a.pts);
-    top=`<div class="clh">${emblem(mc,84)}<div><span class="kick">Your clan · #${rk} this week</span><h2>${esc(mc.name)} <span class="st">[${esc(mc.tag)}]</span></h2><p class="st">${mc.n} members · ${nf(clanTotal(mc))} points this week · resets in ${hm(weekLeft())}</p><p>You've added <b class="num">${nf(myClanPts())}</b> points this week. Every game adds 20, plus 10 per right call and 50 for a win.</p></div><button class="ghost sm" id="cleave">${leaveConfirm?'Tap again to leave':'Leave clan'}</button></div>
+    top=`<div class="clh">${emblem(mc,84)}<div><span class="kick">Your clan · #${rk} this week</span><h2>${esc(mc.name)} <span class="st">[${esc(mc.tag)}]</span></h2><p class="st">${mc.n} members · ${nf(clanTotal(mc))} points this week · resets in ${hm(weekLeft())}</p><p>You've added <b class="num">${nf(myClanPts())}</b> points this week. Every game adds 20, plus 10 per right call and 50 for a win.</p></div><div class="btns"><button class="primary sm" data-duel>Duel a clanmate</button><button class="ghost sm" id="cleave">${leaveConfirm?'Tap again to leave':'Leave clan'}</button></div></div>
     <h3>Members</h3><table class="lb"><thead><tr><th>#</th><th>Player</th><th class="r">Points this week</th></tr></thead><tbody>${[{p:{name:P.name,look:myLook()},pts:myClanPts(),me:1},...mp].sort((a,b)=>b.pts-a.pts).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="num">${i+1}</td><td class="pl">${ringAv(x.p.look,38)}<span>${nameH(x.p.name,x.p.look)}${x.me?' <span class="st">(you)</span>':''}</span></td><td class="r num">${nf(x.pts)}</td></tr>`).join('')}</tbody></table>`}
   else top=`<div class="lb2"><div class="lbx"><h2>Start a clan</h2>${clanForm?`<div class="cform"><input id="cname" placeholder="Clan name" maxlength="20"><input id="ctag" placeholder="Tag, 2 to 4 letters" maxlength="4" style="text-transform:uppercase"><div class="sw">${['#22c06e','#ef4d45','#4ea3ff','#ffb020','#b04aff','#ff5fa8','#7df9ff','#efe9da'].map(c=>`<button data-ccol="${c}" class="${c===clanCol?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div><button class="primary" id="cmake" ${store.get('bits',0)<5000?'disabled':''}>Create for ${nf(5000)} t-bits</button>${socMsg?`<p class="st smsg">${esc(socMsg)}</p>`:''}</div>`:`<p>Name it, pick a tag and a color. Your tag shows next to your name on the leaderboard. Costs 5,000 t-bits.</p><button class="mega" id="cnew">Create a clan</button>`}</div><div class="lbx"><h2>Join a clan</h2><p>Pick one from the clan leaderboard below. Joining is free, and you can be in one clan at a time.</p></div></div>`;
   return svgd+top+`<h2 class="sh">Clan leaderboard <span class="st">This week · resets in ${hm(weekLeft())}</span></h2><table class="lb cl"><thead><tr><th>#</th><th>Clan</th><th class="r">Members</th><th class="r">Points</th><th></th></tr></thead><tbody>${all.map((x,i)=>`<tr class="${mc&&x.c.id===mc.id?'me':''}"><td class="num">${i+1}</td><td class="pl">${emblem(x.c,30)}<span><b>${esc(x.c.name)}</b> <span class="st">[${esc(x.c.tag)}]</span></span></td><td class="r num">${x.c.n}/50</td><td class="r num">${nf(x.p)}</td><td class="r">${!mc&&x.c.n<50?`<button class="ghost sm" data-cjoin="${x.c.id}">Join</button>`:''}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#soBox').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('duel' in d){duelLobby();return}
   if(d.soc){socTab=d.soc;socMsg='';leaveConfirm=false;clanForm=false;renderSocial();return}
   if(b.id==='fadd'){addFriend($('#fname').value);renderSocial();return}
   if(d.addf){addFriend(d.addf);renderSocial();return}
@@ -2059,7 +2071,7 @@ $('#soBox').addEventListener('click',e=>{
   if(d.watch){startSpec(liveGames()[+d.watch]);return}
   if(b.id==='lnew'){if(SB)netLobbyNew();else LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socMsg='';renderSocial();return}
   if(b.id==='ljoin'){lobbyJoin($('#lcode').value);renderSocial();return}
-  if(d.lmode&&LOBBY){LOBBY.mode=d.lmode;const cap=LCAP(d.lmode);if(LOBBY.net){LOBBY.bm=LOBBY.bm.slice(0,Math.max(0,cap-LOBBY.peers.length));netLobbyMembers(LOBBY);netLobbyTrack(LOBBY)}else LOBBY.m=LOBBY.m.slice(0,cap);renderSocial();return}
+  if(d.lmode&&LOBBY){LOBBY.mode=d.lmode;const cap=LCAP(d.lmode);if(LOBBY.net){LOBBY.bm=d.lmode==='arena'?[]:LOBBY.bm.slice(0,Math.max(0,cap-LOBBY.peers.length));netLobbyMembers(LOBBY);netLobbyTrack(LOBBY)}else LOBBY.m=LOBBY.m.slice(0,cap);renderSocial();return}
   if(d.linv){if(!LOBBY){if(SB)netLobbyNew();else LOBBY={code:lcode(),host:true,mode:'party',fill:true,m:[]};socTab='lobby'}lobbyInvite(d.linv);renderSocial();return}
   if(d.lkick&&LOBBY){if(LOBBY.net){const x=LOBBY.peers.find(p=>p.name===d.lkick);if(x)LOBBY.ch.send({type:'broadcast',event:'kick',payload:{id:x.id}});LOBBY.bm=LOBBY.bm.filter(x=>x.name!==d.lkick);netLobbyMembers(LOBBY)}else LOBBY.m=LOBBY.m.filter(x=>x.name!==d.lkick);renderSocial();return}
   if(b.id==='lcopy'&&LOBBY){navigator.clipboard&&navigator.clipboard.writeText(LOBBY.code).then(()=>toast('<div><b>Code copied</b><span>Send it to a friend</span></div>')).catch(()=>{});return}
@@ -2296,7 +2308,7 @@ function paintNav(id){
   const n=NAVOF(id==='result'?'play':id==='spec'?'social':id),su=$('#subs'),s=n&&id!=='result'&&id!=='spec'?NAV[n].s:[];
   for(const b of $('#tabs').children){const on=b.dataset.tab===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
   su.hidden=!s.length;su.innerHTML=s.map(([k,l])=>`<button data-tab="${k}" class="${k===id?'on':''}">${l}${k==='arena'?CHASE:''}</button>`).join('');
-  const sl=$('#navSale');if(sl)sl.hidden=!(typeof saleUsd==='function'&&saleUsd('lifetime')&&!subActive());
+  const sl=$('#navSale');if(sl)sl.hidden=!(typeof saleUsd==='function'&&saleUsd('lifetime')&&!noLimit()&&!subActive());
 }
 $('#bits').onclick=()=>{shopTab='bits';go('shop')};
 $('#meAv').onclick=()=>go('avatar');$('#setBtn').onclick=()=>LOS_SET.open();
@@ -2512,7 +2524,7 @@ $('#acct')&&$('#acct').addEventListener('click',acctDlg);
    Transport is Supabase Realtime (presence + broadcast). One player in each match is the host: it starts the
    rounds, plays the bots and sends each round's result, so every screen shows the same outcome. If the host
    leaves, the next live player takes over. Charts and questions come from a shared seed, so nobody sends charts. */
-const MP_CAP={race:6,h2h:2,flashvs:2,duel:2,royale:100,party:8};
+const MP_CAP={race:6,arena:2,h2h:2,flashvs:2,duel:2,royale:100,party:8};
 const MP_WAIT={race:10,h2h:10,flashvs:10,duel:10,royale:15,party:15};
 const MP_LIM={race:10,h2h:15,flashvs:10,duel:12,party:15};
 const mpLim=(k,n)=>k==='royale'?Math.max(4,10-(n-1)*.5):MP_LIM[k];
@@ -2826,12 +2838,15 @@ function netLobbyStart(L){
   const k=L.mode,cap=MP_CAP[k],bots=L.bm.filter(x=>x.st==='in'),me=mpMe(RT_OF[k]);
   if(L.peers.length+1>cap){toast(`<div><b>Too many players for ${LMODES[k]}</b><span>It takes ${cap}. Remove someone or pick another mode.</span></div>`);return}
   if(cap===2&&!L.peers.length&&!bots.length)return;
+  /* starting a duel takes the game off the player's count itself, so only check here that one is left */
+  if(k==='arena'){if(!hasGame(k,()=>netLobbyStart(L)))return;const g=LOS_AR.lobbyDuel([me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))]);const f={k,host:me.id,ids:g.ros.map(x=>x.id),g};L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);return}
   if(!gate(k,()=>netLobbyStart(L)))return;
   const ps=[me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))];
   const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps,host:me.id,priv:1,fill:L.fill||cap===2?1:0,bots:bots.map(b=>({name:b.name,look:b.look,r:b.rating}))};
   L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);
 }
 function netLobbyGo(L,f){
+  if(f.k==='arena'){netLobbyClose();if(!hasGame('arena',()=>{})){if(onSocLobby())renderSocial();return}LOS_AR._begin(f.g);return}
   netLobbyClose();if(f.host!==mpId()&&!gate(f.k,()=>{})){socMsg='';if(onSocLobby())renderSocial();return}
   const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="ovb mm"><h2>Starting ${LMODES[f.k]}</h2><p class="st">Get ready.</p></div>`;
   mpJoin(f,mm=>{ov.hidden=true;start(f.k,mm)},()=>{ov.innerHTML='<div class="ovb"><h2>Couldn\'t connect to the game</h2><p class="st">Check your connection and try again.</p><button class="primary" id="ckx">OK</button></div>';$('#ckx').onclick=()=>ov.hidden=true});
