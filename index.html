@@ -928,6 +928,13 @@ const AP=[
 const EMO=window.LOS_EMOTES;if(EMO){Object.defineProperty(SLOTS,'emote',{value:'Emotes'});AP.push(...EMO.shop.map(([id,name,price,r,desc])=>({id,slot:'emote',name,price,r,desc})))}
 /* music tracks work the same way: hidden slot, equipped through MUSIC */
 if(window.MUSIC){Object.defineProperty(SLOTS,'music',{value:'Music'});for(const [id,[name,price,r,desc]] of Object.entries(MUSIC.tracks))if(price)AP.push({id,slot:'music',name,price,r,desc})}
+/* whole new faces and bodies. The hidden slot is the avatar's shape, so buying, wearing and taking off work like any item. Art: BEAST and CHR in avatar3d.js, shop pictures in /av/shop */
+Object.defineProperty(SLOTS,'shape',{value:'Characters'});
+if(AV3)AP.push(...[
+ ['bear','Bear',18000,'U','Big paws, thick fur, zero interest in green candles.','Fur'],['wolf','Wolf',18000,'U','Hunts the open. Howls at the close.','Fur'],
+ ['marble','Marble Statue',25000,'R','Carved from one block. Has never once panic sold.'],['alien','Alien',28000,'R','Came a long way to short your favorite stock.','Skin'],['tiger','Tiger',30000,'R','Earned these stripes on the trading floor.','Fur'],['bull','Bull',30000,'R','Real horns, a gold nose ring and one direction.','Coat'],['eagle','Bald Eagle',35000,'R','Reads the chart from two miles up.','Feather'],['shark','Shark',35000,'R','Smells a weak hand from across the ocean.','Skin'],
+ ['skull','Skeleton',65000,'L','Held all the way down. One eye green, one eye red.','Bone'],['lion','Lion',75000,'L','King of the trading floor, mane included.','Fur'],['midas','Solid Gold',80000,'L','Everything you touch. Including you.'],['android','Android',90000,'L','White shell, glowing seams, no emotions to trade on.']
+].map(([id,name,price,r,desc,coat])=>({id,slot:'shape',name,price,r,desc,coat})));
 const APM=Object.fromEntries(AP.map(a=>[a.id,a]));if(window.MUSIC){const [name,,r,desc]=MUSIC.tracks.midnight;APM.midnight={id:'midnight',slot:'music',name,price:0,r,desc,own:1}}
 /* wear a bought item. Emotes aren't worn: owning one puts it in the match panel. */
 const wearIt=it=>{if(it.slot==='emote')return;if(it.slot==='music'){MUSIC.setTrack(it.id);return}P.av=Object.assign(myLook(),{[it.slot]:it.id});saveP();refreshAv()};
@@ -1001,11 +1008,15 @@ function avatarSvg(L,sz=96){
 }
 function avatar(L,sz=96,mode){L=Object.assign({},AV0,L);delete L.frame;delete L.frameC;delete L.name;if(!AV3)return avatarSvg(L,sz);mode=mode||(sz<=60?'head':'full');const q=AV3.want(L,mode);return `<img class="av ${mode}${q.url?' in':''}" data-avk="${q.id}"${q.url?` src="${q.url}"`:''} width="${sz}" height="${mode==='head'?sz:Math.round(sz*1.2)}" alt="">`}
 /* item pictures frame the item itself: hats up close, shoes at the floor, backdrops from further back */
-const CAMS=['hat','eyes','top','neck','bot','shoes','bgi'];
-const itemPic=(L,slot,id,sz=130)=>`<div class="apv${slot==='bgi'?' bd':''}">${avatar(Object.assign({},L,{[slot]:id},slot==='bgi'?{}:{bgi:'',bg:{C:'#56616f',U:'#1f7a59',R:'#2561a8',L:'#a87420'}[(APM[id]||{}).r]||L.bg}),sz,CAMS.includes(slot)?slot:'full')}</div>`;
+const CAMS=['hat','eyes','top','neck','bot','shoes','bgi','shape'];
+/* characters show their natural color with nothing covering the face */
+const tryOn=(L,slot,id)=>Object.assign({},L,{[slot]:id},slot==='shape'?{hat:'',eyes:'',coat:'',face:'smile'}:{});
+const shapePic=(id,sz)=>`<img class="av shape in" src="/av/shop/${id}.webp" width="${sz}" height="${Math.round(sz*1.2)}" alt="" loading="lazy">`;
+const itemPic=(L,slot,id,sz=130)=>`<div class="apv${slot==='bgi'?' bd':''}">${slot==='shape'?shapePic(id,sz):avatar(Object.assign({},L,{[slot]:id},slot==='bgi'?{}:{bgi:'',bg:{C:'#56616f',U:'#1f7a59',R:'#2561a8',L:'#a87420'}[(APM[id]||{}).r]||L.bg}),sz,CAMS.includes(slot)?slot:'full')}</div>`;
 const myLook=()=>Object.assign({},AV0,P.av||{});
 function refreshAv(){$('#meAv').innerHTML=ringAv(myLook(),34)+tlB(tlNow().l,24)}
-function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),shape:r()<.12?pk(BEASTS):pk(SHAPES),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&!a.lvl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
+const RSHAPE=[...AP.filter(a=>a.slot==='shape'&&a.r!=='L').map(a=>a.id),...BEASTS];
+function randLook(r=Math.random){const pk=a=>a[Math.floor(r()*a.length)],L={skin:pk(SKIN),hair:pk(HAIRS),hairC:pk(HAIRC),face:pk(FACES),shape:(q=>pk(q<.04?RSHAPE:q<.12?BEASTS:SHAPES))(r()),bg:pk(BGC)};for(const sl of Object.keys(SLOTS)){if(r()<.55){const it=AP.filter(a=>a.slot===sl&&!a.lvl&&(a.r!=='L'||r()<.15));L[sl]=pk(it).id}}return L}
 
 /* ---------- avatar frames ---------- */
 const FRC=['#3A4552','#efe9da','#22c06e','#ef4d45','#4ea3ff','#ffb020','#b04aff','#ff5fa8','#111111','#ffffff'];
@@ -1076,12 +1087,12 @@ function saleBanner(){const s=saleUsd('lifetime');if(!s||subActive())return '';c
 function renderShop(){
   setTimeout(tickSale);
   const bal=store.get('bits',0),own=store.get('owned',['floor']),iv=inv(),cur=store.get('skin','floor'),look=myLook();
-  let stabs=`<div class="stabs">${[['deals','Daily deals'],['themes','Themes'],...(EMO?[['emote','Emotes']]:[]),...(window.MUSIC?[['music','Music']]:[]),...Object.entries(SLOTS),['pu','Power-ups'],['bits','Buy T-bits']].map(([k,l])=>`<button data-stab="${k}" class="${k===shopTab?'on':''}${k==='deals'?' hot':k==='bits'?' gold':''}">${l}</button>`).join('')}</div>`;
+  let stabs=`<div class="stabs">${[['deals','Daily deals'],['shape','Characters'],['themes','Themes'],...(EMO?[['emote','Emotes']]:[]),...(window.MUSIC?[['music','Music']]:[]),...Object.entries(SLOTS),['pu','Power-ups'],['bits','Buy T-bits']].map(([k,l])=>`<button data-stab="${k}" class="${k===shopTab?'on':''}${k==='deals'?' hot':k==='bits'?' gold':''}">${l}</button>`).join('')}</div>`;
   var vault,big;{const dl=bestDeal(),it=dl&&(dl.ap||dl.th),own1=it&&(dl.ap?iv.includes(it.id):own.includes(it.id)),k1=it&&(dl.th?'t:':'')+dl.id+':'+dl.now;
   vault=`<div class="vault"><div><span class="kick">Your balance</span><div class="shb">${COIN}<b class="num">${nf(bal)}</b></div></div><button class="mega" data-stab="bits">Get more t-bits</button></div>`;
   big=it&&shopTab==='deals'?`<div class="case${it.r==='R'||it.r==='L'?' foil':''}" style="--rc:${RAR[it.r][1]}"><div class="cp">${dl.th?preview(it):it.slot==='emote'?emoPv(it.id):it.slot==='music'?musPv(it.id):it.slot==='name'?`<div class="npv">${nameH(P.name,{name:it.id})}</div>`:it.slot==='frame'?`<div class="fpv">${framed(avatar(look,130,'full'),{frame:it.id})}</div>`:`<div class="rig" id="rig"></div>`}</div><div class="ci"><div class="rr">${rb(it.r)}<span class="st">${dl.th?'Theme':SLOTS[it.slot].replace(/s$/,'')}, today's best deal</span></div><h2>${esc(it.name)}</h2><p class="lead" style="margin:0">${esc(it.desc)}</p><div class="shp"><s>${nf(dl.price)}</s>${COIN}<span>${nf(dl.now)}</span><span class="off2">-${dl.off}%</span></div>${own1?'<button class="ghost" disabled>You own this</button>':`<button class="mega" data-deal="${k1}" ${bal<dl.now?'disabled':''}>${bal<dl.now?`Need ${nf(dl.now-bal)} more`:'Buy it'}</button>`}<span class="st">Ends in ${hm(untilMidnight())}</span></div></div>`:'';
   var tabsH=stabs;stabs=vault+stabs+big+(shopTab==='deals'||shopTab==='bits'?saleBanner():'');
-  if(big.includes('id="rig"')&&AV3)requestAnimationFrame(()=>{const r=$('#rig');if(r&&$('#shop').classList.contains('on'))AV3.mountLive(r,Object.assign({},look,{[it.slot]:it.id}),{focus:{hat:'head',eyes:'head',top:'bust',neck:'bust',bot:'legs',shoes:'feet'}[it.slot]||'full',fidget:true})});else if(AV3)AV3.stopLive()}
+  if(big.includes('id="rig"')&&AV3)requestAnimationFrame(()=>{const r=$('#rig');if(r&&$('#shop').classList.contains('on'))AV3.mountLive(r,tryOn(look,it.slot,it.id),{focus:{shape:'bust',hat:'head',eyes:'head',top:'bust',neck:'bust',bot:'legs',shoes:'feet'}[it.slot]||'full',fidget:true})});else if(AV3)AV3.stopLive()}
   if(shopTab==='bits'){$('#shopGrid').innerHTML=stabs+renderPacks();return}
   if(shopTab==='pu'){$('#shopGrid').innerHTML=stabs+renderPU();return}
   if(shopTab==='deals'){$('#shopGrid').innerHTML=vault+tabsH+`<div class="g-sh">${big}<div class="g-dl">${renderDeals()}</div></div>${shopPacks()}${saleBanner()}`;return}
@@ -1116,12 +1127,13 @@ $('#shopGrid').addEventListener('click',e=>{
   const key=b.dataset.buy;if(!key)return;const th=key.startsWith('t:'),id=th?key.slice(2):key,it=th?SK.find(x=>x.id===id):APM[id];if(!it)return;
   if(confirmId!==key){confirmId=key;clearTimeout(confirmT);confirmT=setTimeout(()=>{confirmId=null;renderShop()},4000);renderShop();return}
   confirmId=null;if(store.get('bits',0)<it.price)return;setBits(-it.price);P.s.spent+=it.price;saveP();grant(it);
-  if(!th)wearIt(it);else applySkin(id);toast(`<div><b>${esc(it.name)} ${th?'unlocked and equipped':it.slot==='emote'?'is yours':it.slot==='music'?'is yours':'bought and equipped'}</b><span>${th?'Switch themes anytime in Shop, Themes':it.slot==='emote'?'Use it in any match against other players':it.slot==='music'?'It plays across the whole site now. Switch tracks from the sound button':'Change it anytime on the Avatar tab'}</span></div>`);if(BG3)BG3.pulse('#ffe14d');renderShop();checkTrophies();
+  if(!th)wearIt(it);else applySkin(id);toast(`<div><b>${esc(it.name)} ${th?'unlocked and equipped':it.slot==='emote'?'is yours':it.slot==='music'?'is yours':'bought and equipped'}</b><span>${th?'Switch themes anytime in Shop, Themes':it.slot==='emote'?'Use it in any match against other players':it.slot==='music'?'It plays across the whole site now. Switch tracks from the sound button':it.slot==='shape'?'Change color, expression and build on the Avatar tab':'Change it anytime on the Avatar tab'}</span></div>`);if(BG3)BG3.pulse('#ffe14d');renderShop();checkTrophies();
 });
 function grant(it){if(!SK.includes(it)){const v=inv();if(!v.includes(it.id)){v.push(it.id);store.set('inv',v)}}else{const o=store.get('owned',['floor']);if(!o.includes(it.id)){o.push(it.id);store.set('owned',o)}}}
 
 /* ---------- avatar editor ---------- */
 let avTab='look';
+const myChars=()=>{const v=inv();return AP.filter(a=>a.slot==='shape'&&v.includes(a.id)).map(a=>a.id)};
 const AVF=()=>SLOTFOC[avTab]||({look:'bust',hairs:'bust'}[avTab]||'full');
 const SLOTFOC={hat:'head',eyes:'head',top:'bust',neck:'bust',bot:'legs',shoes:'feet'};
 /* one straight blend between two hex colors, and a color picked off a list by position (0 to 1) */
@@ -1131,7 +1143,7 @@ const HAIRR=ramp(HAIRC,25),BGR=ramp(BGC,29),SKINR=AV3?AV3.skins:SKIN,EYEC={blue:
 const BTONE={monkey:['#d9a98c','#c08d6e','#9a6a4e','#6d4a38','#46312a','#2b211f'],elephant:['#a9a6a4','#93908f','#7c7a7b','#686768','#54545a','#403f45'],gator:['#8f9a5c','#74834a','#5c6b3c','#48562f','#364226','#262d1d']};
 const AVI={look:'<path d="M12 3a7 7 0 0 0-7 7v2a7 9 0 0 0 14 0v-2a7 7 0 0 0-7-7zM9 11h.01M15 11h.01M9.500 15.500c1.500 1.200 3.500 1.200 5 0"/>',hairs:'<path d="M4 14c-1-7 3-11 8-11s9 4 8 11M7 12c2-1 3-3 3-5 1 3 4 5 7 5M7 6 5 4M12 3V1M17 6l2-2"/>',body:'<circle cx="12" cy="4.500" r="2.500"/><path d="M5 9h14M12 9v6M12 15l-3.500 7M12 15l3.500 7"/>',hat:'<path d="M3 17c4-2 14-2 18 0M6 16V9a6 6 0 0 1 12 0v7"/>',eyes:'<circle cx="6.500" cy="13" r="3.500"/><circle cx="17.500" cy="13" r="3.500"/><path d="M10 12c1-1 3-1 4 0M3 12l1-4M21 12l-1-4"/>',top:'<path d="m8 3-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-7 2-8 0z"/>',neck:'<path d="M5 3c0 8 4 11 7 11s7-3 7-11"/><circle cx="12" cy="18" r="3.500"/>',bot:'<path d="M6 3h12l1 18h-5l-2-11-2 11H5z"/>',shoes:'<path d="M3 8v9h18c0-4-4-4-7-6l-3-4c-2 2-5 2-8 1zM3 14h9"/>',bgi:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6M16 9h.01"/>',frame:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="10" height="10" rx="1"/>',name:'<path d="M4 6V4h16v2M12 4v16M9 20h6"/>'};
 function renderAvatar(keep){
-  const L=myLook(),iv=inv(),cap=v=>v?v[0].toUpperCase()+v.slice(1):'',live=keep&&$('#av3')&&AV3&&AV3.isOn(),bs=BEASTS.includes(L.shape)?L.shape:'';
+  const L=myLook(),iv=inv(),cap=v=>v?v[0].toUpperCase()+v.slice(1):'',live=keep&&$('#av3')&&AV3&&AV3.isOn(),ch=(APM[L.shape]||{}).slot==='shape'?APM[L.shape]:null,bs=ch?ch.id:BEASTS.includes(L.shape)?L.shape:'';
   if(bs&&bs!=='monkey'&&avTab==='hairs')avTab='look';
   const on=(k,v)=>(L[k]||(k==='shape'?'1':''))===v?' on':'';
   const sl=(k,label,list,cur,o={})=>{const i=Math.max(0,cur);return `<div class="avs${o.cls?' '+o.cls:''}" style="--p:${(i/(list.length-1)*100).toFixed(1)}%${o.track?`;--tk:linear-gradient(90deg,${o.track.join(',')})`:''}${o.track?`;--th:${o.show?o.show[i]:list[i]}`:''}"><label for="sl_${k}">${label}</label><output>${o.out?o.out[i]:''}</output><input type="range" id="sl_${k}" data-sl="${k}" min="0" max="${list.length-1}" step="1" value="${i}" data-list="${list.join('|')}"${o.out?` data-out="${o.out.join('|')}"`:''}${o.show?` data-show="${o.show.join('|')}"`:''}>${o.ends?`<span class="ends"><i>${o.ends[0]}</i><i>${o.ends[1]}</i></span>`:''}</div>`};
@@ -1139,13 +1151,14 @@ function renderAvatar(keep){
   const base={skin:L.skin,hair:L.hair,hairC:L.hairC,hlen:L.hlen,eye:L.eye,bg:L.bg};
   const card=(k,v,pic,name)=>`<button class="fc${on(k,v)}" data-k="${k}" data-v="${v}" aria-pressed="${!!on(k,v)}"><span>${pic}</span><em>${name}</em></button>`;
   const seg=(k,vals,label)=>`<div class="opt"><span>${label}</span><div class="seg2" style="--n:${vals.length};--i:${Math.max(0,vals.findIndex(v=>v[0]===(L[k]||vals[0][0])))}"><i></i>${vals.map(([v,n])=>`<button class="${(L[k]||vals[0][0])===v?'on':''}" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
-  const tones=bs?ramp(BTONE[bs],SKINR.length):SKINR;
+  const mine=AP.filter(a=>a.slot==='shape'&&(iv.includes(a.id)||a===ch)),coats=ch&&ch.coat&&AV3?AV3.coats(ch.id):null,tones=ch?SKINR:bs?ramp(BTONE[bs],SKINR.length):SKINR;
   const tabs=[['look','Face'],...(bs&&bs!=='monkey'?[]:[['hairs',bs?'Fur':'Hair']]),['body','Body'],...Object.entries(SLOTS)];
   const pic=(sl,a)=>sl==='name'?`<span style="font-size:17px">${nameH(P.name.slice(0,9),{name:a.id})}</span>`:sl==='frame'?framed(avatar(L,64,'head'),{frame:a.id}):avatar(Object.assign({},L,{[sl]:a.id},sl==='bgi'?{}:{bgi:''}),110,CAMS.includes(sl)?sl:'full');
   const TALLN=Array.from({length:21},(_,i)=>{const c=Math.round(180*(i<10?.93+.007*i:1+.0055*(i-10))/2.54);return `${Math.floor(c/12)}'${c%12}"`}),BUILDN=Array.from({length:21},(_,i)=>i<4?'Slim':i<8?'Lean':i<13?'Average':i<17?'Solid':'Big'),nums=TALLN.map((_,i)=>String(i));
   const P1={
-    look:()=>`<div class="fcs">${SHAPES.map((v,i)=>card('shape',v,avatar(Object.assign({},base,{shape:v}),84,'face'),'Face '+(i+1))).join('')}${BEASTS.map(v=>card('shape',v,avatar(Object.assign({},base,{shape:v}),84,'face'),BNAME[v])).join('')}</div>
-      ${sl('skin',bs==='gator'?'Scale color':bs==='elephant'?'Hide color':'Skin tone',SKINR,near(SKINR,L.skin),{track:ramp(tones,9),show:tones})}
+    look:()=>`<div class="fcs">${SHAPES.map((v,i)=>card('shape',v,avatar(Object.assign({},base,{shape:v}),84,'face'),'Face '+(i+1))).join('')}${BEASTS.map(v=>card('shape',v,avatar(Object.assign({},base,{shape:v}),84,'face'),BNAME[v])).join('')}${mine.map(a=>card('shape',a.id,shapePic(a.id,84),esc(a.name))).join('')}</div>
+      <div class="btns" style="margin:0 0 18px"><button class="ghost" data-shopslot="shape">${mine.length?'More':'Find'} characters in the shop</button></div>
+      ${coats?sl('coat',ch.coat+' color',['0','1','2','3','4','5'],L.coat===''||L.coat==null?2:+L.coat,{track:coats,show:coats}):ch?'':sl('skin',bs==='gator'?'Scale color':bs==='elephant'?'Hide color':'Skin tone',SKINR,near(SKINR,L.skin),{track:ramp(tones,9),show:tones})}
       ${seg('face',[['smile','Smile'],['grin','Grin'],['cool','Cool'],['smirk','Smirk']],'Expression')}
       ${bs?'':`<div class="opt"><span>Eye color</span><div class="irs">${[['','Match skin'],...Object.keys(EYEC).map(k=>[k,k==='darkbrown'?'Dark brown':cap(k)])].map(([v,n])=>`<button class="ir${(L.eye||'')===v?' on':''}" data-k="eye" data-v="${v}" aria-label="${n}" title="${n}" style="--ic:${v?EYEC[v]:'conic-gradient(#4f86b8,#5f8f5a,#7a4a22,#3a2214,#4f86b8)'}"></button>`).join('')}</div></div>`}`,
     hairs:()=>`${bs?'':`<div class="fcs">${HAIRS.map(v=>card('hair',v,avatar(Object.assign({},base,{shape:L.shape,hair:v}),84,'head'),v==='bun'?'Man bun':v==='long'?'Swept back':cap(v))).join('')}</div>`}
@@ -1167,8 +1180,8 @@ function renderAvatar(keep){
 $('#avBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.act){AV3&&AV3.act(b.dataset.act);return}
   if(b.dataset.avt){avTab=b.dataset.avt;renderAvatar(true);AV3&&AV3.focus(AVF());return}
-  if(b.dataset.step){const A=[...SHAPES,...BEASTS],L=myLook(),i=Math.max(0,A.indexOf(L.shape||'1'));P.av=Object.assign(L,{shape:A[(i+ +b.dataset.step+A.length)%A.length]});saveP();refreshAv();renderAvatar(true);return}
-  if(b.dataset.rnd){const iv=inv(),p=a=>a[Math.floor(Math.random()*a.length)],n=()=>String(Math.floor(Math.random()*21)),L={shape:p([...SHAPES,...BEASTS]),skin:p(SKINR),hair:p(HAIRS),hairC:p(HAIRR.slice(0,17)),hlen:p(['1','2','2','3','4']),face:p(FACES),eye:p(['',...Object.keys(EYEC)]),tall:n(),build:n(),bg:p(BGC)};for(const sl of Object.keys(SLOTS)){if(['name','frame'].includes(sl))continue;const o=AP.filter(a=>a.slot===sl&&iv.includes(a.id));if(o.length)L[sl]=Math.random()<.6?p(o).id:''}P.av=Object.assign(myLook(),L);saveP();refreshAv();renderAvatar(true);return}
+  if(b.dataset.step){const A=[...SHAPES,...BEASTS,...myChars()],L=myLook(),i=Math.max(0,A.indexOf(L.shape||'1'));P.av=Object.assign(L,{shape:A[(i+ +b.dataset.step+A.length)%A.length]});saveP();refreshAv();renderAvatar(true);return}
+  if(b.dataset.rnd){const iv=inv(),p=a=>a[Math.floor(Math.random()*a.length)],n=()=>String(Math.floor(Math.random()*21)),L={shape:p([...SHAPES,...BEASTS,...myChars()]),coat:p(['','','1','3','4']),skin:p(SKINR),hair:p(HAIRS),hairC:p(HAIRR.slice(0,17)),hlen:p(['1','2','2','3','4']),face:p(FACES),eye:p(['',...Object.keys(EYEC)]),tall:n(),build:n(),bg:p(BGC)};for(const sl of Object.keys(SLOTS)){if(['name','frame'].includes(sl))continue;const o=AP.filter(a=>a.slot===sl&&iv.includes(a.id));if(o.length)L[sl]=Math.random()<.6?p(o).id:''}P.av=Object.assign(myLook(),L);saveP();refreshAv();renderAvatar(true);return}
   if(b.dataset.shopslot){shopTab=b.dataset.shopslot;go('shop');return}
   if(b.dataset.k){P.av=Object.assign(myLook(),{[b.dataset.k]:b.dataset.v},b.dataset.k==='frameC'?{frame:''}:{});saveP();refreshAv();renderAvatar(true)}});
 /* sliders: the character follows the thumb, the look is saved when it is let go */
@@ -1244,7 +1257,7 @@ function openShow(c,items,bits,done){
   const cols=top==='L'?['#ffb020','#ff2bd6','#00e5ff','#7dffb2','#fff','#ffe14d']:[tc,'#fff',tc,c.col],n=items.length+1;
   const card=(it,i)=>`<div class="lc r${it.r||'B'}${it.r==='L'||it.r==='R'?' foil':''}" style="--i:${i};--n:${n};--rc:${it.r?RAR[it.r][1]:'#F5C542'}"><div class="lcb"></div><div class="lcf">${it.bits?`<div class="lcp"><svg viewBox="0 0 20 20" class="coin"><path d="M10 .8 18 5.400v9.200L10 19.200 2 14.600V5.400z" fill="#a4e02a"/><path d="M10 .8 18 5.400 10 10 2 5.400z" fill="#e4ff8f"/><path d="M2 5.400 10 10v9.200L2 14.600z" fill="#cbff4d"/><path d="M5.300 5.700h9.400v3.100h-3.100v6.700H8.400V8.800H5.300z" fill="#0d1206"/></svg></div><b>+${nf(it.bits)}</b><span>t-bits</span>`:`<div class="lcp">${it.ap?avatar(Object.assign({},myLook(),{[it.ap.slot]:it.ap.id}),190,CAMS.includes(it.ap.slot)?it.ap.slot:'full'):it.em?`<span class="empv">${EMO.art(it.em)}</span>`:it.fr?`<div class="frpv">${framed(avatar(myLook(),110,'head'),{frame:it.fr})}</div>`:it.th?`<div class="thpv">${preview(it.th)}</div>`:it.mu?`<div class="thpv">${musPv(it.mu)}</div>`:it.nm?`<span class="nmpv">${nameH(P.name,{name:it.nm})}</span>`:`<span class="lct">${esc(it.txt)}</span>`}</div>${rb(it.r)}<b>${esc(it.txt)}</b><span>${esc(it.sub)}</span>`}</div></div>`;
   /* one prize at a time, lowest first, so the best one closes the show */
-  const seq=items.slice().reverse(),ladder=k=>RORD.split('').slice(0,RORD.indexOf(k)+1).map(q=>RAR[q][1]),look=it=>Object.assign({},AV0,myLook(),{bgi:''},{[it.ap.slot]:it.ap.id}),mode=it=>CAMS.includes(it.ap.slot)?it.ap.slot:'full';
+  const seq=items.slice().reverse(),ladder=k=>RORD.split('').slice(0,RORD.indexOf(k)+1).map(q=>RAR[q][1]),look=it=>tryOn(Object.assign({},AV0,myLook(),{bgi:''}),it.ap.slot,it.ap.id),mode=it=>CAMS.includes(it.ap.slot)?it.ap.slot:'full';
   ov.innerHTML=`<div class="show rip sg" style="--tc:${tc};--cc:${c.col}"><canvas class="pk3"></canvas><canvas class="pc"></canvas><div class="flash"></div>
   <button class="sgb" id="ripB" aria-label="Open the ${c.name}"></button><p class="hint" id="rpH">Tap to open</p>
   <div class="sgi" id="sgI" hidden><div class="sgp"></div><div class="sgt"><span class="sgr"></span><b></b><em></em></div></div>
