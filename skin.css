@@ -53,7 +53,7 @@ body:not(.playing) header.top .logo,body:not(.playing) header.top .tabs,#subs{di
 .g-st{display:grid;grid-template-columns:340px minmax(0,1fr);gap:26px;align-items:start}.g-st aside{position:sticky;top:80px;display:flex;flex-direction:column;gap:14px}
 #lvBox .xps ul,#bpBox .xps ul{columns:2;column-gap:60px}#lvBox .xps li{break-inside:avoid}
 #groups{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 22px}#groups>*{grid-column:1/-1}#groups>.g-Solo{grid-column:1/-1}#groups .g-Solo .cards{grid-template-columns:repeat(4,minmax(0,1fr))}#groups .g-Versus .cards{grid-template-columns:repeat(4,minmax(0,1fr))}#groups .g-Versus .card:nth-child(n){grid-column:auto}#groups .g-Versus .card:first-child{grid-column:span 2}#groups>.g-Versus{order:1}#groups>.g-Solo{order:2;grid-column:span 7}#groups>.g-Trivia{order:3;grid-column:span 5}#groups .g-Solo .cards{grid-template-columns:repeat(4,minmax(0,1fr))}#groups .g-Trivia .cards{grid-template-columns:1fr 1fr}#groups .g-Trivia .card{flex-direction:column}#groups .g-Trivia .art{flex:none}#groups>.g-Trivia~*{order:4}
-.sitefoot{display:grid;grid-template-columns:auto 1fr;gap:4px 60px;align-items:start}
+.sitefoot{display:grid;grid-template-columns:auto 1fr;gap:4px 60px;align-items:start}.sitefoot p{grid-column:1/-1}
 }
 .t-Bronze{--tc:#e08a4c}.t-Silver{--tc:#cfd9e4}.t-Gold{--tc:#ffd24a}.t-Platinum{--tc:#8fe7ff}
 /* cards: softer corners, a light edge on top, not one shape everywhere */
