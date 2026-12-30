@@ -1136,8 +1136,8 @@ $('#shopGrid').addEventListener('click',e=>{
   if(b.dataset.uneq){P.av=Object.assign(myLook(),{[b.dataset.uneq]:''});saveP();refreshAv();renderShop();return}
   if(b.dataset.eq){const k=b.dataset.eq,th=k.startsWith('t:'),id=th?k.slice(2):k;if(!th)wearIt(APM[id]);else{applySkin(id);const t=SK.find(x=>x.id===id);toast(`<div><b>${esc(t.name)} equipped</b><span>The whole site uses it now</span></div>`)}renderShop();return}
   const key=b.dataset.buy;if(!key)return;const th=key.startsWith('t:'),id=th?key.slice(2):key,it=th?SK.find(x=>x.id===id):APM[id];if(!it)return;
-  if(confirmId!==key){confirmId=key;clearTimeout(confirmT);confirmT=setTimeout(()=>{confirmId=null;renderShop()},4000);renderShop();return}
-  confirmId=null;if(store.get('bits',0)<it.price)return;setBits(-it.price);P.s.spent+=it.price;saveP();grant(it);
+  if(confirmId!==key){confirmId=key;clearTimeout(confirmT);confirmT=setTimeout(()=>{confirmId=null;if($('#shop').classList.contains('on'))renderShop()},4000);renderShop();return}
+  confirmId=null;clearTimeout(confirmT);if(store.get('bits',0)<it.price)return;setBits(-it.price);P.s.spent+=it.price;saveP();grant(it);
   if(!th)wearIt(it);else applySkin(id);toast(`<div><b>${esc(it.name)} ${th?'unlocked and equipped':it.slot==='emote'||it.slot==='dance'?'is yours':it.slot==='music'?'is yours':'bought and equipped'}</b><span>${th?'Switch themes anytime in Shop, Themes':it.slot==='emote'?'Use it in any match against other players':it.slot==='dance'?'Use it in any match against other players, or on your Avatar tab':it.slot==='music'?'It plays across the whole site now. Switch tracks from the sound button':it.slot==='shape'?'Change color, expression and build on the Avatar tab':'Change it anytime on the Avatar tab'}</span></div>`);if(BG3)BG3.pulse('#ffe14d');renderShop();checkTrophies();
 });
 function grant(it){if(!SK.includes(it)){const v=inv();if(!v.includes(it.id)){v.push(it.id);store.set('inv',v)}}else{const o=store.get('owned',['floor']);if(!o.includes(it.id)){o.push(it.id);store.set('owned',o)}}}
