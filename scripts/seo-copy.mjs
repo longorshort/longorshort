@@ -3,7 +3,7 @@
 export const LANDINGS = [
   {
     read: ['scoring-and-strategy', 'how-often-do-stocks-go-up', 'biggest-one-day-stock-moves'],
-    slug: 'stock-market-game', short: 'Stock market game',
+    slug: 'stock-market-game', short: 'Stock Market Game',
     title: 'Stock Market Game: Call Real Charts Long or Short | Long or Short',
     desc: 'A free stock market game with real price charts from Apple, Tesla, Nvidia, GameStop and more. Call each chart long or short, beat your friends and climb the leaderboard.',
     h1: 'The stock market game where every chart is real',
@@ -26,7 +26,7 @@ export const LANDINGS = [
   },
   {
     modes: false, read: ['trends-support-and-resistance', 'new-highs-vs-new-lows', 'do-gaps-get-filled'],
-    slug: 'guess-the-chart', short: 'Guess the chart',
+    slug: 'guess-the-chart', short: 'Guess the Chart',
     title: 'Guess the Chart: Will Price Go Up or Down? | Long or Short',
     desc: 'Guess the chart game with real stock, crypto and forex prices. See 60 candles, guess if price goes up or down, and find out instantly. Free, fast, and a little addictive.',
     h1: 'Guess the chart: up or down?',
@@ -51,7 +51,7 @@ export const LANDINGS = [
   },
   {
     modes: false, read: ['scoring-and-strategy', 'long-vs-short', 'calm-and-stormy-markets'],
-    slug: 'trading-game', short: 'Trading game',
+    slug: 'trading-game', short: 'Trading Game',
     title: 'Trading Game Online: Real Charts, PvP and Battle Royale | Long or Short',
     desc: 'An online trading game built on real market charts. Call long or short, duel other traders head to head, or survive a 100-player battle royale. Free in your browser.',
     h1: 'A trading game built for speed',
@@ -76,7 +76,7 @@ export const LANDINGS = [
   },
   {
     modes: false, read: ['how-to-read-candlestick-charts', 'do-candlestick-patterns-work', 'glossary'],
-    slug: 'candlestick-game', short: 'Candlestick game',
+    slug: 'candlestick-game', short: 'Candlestick Game',
     title: 'Candlestick Chart Game: Practice Reading Candles | Long or Short',
     desc: 'Practice reading candlestick charts with a free game. Real daily and weekly candles from stocks, crypto and forex. Spot the pattern, call the next move, see the answer.',
     h1: 'Learn candlestick charts by playing',
