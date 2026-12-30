@@ -5,7 +5,7 @@ window.LOS_AV3=function(opt){
   'use strict';
   const T3=window.THREE;if(!T3)return null;
   if(T3.ColorManagement){if('legacyMode' in T3.ColorManagement)T3.ColorManagement.legacyMode=false;T3.ColorManagement.enabled=true}
-  const reduce=!!(opt&&opt.reduce),PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,exp=Math.exp,sq=x=>x*x;
+  let reduce=!!(opt&&opt.reduce);addEventListener('los-set',()=>{reduce=LOS_SET.calm});const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,exp=Math.exp,sq=x=>x*x;
   const LO=()=>!!(window.GFX&&GFX.low);
   const V=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t;
   const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};

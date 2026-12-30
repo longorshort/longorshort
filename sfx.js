@@ -209,7 +209,7 @@ async function render(name,arg,secs=3){
   let pk=0,sum=0;const d=buf.getChannelData(0);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;sum+=v*v}
   return {peak:+pk.toFixed(3),rms:+Math.sqrt(sum/d.length).toFixed(4)};
 }
-const SFX=window.SFX={play,render,names:Object.keys(SND),get on(){return cfg.on},get vol(){return cfg.vol},
+const SFX=window.SFX={play,render,names:Object.keys(SND),get on(){return cfg.on},get vol(){return cfg.vol},defVol:.7,
   setOn(v){cfg.on=!!v;save();if(cfg.on)ensure();applyVol();paintBtn()},setVol(v){cfg.vol=Math.max(0,Math.min(1,+v));save();if(ctx)applyVol();paintBtn()}};
 
 /* ---------- sound button + panel in the top bar ---------- */
@@ -238,7 +238,7 @@ function mountUI(){
   const gq=()=>{const G=window.GFX;if(!G)return;pop.querySelectorAll('[data-gq]').forEach(b=>{const on=b.dataset.gq===G.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pop.querySelector('.gn').textContent=G.mode==='auto'?`Auto picked ${G.low?'Low':'High'} for this device.`:G.low?'Lighter 3D, fewer effects, smoother play.':'Full 3D and every effect.'};
   pop.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{GFX.set(b.dataset.gq);gq();play('select')});addEventListener('gfx',gq);gq();
   const place=()=>{const r=btn.getBoundingClientRect();pop.style.top=(r.bottom+8)+'px';pop.style.left=Math.max(8,Math.min(innerWidth-238,r.right-230))+'px'};
-  btn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;if(!pop.hidden){place();play('open')}else play('close')};
+  btn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;if(!pop.hidden){gq();place();play('open')}else play('close')};
   pop.querySelector('.tg').onclick=()=>{SFX.setOn(!cfg.on);if(cfg.on)play('confirm')};
   const rg=pop.querySelector('input');let tt=0;
   rg.oninput=()=>{SFX.setVol(rg.value/100);if(!cfg.on&&cfg.vol>0)SFX.setOn(true);clearTimeout(tt);tt=setTimeout(()=>play('coins',300),120)};
