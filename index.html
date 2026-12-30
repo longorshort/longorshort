@@ -1639,7 +1639,7 @@ function linkHash(){
   const m=MODES[q.get('m')]&&!MODES[q.get('m')].hide?q.get('m'):null,cat=CATS2[q.get('cat')]?q.get('cat'):null,mo=q.get('mo')&&MOMENTS.some(o=>moSlug(o)===q.get('mo'))?q.get('mo'):null;
   const seed=parseInt(q.get('seed')||'',36),k=m||'classic';
   const C={seed:SEEDED[k]&&seed>0?seed>>>0:0,cat,mo};
-  const run=()=>{if(!$('#ov').hidden||document.querySelector('.agegate')||(P.welcome&&!(P.login&&P.login.last===dk()))){setTimeout(run,700);return}
+  const run=()=>{if(!$('#ov').hidden||(P.welcome&&!(P.login&&P.login.last===dk()))){setTimeout(run,700);return}
   if(x[1]==='ch'&&q.get('s')!=null){
     C.s=Math.max(0,parseInt(q.get('s'),10)||0);C.n=(q.get('n')||'Your friend').slice(0,20);
     const ov=$('#ov'),nm=esc(C.n),mn=MODES[k].name,exact=!!C.seed;
@@ -1658,7 +1658,6 @@ function linkHash(){
 const LOGIN=[{b:250},{b:500},{b:250,pu:{peek:1}},{b:750},{b:500,pu:{freeze:2}},{b:1000},{b:3000,pu:{zoom:1,peek:1,freeze:1}}];
 const rwTxt=rw=>[rw.b?nf(rw.b)+' t-bits':'',...Object.entries(rw.pu||{}).map(([k,n])=>`${n} ${PU[k].n}`)].filter(Boolean).join(' + ');
 function checkLogin(){
-  if(window.AGEWAIT){setTimeout(checkLogin,700);return}
   if(!P.welcome)return; /* new players reach their first chart first; the streak starts when they return to the menu after it */
   const t=dk();P.login=P.login||{last:'',n:0};if(P.login.last===t)return;
   P.login.n=P.login.last===yest()?P.login.n+1:1;P.login.last=t;const day=(P.login.n-1)%7,rw=LOGIN[day];
@@ -1826,7 +1825,7 @@ let tlT=0;
 function tlSoon(ms=1500){clearTimeout(tlT);tlT=setTimeout(tlUp,ms)}
 function tlUp(){
   const t=tl(),ov=$('#ov');if(tlNow().l<=t.seen&&!t.ch.length)return;
-  if(window.AGEWAIT||!ov.hidden||(G&&!G.over)||$('#game').classList.contains('on'))return tlSoon(900);
+  if(!ov.hidden||(G&&!G.over)||$('#game').classList.contains('on'))return tlSoon(900);
   if(tlNow().l<=t.seen)return tlOpen();
   tlShow();
 }
@@ -2302,7 +2301,7 @@ const AUTHERR=(()=>{const q=new URLSearchParams(location.hash.slice(1)),c=q.get(
 const SB=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true,/* the link in the email works in whichever browser opens it */flowType:'implicit'}}):null;
 let USER=null,lastPushed='';
 const NOSYNC=['los_uid','los_ts','los_age','los_cookie','los_gid','los_anon','los_seen','los_email'];
-/* Usage events for the owner's growth tracker: daily visits, the 18+ question, games started and finished, and paywall views, with a random per-browser id (no personal data). */
+/* Usage events for the owner's growth tracker: daily visits, games started and finished, and paywall views, with a random per-browser id (no personal data). */
 const anonId=()=>{try{let a=localStorage.getItem('los_anon');if(!a){a=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('los_anon',a)}return a}catch(e){return null}};
 window.losTrack=(kind,mode)=>{if(!SB||!LIVE)return;try{SB.from('events').insert({kind,mode:mode?String(mode).slice(0,24):null,anon_id:anonId(),user_id:USER?USER.id:null}).then(()=>{},()=>{})}catch(e){}};
 /* One 'visit' per browser per day: 'new' the first time, 'back' on a later day. This is how next-day returns are counted. */
@@ -2829,23 +2828,9 @@ function cupHash(){if(location.hash!=='#cup')return;const ref=(new URLSearchPara
 function mpHash(){const x=/^#lobby-([A-Za-z0-9]{5})$/.exec(location.hash);if(!x||!SB)return;history.replaceState(null,'',location.pathname+location.search);socTab='lobby';go('social');lobbyJoin(x[1]);renderSocial()}
 
 
-/* first-visit gates: 18+ and cookie notice */
-(function gates(){
+/* first visit: the cookie notice */
+(function notice(){
   if(!LIVE&&!SB)return;
-  /* The home page can be read freely. The question comes up on the first button press, or at once when a link opens a game. */
-  if(localStorage.getItem('los_age')!=='18'){
-    window.AGEWAIT=true;
-    const ask=then=>{if(document.querySelector('.agegate'))return;
-    const g=document.createElement('div');g.className='agegate';
-    g.innerHTML=`<div class="ovb"><svg class="mark" viewBox="0 0 40 44" style="width:64px;height:70px">${document.querySelector('.logo .mark').innerHTML}</svg><h2>Are you 18 or older?</h2><p class="st">Long or Short is for players 18 and up.</p><div class="btns" style="justify-content:center"><button class="primary" id="ag18">I'm 18 or older</button><button class="ghost" id="agNo">I'm under 18</button></div><p class="st small">By playing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p></div>`;
-    document.body.appendChild(g);if(window.losTrack)window.losTrack('age','ask');
-    g.querySelector('#ag18').onclick=()=>{localStorage.setItem('los_age','18');window.AGEWAIT=false;document.removeEventListener('click',first,true);g.remove();checkLogin();const go=()=>{if(!$('#ov').hidden){setTimeout(go,250);return}if(then&&then.isConnected)then.click()};go()};
-    g.querySelector('#agNo').onclick=()=>{g.querySelector('.ovb').innerHTML='<h2>Sorry</h2><p class="st">Long or Short is only for players 18 and older.</p>'};
-    };
-    const first=e=>{const b=e.target.closest('button,[role=button]');if(!b||b.closest('.agegate,.cookiebar'))return;e.preventDefault();e.stopImmediatePropagation();ask(b)};
-    document.addEventListener('click',first,true);
-    if(/^#(play|ch|lobby|ref)\b/.test(location.hash))ask();
-  }
   if(!localStorage.getItem('los_cookie')){
     const c=document.createElement('div');c.className='cookiebar';
     c.innerHTML='<span>We use your browser\'s storage to keep your game and sign-in, and cookie-free analytics to count visits. Ads are served by Google, which may use cookies. <a href="/privacy">Privacy</a></span><button class="primary sm" id="ckOk">Got it</button>';

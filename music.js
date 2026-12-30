@@ -1,5 +1,6 @@
 /* Background music. Each track is two layers of one loop (scripts/build-tracks.py, scripts/build-music.py): the first always
-   plays, the second fades in during games. Starts on the first click or key press, stops while the tab is hidden, and follows
+   plays, the second fades in during games. Starts as the page opens where the browser allows sound, otherwise on
+   the first tap, click or key press anywhere (it is loaded and waiting by then). Stops while the tab is hidden, and follows
    the main sound switch. Saved in los_music. Everyone starts with "midnight"; the rest are shop items (slot "music"). */
 (()=>{
 'use strict';
@@ -27,7 +28,10 @@ function level(s=.6){if(!ctx)return;const on=want()&&!document.hidden,t=ctx.curr
   out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(on?Math.pow(cfg.vol,1.5)*(window.SFX?.4+.6*SFX.vol:1):0,t,s/3);if(deck){deck.a.gain.setTargetAtTime(h?.72:1,t,.8);deck.b.gain.setTargetAtTime(h?.75:0,t,h?.5:1.2)}
   if(!on)setTimeout(()=>{if(ctx&&(!want()||document.hidden))ctx.suspend()},900)}
 const kick=()=>{if(!ctx)start();else level()};
-['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,()=>{if(!ctx)start()},{capture:true,passive:true}));
+/* phones only count some of these as a real tap, so keep asking until the sound is running */
+const wake=()=>{if(!ctx)start();else if(want()&&!document.hidden){if(ctx.state!=='running')ctx.resume();if(!deck&&!buf[cfg.track])play(cfg.track)}};
+['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
+if(document.readyState==='complete')start();else addEventListener('load',()=>start());
 document.addEventListener('visibilitychange',()=>level(.3));
 function unhear(){clearTimeout(hearT);if(!hearing)return;hearing=null;if(!deck||deck.id!==cfg.track)play(cfg.track);level();mark()}
 const mark=()=>document.querySelectorAll('[data-hear]').forEach(b=>{const on=b.dataset.hear===hearing;b.classList.toggle('on',on);b.setAttribute('aria-label',(on?'Stop ':'Listen to ')+TR[b.dataset.hear][0])});
