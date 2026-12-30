@@ -318,7 +318,7 @@ const HOWTO={
   daily:[['Charts','5, one try a day'],['Clock','15 seconds a chart']]};
 function ready(k){
   const m=MODES[k],ov=$('#ov');if(!m||k==='cup'){cupStart();return}if(m.daily&&todayDaily()){go('daily');return}
-  const charts=!m.trivia&&!m.daily&&!RT_OF[k],left=!subActive()&&!m.daily;ov.hidden=false;
+  const charts=!m.trivia&&!m.daily&&!RT_OF[k],left=!noLimit()&&!subActive()&&!m.daily;ov.hidden=false;
   const paint=()=>{ov.innerHTML=`<div class="ovb rdy" style="${mc(k)}" role="dialog" aria-label="${m.name}"><div class="art">${m.daily?ICONS.classic:ICONS[k]}<button class="x" id="rdx" aria-label="Close">✕</button></div><div class="in"><h2>${m.name}</h2><p>${m.desc}</p><dl>${HOWTO[k].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Pays</dt><dd>${PAY[k]}</dd>${RT_OF[k]?`<dt>${RT_NAME[RT_OF[k]]} rating</dt><dd>${rt(RT_OF[k])} ${badge(rt(RT_OF[k]))}</dd>`:''}${best[k]?`<dt>Your best</dt><dd>${esc(best[k].label)}</dd>`:''}</dl>${charts?`<div class="chips">${Object.entries(CATS2).map(([c,l])=>`<button data-rc="${c}" class="${c===curCat()?'on':''}">${l}</button>`).join('')}</div>`:''}<button class="primary go" id="rdgo">${RT_OF[k]?(MP_CAP[k]===2?'Find an opponent':'Join a lobby'):'Start'}</button>${left?`<p class="fl2">${freeLine()}</p>`:''}</div></div>`;
     $('#rdx').onclick=()=>{ov.hidden=true};$('#rdgo').onclick=()=>{ov.hidden=true;start(k)};ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{P.cat=b.dataset.rc;saveP();if($('#play').classList.contains('on'))renderHome();paint()});$('#rdgo').focus({preventScroll:true})};
   paint();
@@ -820,7 +820,7 @@ function renderStats(){
   const vr=rt('versus'),vk=rank(vr),vn=RANKS.find(x=>x[0]>vr);
   const pl=myLook(),kd=[...(P.kinds||[]),...(P.assets||[])];
   $('#stBox').innerHTML=`<div class="g-st"><aside><div class="pfc" style="${haloCss(pl.halo)}"><div class="pfa">${ringAv(pl,190)}${tlB(tlNow().l,46)}</div><h1>${nameH(P.name,pl)} ${flagH(pl,22)}</h1><p class="st">${P.title?esc(P.title):'No title yet'}</p>${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}${kd.length?`<div class="tags">${kd.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
-  <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
+  <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${noLimit()||subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
   <h2>Ratings</h2><div class="ladder">${RANKS.map(x=>`<div class="${x===RANKS.find(y=>y[1]===vk.n)?'now':vr>=x[0]?'hit':''}">${x[1]}<br><span class="num">${nf(x[0])}</span></div>`).join('')}</div><div class="stats">${Object.keys(RT_NAME).map(c=>`<div class="stat"><span>${RT_NAME[c]}${prov(c)?' (provisional)':''}</span><b>${rt(c)}</b> ${badge(rt(c))}${spark(P.rtH[c])}<span>${P.rtN[c]||0} rated games</span></div>`).join('')}</div><h2 style="margin:24px 0 10px">Career</h2><div class="stats">${cards.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
   <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['arena','replay',...Object.keys(MODES)].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','duel','flashvs','royale','party'].includes(k)||k==='arena'?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
   <div><h2>Your best and worst stocks</h2>${tk.length?`<table><thead><tr><th>Stock</th><th class="r">Calls</th><th class="r">Hit rate</th></tr></thead><tbody>${[...tk.slice(0,4),...(tk.length>8?tk.slice(-4):tk.slice(4,8))].map(([k,r,n])=>`<tr><td>${esc(k)} <span class="st">${esc(nm(k))}</span></td><td class="r num">${n}</td><td class="r num ${r>=.5?'up':'dn'}">${Math.round(r*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="st">Make 3 or more calls on a stock to see it here.</p>'}</div></div>
@@ -1097,9 +1097,9 @@ function shopTabs(){
 function shopItems(shopTab){
   const th=SK.map(t=>({id:t.id,kind:'theme',slot:'theme',name:t.name,price:t.tier==='Chest'?0:t.price,r:t.r,desc:t.desc,t}));
   const ap=AP.map(a=>Object.assign({kind:'ap'},a));
-  return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
+  return (shopTab==='themes'?th:ap).filter(i=>shopTab==='themes'||i.slot===shopTab&&!(i.life&&noLimit()&&!inv().includes(i.id))).sort((a,b)=>RORD.indexOf(a.r)-RORD.indexOf(b.r)||(a.price||1e9)-(b.price||1e9));
 }
-function saleBanner(){const s=saleUsd('lifetime');if(!s||subActive())return '';const p=PLANS.find(x=>x.id==='life');
+function saleBanner(){const s=saleUsd('lifetime');if(!s||noLimit()||subActive())return '';const p=PLANS.find(x=>x.id==='life');
   return `<div class="salebn"><div><span class="kick">Launch sale · this week only</span><h3>Lifetime: unlimited games forever</h3><div class="shp"><s>$${p.usd}</s><b class="num">$${s}</b><span class="off2">-50%</span></div><span class="st">Ends in <b class="num" data-saleclk></b></span></div><button class="mega" data-life="1">Get Lifetime $${s}</button></div>`}
 function renderShop(){
   setTimeout(tickSale);
@@ -1319,16 +1319,18 @@ function saleClk(ms){const t=Math.max(0,Math.ceil(ms/1e3)),d=Math.floor(t/86400)
 function tickSale(){clearInterval(tickSale.t);const go=()=>{const els=document.querySelectorAll('[data-saleclk]');if(!els.length){clearInterval(tickSale.t);return}const v=saleClk(saleLeft());els.forEach(el=>el.textContent=v)};go();tickSale.t=setInterval(go,1000)}
 const priceHtml=p=>{const s=saleUsd(planSku(p.id));return s?`<span class="usd num"><s>$${p.usd}</s> $${s}</span>`:`<span class="usd num">$${p.usd}</span>`};
 const FREE_GAMES=3,FREE_WINDOW=864e5;
+/* No game limit while FREE_UNLIMITED is true in lib/catalog.js (sent by /api/config). Set it to false there and the limit, the paywall and the game offers all come back. */
+const noLimit=()=>(window.LOS_CFG||{}).freeUnlimited!==false;
 const subActive=()=>!!P.sub&&(P.sub.plan==='life'||P.sub.until>Date.now());
 function freeWin(){const f=P.free;if(!f||!f.t||Date.now()-f.t>=FREE_WINDOW)return {t:0,n:0};return f}
-const freeLeft=()=>Math.max(0,FREE_GAMES-freeWin().n);
+const freeLeft=()=>noLimit()?Infinity:Math.max(0,FREE_GAMES-freeWin().n);
 const freeBackAt=()=>{const f=freeWin();return f.t?f.t+FREE_WINDOW:0};
 /* free games are used first; bundle games are only spent (in gate) once today's free games are gone */
-function useFree(){if(subActive()||!freeLeft())return;const f=freeWin();P.free={t:f.t||Date.now(),n:f.n+1}}
+function useFree(){if(noLimit()||subActive()||!freeLeft())return;const f=freeWin();P.free={t:f.t||Date.now(),n:f.n+1}}
 function hms(ms){const t=Math.max(0,Math.ceil(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`}
 const xg=n=>`${n} extra game${n===1?'':'s'}`;
 function subLabel(){if(subActive())return 'Lifetime member';return 'Free player'}
-function freeLine(){if(subActive())return 'Unlimited games';const n=freeLeft(),x=P.adfree||0;
+function freeLine(){if(subActive())return 'Unlimited games';if(noLimit())return 'Unlimited free games';const n=freeLeft(),x=P.adfree||0;
   if(n)return `${n} of ${FREE_GAMES} free games left today${x?` · ${xg(x)}`:''}`;
   return `${x?`${xg(x)} left · `:''}Free games back in ${hm(freeBackAt()-Date.now())}`}
 function gate(k,cont){cont=cont||(()=>start(k));if(subActive()||freeLeft()>0)return true;
@@ -1336,6 +1338,7 @@ function gate(k,cont){cont=cont||(()=>start(k));if(subActive()||freeLeft()>0)ret
   paywall(k,cont);return false}
 const lockSvg='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="6" fill="#f5c542"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28" stroke="#f5c542" stroke-width="6" fill="none"/><circle cx="32" cy="42" r="5" fill="#7a5510"/><rect x="30" y="44" width="4" height="8" fill="#7a5510"/></svg>';
 function paywall(k,cont){
+  if(noLimit())return;
   if(window.losTrack)window.losTrack('paywall',k?'gate':'menu');
   const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="ovb pw">${lockSvg}
@@ -1378,7 +1381,7 @@ function rewardAd(btn){
 }
 const rewardBtn=()=>adsOn()&&rwLeft()>0?`<button class="ghost sm" data-rwad="1">▶ Watch an ad for +${nf(ADS.rewardBits)} t-bits</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rwad]');if(b)rewardAd(b)});
-const freeBar=()=>subActive()?'':`<div class="freebar${!P.adfree&&!freeLeft()?' out':''}"><span>${freeLine()}</span><button class="primary sm" data-more="1">Get more games</button></div>`;
+const freeBar=()=>noLimit()||subActive()?'':`<div class="freebar${!P.adfree&&!freeLeft()?' out':''}"><span>${freeLine()}</span><button class="primary sm" data-more="1">Get more games</button></div>`;
 const adSlot=()=>adsOn()&&ADS.banner?`<div class="adslot"><span class="adl">Ad</span><ins class="adsbygoogle" style="display:block;flex:1;min-height:90px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.banner}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`:''; /* nothing shows until ADS.banner holds a real slot id */
 document.addEventListener('click',e=>{if(e.target.closest('[data-more]'))paywall(null)});
 function welcome(m,title){
@@ -2285,7 +2288,7 @@ function paintNav(id){
   const n=NAVOF(id==='result'?'play':id==='spec'?'social':id),su=$('#subs'),s=n&&id!=='result'&&id!=='spec'?NAV[n].s:[];
   for(const b of $('#tabs').children){const on=b.dataset.tab===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
   su.hidden=!s.length;su.innerHTML=s.map(([k,l])=>`<button data-tab="${k}" class="${k===id?'on':''}">${l}${k==='arena'?CHASE:''}</button>`).join('');
-  const sl=$('#navSale');if(sl)sl.hidden=!(typeof saleUsd==='function'&&saleUsd('lifetime')&&!subActive());
+  const sl=$('#navSale');if(sl)sl.hidden=!(typeof saleUsd==='function'&&saleUsd('lifetime')&&!noLimit()&&!subActive());
 }
 $('#bits').onclick=()=>{shopTab='bits';go('shop')};
 $('#meAv').onclick=()=>go('avatar');$('#setBtn').onclick=()=>LOS_SET.open();
