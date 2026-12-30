@@ -29,7 +29,7 @@ const by=id=>L.find(p=>p.id===id),stOf=id=>(by(id)||{}).st||(asked.has(id)?'out'
 function badge(){const n=L.filter(p=>p.st==='in').length;for(const b of D.querySelectorAll('[data-tab="social"]')){let i=b.querySelector('.frn');if(!n){if(i)i.remove();continue}if(!i){i=D.createElement('i');i.className='frn num';b.append(i)}if(i.textContent!==String(n)){i.textContent=n;i.title=n===1?'1 friend request':n+' friend requests'}}}
 function paint(){badge();for(const s of D.querySelectorAll('[data-frslot]'))s.innerHTML=btn(s.dataset.frslot);B.socRefresh()}
 const btn=id=>{const s=stOf(id);return s==='friend'?'<span class="frok">Friends</span>':s==='out'?'<button class="ghost sm" disabled>Request sent</button>':`<button class="primary sm" data-fradd="${id}">${s==='in'?'Accept friend':'Add friend'}</button>`};
-const slot=id=>off||!B.SB||!UID.test(id||'')||id===B.mpId()?'':`<span class="frs" data-frslot="${id}">${btn(id)}</span>`;
+const slot=id=>off||!B.SB||!UID.test(id||'')||id===B.mpId()?'':`<span class="frbt" data-frslot="${id}">${btn(id)}</span>`;
 const signIn=()=>B.signInDlg('Sign in to add friends. It takes a moment, and your progress is saved too.');
 
 /* send a request by username ({n}) or by id ({id}); answers with what to tell the player */
