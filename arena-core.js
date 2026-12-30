@@ -20,6 +20,8 @@ function decode(d){const k=10**d.d,b=[],a=d.a;let t=d.t,p=d.p,g=0;for(let i=0;i*
 const okTf=t=>Number.isInteger(t)&&(t>=1&&t<=45||t===60||t===120||t===180||t===240);
 const src=t=>t>=60?['1h',60]:t%5?['1m',1]:['5m',5];
 function merge(B,k,tf){if(k===1)return B;const o=[],q=tf*60;let c=null,id=null;for(const b of B){const n=b.r?RC.sess(b,tf):Math.floor(b.t/q);if(n!==id){if(c)o.push(c);id=n;c={t:b.r?b.t:n*q,r:b.r,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v}}if(c)o.push(c);return o}
+/* cache key for a chart file: changes when the file is rebuilt, so a browser never mixes old and new charts */
+const ver=(ix,n)=>{const x=(ix||[]).find(y=>y[0]===n);return x?`?v=${x[2]}-${x[3]}`:''};
 async function deal(seed,bars,index,load,tf=5){
   const past=tf<20?RULES.past:300,[sz,m]=src(tf),k=tf/m,r=rng(seed),L=index.filter(x=>x[0].includes('-'+sz+'-')&&x[3]>(past+bars+4)*k),flat=.022*Math.min(3,Math.sqrt(tf/5));
   for(let z=0;;z++){const [name,,,n0]=pick(L,r),f=await load(name),A=merge(decode(f),k,tf),n=k===1?n0:A.length,O=RC.opens(RC.ny(A),tf).filter(i=>i>=past&&i<n-bars),x=r(),at=O.length?O[Math.floor(x*O.length)]:past+Math.floor(x*(n-past-bars-1)),B=A.slice(at-past,at+bars),P=B.slice(past),hi=Math.max(...P.map(b=>b.h)),lo=Math.min(...P.map(b=>b.l));
@@ -46,5 +48,5 @@ function replay(bars,at,log){
       else if(op==='c')a.close(p,px,i-1,'Closed',q>0&&q<1?q:1);else if(op==='x')a.cancel(p);else if(op==='e'){const o=f(p);if(o){const pos=a.pos.includes(o),ref=pos?px:fin(s)||o.at;if(!pos&&fin(s)){o.at=s;o.type=(s-px)*o.side<0?'limit':'stop'}o.sl=fin(q)&&(q-ref)*o.side<0?q:0;o.tp=fin(r)&&(r-ref)*o.side>0?r:0}}}
     if(k<log.length&&log[k][0]<i)return {err:'order'};if(i===bars.length||a.bust)break;a.step(bars[i],i)}
   const px=bars[Math.min(i,bars.length-1)].c;if(!a.bust)a.flat(bars[bars.length-1].c,bars.length-1,'Session end',0);const st=a.stats(px);return {eq:a.bal,trades:st.n,wins:st.wins,bust:a.bust}}
-root.LOS_AC={RULES,MKT,pick,tick,CREDIT,okTf,DAY_PRIZES,rng,hash,decode,deal,DESKS,desk,replay};
+root.LOS_AC={RULES,MKT,pick,tick,CREDIT,okTf,DAY_PRIZES,rng,hash,decode,deal,DESKS,desk,replay,ver};
 })(typeof window!=='undefined'?window:globalThis);
