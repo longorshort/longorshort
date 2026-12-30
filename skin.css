@@ -429,9 +429,9 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @container (max-width:150px){.pkn .cdsub{display:none!important}}
 @container (min-width:236px){.pkw em{display:inline-flex}}
 .pkw .pkxp{display:none;color:#ffd9a8}@container (min-width:560px){.pkw .pkxp{display:inline-flex}}
-html.calm :is(.pk .pcb span,.pkf)::after,html.calm .pk.live .pkf::before{content:none}.lofx .pk.live .pkf::before,.lofx .pk .pcb span::after{animation:none;opacity:0}html.calm .pktip,.lofx .pktip{animation:none}
+html.calm :is(.pk .pcb span,.pkf)::after,html.calm .pk.live .pkf::before{content:none}.lofx .pk.live .pkf::before,.lofx .pk .pcb span::after{animation:none;opacity:0}html.calm .pktip,.lofx .pktip{animation:none}.lofx .pk .pcx{animation-iteration-count:infinite!important}
 /* fire: a strip of 24 frames stepped upward, only as wide as the bar is full, with embers along the rest */
-.pcf{position:absolute;left:0;bottom:-1px;width:var(--p,100%);height:var(--fh);overflow:hidden;pointer-events:none;opacity:.9;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.pcf{position:absolute;left:0;bottom:-1px;width:var(--p,100%);height:var(--fh);overflow:hidden;clip-path:inset(4px 0 0);pointer-events:none;opacity:.9;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
 .pcx{display:block;width:100%;height:2400%;background:url(/av/fire.webp) 0 0/auto 100% repeat-x;animation:pcfire 1.15s steps(24) var(--fd,0s) infinite;will-change:transform}
 .pcf.pce{width:100%;height:calc(var(--fh)*.5);opacity:.5;-webkit-mask:none;mask:none}
 @keyframes pcfire{to{transform:translateY(-100%)}}
