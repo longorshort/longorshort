@@ -396,6 +396,8 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @media(min-width:761px){.shop .shelf .apv{height:auto;aspect-ratio:236/210}}
 @media(max-width:760px){.shop .stabs button{font-size:13px;letter-spacing:-.01em;white-space:nowrap}}
 .puc .b p{flex:none;min-height:0}.puc .b .puh{display:flex;justify-content:space-between;margin-top:auto}@media(min-width:761px){.puc .b>p:first-of-type{min-height:3em}}.puc .st b{color:var(--ink);font-weight:650}
+.lmodes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));flex:1 1 420px}.lgrid .tfs{flex-wrap:wrap}
+.dfr{flex:none}.clh .btns{margin:0}.clh>div:nth-child(2){flex:1 1 320px}@media(max-width:620px){.addf{flex-wrap:wrap}.addf input{flex:1 1 160px;width:auto}.dfr{flex:1 0 100%}}
 
 /* first visit: a chart to call, before anything else */
 .nwh{display:none}#home.nw .nwh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;gap:28px 48px;align-items:start;padding:32px var(--gut) 40px}#home.nw .hh,#home.nw .b4{display:none}#home.nw .b5{grid-column:1/-1}
