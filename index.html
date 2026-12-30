@@ -1379,7 +1379,7 @@ function rewardAd(btn){
 const rewardBtn=()=>adsOn()&&rwLeft()>0?`<button class="ghost sm" data-rwad="1">▶ Watch an ad for +${nf(ADS.rewardBits)} t-bits</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rwad]');if(b)rewardAd(b)});
 const freeBar=()=>subActive()?'':`<div class="freebar${!P.adfree&&!freeLeft()?' out':''}"><span>${freeLine()}</span><button class="primary sm" data-more="1">Get more games</button></div>`;
-const adSlot=()=>adsOn()&&ADS.banner?`<div class="adslot"><span class="adl">Ad</span><ins class="adsbygoogle" style="display:block;flex:1;min-height:90px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.banner}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`:`<div class="adslot"><span class="adl">Ad</span><div class="adc"><b>Banner ad space</b><span>728×90</span></div></div>`;
+const adSlot=()=>adsOn()&&ADS.banner?`<div class="adslot"><span class="adl">Ad</span><ins class="adsbygoogle" style="display:block;flex:1;min-height:90px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.banner}" data-ad-format="horizontal" data-full-width-responsive="true"></ins></div>`:''; /* nothing shows until ADS.banner holds a real slot id */
 document.addEventListener('click',e=>{if(e.target.closest('[data-more]'))paywall(null)});
 function welcome(m,title){
   const rb2=P.invitedBy&&!P.refPaid?20000:0;if(rb2)P.refPaid=1;P.welcome=1;saveP();setBits(10000+rb2);P.s.earned+=10000+rb2;saveP();
@@ -2070,8 +2070,7 @@ FRD.s1frame=`<i class="d topc" style="--s:46px"><svg viewBox="0 0 48 32"><path d
 
 /* ---------- partners and affiliate links (edit this block when real partners sign) ---------- */
 const AFF_TAG='longorshort';
-/* each partner goes live on its own: set live:1 and its real url once it signs. Anything without live:1 shows "Coming soon" */
-const SOON=(cls='primary sm')=>`<span class="${cls} soon" aria-disabled="true">Coming soon</span>`;
+/* each partner goes live on its own: set live:1 and its real url once it signs. Anything without live:1 stays hidden everywhere */
 const isLive=id=>!!(PM[id]&&PM[id].live);
 const codeB=(id,label)=>{const pt=PM[id];return pt&&pt.live&&pt.code?`<button class="ghost sm pcode" data-code="${pt.code}">${label}</button>`:''};
 const PARTNERS=[
@@ -2093,9 +2092,9 @@ const dealOf=pt=>promoOn()&&pt.id===PROMO.p?'Fed Week sale: 10-day trial for $1,
 /* live partners keep their exact tracking link; placeholders get our tags */
 function affUrl(id,slot){const pt=PM[id];if(pt.live)return pt.url;const u=new URL(pt.url);u.searchParams.set('ref',AFF_TAG);u.searchParams.set('utm_source',AFF_TAG);u.searchParams.set('utm_medium','game');u.searchParams.set('utm_campaign',slot);u.searchParams.set('code',pt.code);return u.toString()}
 function affClick(id,slot){P.aff=P.aff||{};const k=slot+':'+id;P.aff[k]=(P.aff[k]||0)+1;saveP()}
-const affA=(id,slot,label,cls='primary sm')=>!isLive(id)?SOON(cls):`<a class="${cls} affa" href="${esc(affUrl(id,slot))}" target="_blank" rel="noopener sponsored" data-aff="${id}" data-slot="${slot}">${label}</a>`;
+const affA=(id,slot,label,cls='primary sm')=>!isLive(id)?'':`<a class="${cls} affa" href="${esc(affUrl(id,slot))}" target="_blank" rel="noopener sponsored" data-aff="${id}" data-slot="${slot}">${label}</a>`;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-aff]');if(a)affClick(a.dataset.aff,a.dataset.slot);const c=e.target.closest('[data-code]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.dataset.code).then(()=>toast(`<div><b>Code ${esc(c.dataset.code)} copied</b><span>Paste it at checkout</span></div>`)).catch(()=>{})}});
-const offerCard=(id,slot,head,sub)=>{const pt=PM[id];return `<div class="offer" style="--oc:${pt.col}"><span class="adl">Partner</span><div class="oi">${pt.ic}</div><div class="ot"><b>${head}</b><span>${esc(pt.name)} · ${pt.live?esc(sub||dealOf(pt)):'Coming soon'}</span></div>${codeB(id,`Code ${pt.code}`)}${affA(id,slot,'Check it out')}</div>`};
+const offerCard=(id,slot,head,sub)=>{const pt=PM[id];if(!isLive(id))return '';return `<div class="offer" style="--oc:${pt.col}"><span class="adl">Partner</span><div class="oi">${pt.ic}</div><div class="ot"><b>${head}</b><span>${esc(pt.name)} · ${esc(sub||dealOf(pt))}</span></div>${codeB(id,`Code ${pt.code}`)}${affA(id,slot,'Check it out')}</div>`};
 
 /* contextual offer after a strong game */
 function strongOffer(m,pr){
@@ -2213,13 +2212,13 @@ function cupPrize(place,n){
 }
 function promoCard(){const pt=PM[PROMO.p];return `<div class="promo" style="--oc:${pt.col}"><div class="oi big">${pt.ic}</div><div class="ot"><span class="kick">${esc(PROMO.kick)}</span><b>${esc(PROMO.head)}</b><span>${esc(PROMO.sub)}</span></div>${affA(PROMO.p,'promo','Grab the deal')}</div>`}
 function renderTools(){
-  const cats=[...new Set(PARTNERS.map(x=>x.cat))],rw=P.rw||{};
-  $('#tlBox').innerHTML=`<h1 class="pt">Pro Tools</h1><p class="lead">Tools and deals from our partners for when you take your chart reading to real markets. Codes are exclusive to Long or Short players.</p>
+  const on=PARTNERS.filter(x=>x.live),cats=[...new Set(on.map(x=>x.cat))],rw=P.rw||{},offers=REWARDED.map((o,i)=>[o,i]).filter(([o,i])=>rw[i]==='done'||o.live&&isLive(o.p));
+  $('#tlBox').innerHTML=`<h1 class="pt">Pro Tools</h1><p class="lead">Tools and deals from our partners for when you take your chart reading to real markets.${on.some(x=>x.code)?' Codes are exclusive to Long or Short players.':''}</p>
   ${promoOn()?promoCard():''}
   ${cupCard()}
-  <h2 class="sh">Earn t-bits from offers</h2><div class="rwo">${REWARDED.map((o,i)=>{const pt=PM[o.p],st=rw[i];return `<div class="rwc" style="--oc:${pt.col}"><div class="oi">${pt.ic}</div><div class="ot"><b>${esc(o.t)}</b><span>${esc(pt.name)}</span></div><div class="rwb">${COIN}<b>+${nf(o.bits)}</b></div>${st==='done'?'<span class="st">Claimed</span>':!(o.live&&isLive(o.p))?SOON():st==='go'?`<button class="primary sm" data-rwc="${i}">Claim ${nf(o.bits)}</button>`:`<a class="primary sm affa" href="${esc(affUrl(o.p,'rewarded'))}" target="_blank" rel="noopener sponsored" data-aff="${o.p}" data-slot="rewarded" data-rwgo="${i}">Start offer</a>`}</div>`}).join('')}</div>
-  <p class="st">${REWARDED.some(o=>o.live&&isLive(o.p))?'Rewards land after the partner confirms your sign-up.':'Partner offers are coming soon.'}</p>
-  <div class="g-tl">${cats.map(c=>`<section><h2 class="sh">${esc(c)}</h2><div class="ptg">${PARTNERS.filter(x=>x.cat===c).map(x=>`<div class="ptc" style="--oc:${x.col}"><div class="oi big">${x.ic}</div><h3>${esc(x.name)}</h3><p>${esc(x.tag)}</p><div class="deal">${esc(dealOf(x))}</div><div class="btns">${codeB(x.id,`Copy code ${x.code}`)}${affA(x.id,'protools','Visit')}</div></div>`).join('')}</div></section>`).join('')}</div>
+  ${offers.length?`<h2 class="sh">Earn t-bits from offers</h2><div class="rwo">${offers.map(([o,i])=>{const pt=PM[o.p],st=rw[i];return `<div class="rwc" style="--oc:${pt.col}"><div class="oi">${pt.ic}</div><div class="ot"><b>${esc(o.t)}</b><span>${esc(pt.name)}</span></div><div class="rwb">${COIN}<b>+${nf(o.bits)}</b></div>${st==='done'?'<span class="st">Claimed</span>':st==='go'?`<button class="primary sm" data-rwc="${i}">Claim ${nf(o.bits)}</button>`:`<a class="primary sm affa" href="${esc(affUrl(o.p,'rewarded'))}" target="_blank" rel="noopener sponsored" data-aff="${o.p}" data-slot="rewarded" data-rwgo="${i}">Start offer</a>`}</div>`}).join('')}</div>
+  <p class="st">Rewards land after the partner confirms your sign-up.</p>`:''}
+  <div class="g-tl">${cats.map(c=>`<section><h2 class="sh">${esc(c)}</h2><div class="ptg">${on.filter(x=>x.cat===c).map(x=>`<div class="ptc" style="--oc:${x.col}"><div class="oi big">${x.ic}</div><h3>${esc(x.name)}</h3><p>${esc(x.tag)}</p><div class="deal">${esc(dealOf(x))}</div><div class="btns">${codeB(x.id,`Copy code ${x.code}`)}${affA(x.id,'protools','Visit')}</div></div>`).join('')}</div></section>`).join('')}</div>
   <p class="st disc">Partner links may earn Long or Short a commission.</p>`;
 }
 $('#tlBox').addEventListener('click',e=>{const g=e.target.closest('[data-rwgo]');if(g){P.rw=P.rw||{};P.rw[g.dataset.rwgo]='go';saveP();setTimeout(renderTools,300)}const c=e.target.closest('[data-rwc]');if(c){const i=+c.dataset.rwc,o=REWARDED[i];P.rw[i]='done';setBits(o.bits);P.s.earned+=o.bits;saveP();toast(`<div><b>+${nf(o.bits)} t-bits</b><span>Thanks for checking out ${esc(PM[o.p].name)}</span></div>`);if(BG3)BG3.pulse('#ffb020');renderTools()}});
