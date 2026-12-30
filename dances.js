@@ -1,5 +1,5 @@
 /* Long or Short: dances. Full-body moves for the 3D avatars, sold in the shop and played in matches and on the avatar page.
-   Every move is made up here: a list of key poses, one per beat, that avatar3d.js bends the body through.
+   Each move is a list of key poses, one per beat, that avatar3d.js bends the body through.
    Players only ever send an id over the network. Ids are saved in inventories: don't rename or reuse one. */
 window.LOS_DANCES=(()=>{
 'use strict';
@@ -9,9 +9,11 @@ const SHOP=[
   ['d_ticker','Ticker Step',7000,'C','Side to side, scrolling like the tape.',.14],
   ['d_dip','Dip and Rip',10000,'U','Get low, then get very high.',.40],
   ['d_squeeze','Short Squeeze',14000,'U','Pressure builds. Then it pops.',.78],
+  ['d_bounce','Dead Cat Bounce',16000,'U','Both fists up, both fists down. It keeps bouncing.',.19],
   ['d_bell','Closing Bell',18000,'U','Grab the rope and ring it like you mean it.',.02],
   ['d_bull','Bull Stomp',25000,'R','Horns up, hooves down, charge.',.13],
   ['d_algo','Algo Bot',30000,'R','Every move executed in four milliseconds.',.14],
+  ['d_pump','Pump and Dump',35000,'R','Straight up, straight down, then one more pop.',.13],
   ['d_wave','Volatility Wave',38000,'R','One long ripple from fingertip to fingertip.',.30],
   ['d_liftoff','Liftoff',65000,'L','Three, two, one. Comes with its own jets.',.60],
   ['d_money','Money Spin',85000,'L','Spin, stop, and flick hundreds at the camera.',.66]
@@ -23,12 +25,12 @@ function moves({V,sm,lerp,blend}){
   const {sin,cos,abs,PI,max,min,floor}=Math,TAU=PI*2;
   const BODY=['hx','hy','hz','lean','twist','roll','hp','hw','hr','shr','brow'],FOOT=['x','y','z','ry','rx','k'],SIDE=['hx','twist','roll','hw','hr'];
   /* a hand: x runs outward from the body on either side, so a pose mirrors by swapping hands */
-  const H=(x,y,z,o={})=>({w:[x,y,z],pole:o.pole||[.6,-1,-.3],palm:o.palm||[-1,0,0],curl:o.curl??.25,th:o.th??.2,thumb:o.thumb||0,pt:o.pt||0});
-  const fist=(x,y,z,o)=>H(x,y,z,Object.assign({curl:1.05,th:.9},o)),REST=H(.25,.93,.06,{pole:[.35,-.1,-1],palm:[-1,0,-.25],curl:.32,th:.4});
+  const H=(x,y,z,o={})=>({w:[x,y,z],pole:o.pole||[.6,-1,-.3],palm:o.palm||[-1,0,0],curl:o.curl??.25,th:o.th??.2,thumb:o.thumb||0,pt:o.pt||0,wb:o.wb||0,tk:o.tk||0});
+  const fist=(x,y,z,o)=>H(x,y,z,Object.assign({curl:1.05,th:.9,tk:1},o)),REST=H(.25,.93,.06,{pole:[.35,-.1,-1],palm:[-1,0,-.25],curl:.32,th:.4});
   const K=(b={},R=REST,L=REST,fR={},fL={})=>({b,R,L,fR,fL});
   const mir=k=>K(Object.assign({},k.b,Object.fromEntries(SIDE.filter(s=>k.b[s]).map(s=>[s,-k.b[s]]))),k.L,k.R,k.fL,k.fR);
   const mix3=(a,b,t,s)=>V(s*lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t));
-  const hand=(a,b,t,s)=>({w:mix3(a.w,b.w,t,s),pole:mix3(a.pole,b.pole,t,s),palm:mix3(a.palm,b.palm,t,s),curl:lerp(a.curl,b.curl,t),th:lerp(a.th,b.th,t),thumb:lerp(a.thumb,b.thumb,t),pt:lerp(a.pt,b.pt,t)});
+  const hand=(a,b,t,s)=>({w:mix3(a.w,b.w,t,s),pole:mix3(a.pole,b.pole,t,s),palm:mix3(a.palm,b.palm,t,s),curl:lerp(a.curl,b.curl,t),th:lerp(a.th,b.th,t),thumb:lerp(a.thumb,b.thumb,t),pt:lerp(a.pt,b.pt,t),wb:lerp(a.wb,b.wb,t),tk:lerp(a.tk,b.tk,t)});
   /* stand on pose i at beat i, and spend the last `go` of the beat moving to the next one */
   function put(p,keys,beat,e,go){const n=keys.length,q=((beat%n)+n)%n,i=floor(q),A=keys[i],B=keys[(i+1)%n],t=sm(1-go,1,q-i);
     for(const k of BODY)p[k]+=lerp(A.b[k]||0,B.b[k]||0,t)*e;
@@ -36,8 +38,24 @@ function moves({V,sm,lerp,blend}){
     for(const [k,s] of[['fR',1],['fL',-1]]){const o=p[k]||(p[k]={});for(const c of FOOT)o[c]=lerp(A[k][c]||0,B[k][c]||0,t)*e*(c==='x'||c==='ry'?s:1);
       /* a foot that travels lifts off the floor on the way */
       const d=Math.hypot((A[k].x||0)-(B[k].x||0),(A[k].z||0)-(B[k].z||0));if(d>.03)o.y+=min(.09,d*.5)*sin(PI*t)*e}}
+  /* the same, for poses that land between beats: at[i] is the beat pose i lands on, and the last one lands on the loop point */
+  function timed(p,keys,at,beat,e){const n=at[at.length-1],q=((beat%n)+n)%n;let i=0;while(at[i+1]<=q)i++;put(p,keys,i+(q-at[i])/(at[i+1]-at[i]),e,1)}
   const bob=(p,b,e,d=.028)=>{p.hy-=d*(.5+.5*cos(b*TAU))*e},dance=(beats,bpm,f,fx)=>[beats*60/bpm,(p,k,e)=>f(p,k*beats,e),fx];
   const M={};
+
+  /* two moves by the site's owner, copied from a video: fists bouncing beside the face */
+  {const o={palm:[0,0,-1],pole:[.35,-1,.1]},up=K({hy:.0,hp:-.05,brow:.5},fist(.170,1.53,.23,o),fist(.170,1.53,.23,o),{k:.02},{k:.02}),dn=K({hy:-.045,lean:.03,hp:.03,brow:.2},fist(.175,1.39,.25,o),fist(.175,1.39,.25,o),{k:.10},{k:.10}),
+    lo=K({hy:-.055,lean:.04,hp:.02,brow:.2},fist(.215,1.245,.26,Object.assign({},o,{palm:[-.7,0,-.7]})),fist(.215,1.245,.26,Object.assign({},o,{palm:[-.7,0,-.7]})),{k:.12},{k:.12});
+  M.d_bounce=dance(8,120,(p,b,e)=>put(p,[lo,up,dn,up,dn,up,dn,up,dn,up,dn,up,dn,up,dn,up],b*2,e,1))}
+
+  /* arms float up with loose wrists, slam down to the hips, pop back up and drop */
+  {const two=(b,x,y,z,o,f={})=>K(b,H(x,y,z,o),H(x,y,z,o),f,f),down=two({},.25,.93,.06,{pole:[.35,-.1,-1],palm:[-1,0,-.25],curl:.25,th:.3}),
+    wing=two({shr:.5,hp:.04},.37,1.12,.13,{pole:[1,.6,-.3],palm:[-.5,-.2,-.8],curl:.12,wb:.45}),hang=two({hy:.015,shr:.8,hp:-.04},.43,1.42,.17,{pole:[1,.1,-.3],palm:[0,-1,0],curl:.10,wb:1.25},{rx:.15,y:.015}),
+    top=two({hy:.035,lean:-.05,hp:-.10,shr:.5,brow:.8},.37,1.80,.05,{pole:[1,-.35,-.1],palm:[0,-.2,1],curl:.10,wb:.15},{rx:.35,y:.035}),fall=two({hy:.0,hp:-.02,brow:.4},.35,1.60,.13,{pole:[.7,-1,-.2],palm:[0,0,1],curl:.10}),
+    slam=two({hy:-.10,lean:.12,hp:.05},.24,.95,.14,{pole:[.5,-.1,-1],palm:[-1,0,.1],curl:.15},{x:.03,k:.25}),pop=two({hy:-.01,lean:-.04,hp:-.08,brow:1},.43,1.60,.16,{pole:[.6,-1,-.3],palm:[-.55,.1,1],curl:.12},{x:.02}),
+    pop2=two({hy:-.005,lean:-.04,hp:-.08,brow:1},.39,1.70,.13,{pole:[.7,-1,-.3],palm:[-.55,.1,1],curl:.12},{x:.02});
+  const one=q=>[down,wing,hang,top,top,fall,slam,q,q,down],at=[0,.42,.68,.98,1.18,1.45,1.78,2.42,2.85,3.45];
+  M.d_pump=dance(8,125,(p,b,e)=>timed(p,[...one(pop),...one(pop2)],[...at,...at.map(x=>x+4),8],b,e))}
 
   {const a=K({hx:.075,roll:.10,twist:.16,hr:-.10,brow:.5},fist(.27,1.68,.14),fist(.24,1.17,.24),{},{rx:.5,y:.05,k:.14}),up=K({hy:-.01,hp:-.12,brow:1},fist(.26,1.76,.12),fist(.26,1.76,.12)),dn=K({hy:-.10,lean:.12,hp:.05},fist(.22,1.16,.28),fist(.22,1.16,.28),{k:.2},{k:.2});
   M.d_candle=dance(8,124,(p,b,e)=>{put(p,[a,mir(a),a,mir(a),a,mir(a),dn,up],b,e,.55);bob(p,b,e)})}
