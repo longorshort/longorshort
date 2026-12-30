@@ -170,13 +170,210 @@ def blackvault():
         if q%7==6:add(m3,t0,riser(4*b),.09)
     return reverb(st,2.8,.7)+reverb(ch,3.2,.9)+reverb(dr,2,.35,60)+reverb(delay(bl,1.5*b,.5,.4),3,.7),reverb(m1,1.4,.35)+m2+reverb(m3,1.2,.2)
 
+def acid(m,n,c0,c1,dec,res,dr=2.2):
+    """one 303-style note: a saw whose resonant filter closes from c1 to c0"""
+    t=np.arange(n)/SR;q=f(m);c=c0+(c1-c0)*np.exp(-t*dec);y=np.zeros(n)
+    for k in range(1,int(min(9000/q,48))+1):
+        w=k*q/c;y+=np.sin(2*np.pi*k*q*t)/k*(1/np.sqrt(1+w**6)+res*np.exp(-((w-1)/.2)**2))
+    return np.tanh(y*dr)
+def cow(m,d=.42,br=3200):
+    n=int(d*SR);t=np.arange(n)/SR;q=f(m);y=sum(np.sin(2*np.pi*q*r*k*t)/k for r in(1,1.483) for k in(1,3,5,7) if q*r*k<9000)
+    return np.tanh(filt(y,q*.8,br)*1.7)*(.75*np.exp(-t*9)+.25*np.exp(-t*50))*np.minimum(1,t*1200)
+def clap():
+    y=np.zeros(int(.34*SR))
+    for o,g in((0,.6),(.011,.7),(.023,1)):i=int(o*SR);x=nz(.3,900,7500,20 if g==1 else 90);y[i:i+len(x)]+=x*g
+    return np.tanh(y*1.3)
+def string(m,d,br=.5,seed=3):
+    """plucked string (Karplus-Strong, one period at a time)"""
+    n=int(d*SR);P=SR/f(m)-.5;L=int(P);x=filt(np.random.default_rng(seed+m).uniform(-1,1,L),None,1200+6500*br);out=[];c=0
+    while c<n:out.append(x);c+=L;x=.996*(.5*x+.5*np.roll(x,1))
+    y=np.concatenate(out)[:n];r=(L+.5)/(SR/f(m));y=np.interp(np.arange(n)*r,np.arange(n),y);return y*adsr(n,.002,.05)
+def crash(d=2.4,g=1):return nz(d,2800,14000,2)*g+nz(d,5000,9000,5)*.5*g
+
+def redcandle():
+    """Red Candle. Free. 126 BPM drift phonk, G minor with the flat second: cowbell hook, blown-out gliding 808."""
+    T=Tr(44);b=T.b;pad=mk();cb=mk();lo=mk();dr=mk();m1=mk();m2=mk();m3=mk()
+    R0=[31,31,27,32];C=[[50,55,58,62],[50,55,58,62],[51,55,58,63],[51,56,60,63]]
+    H=[[(0,67),(3,67),(6,70),(8,68),(11,67),(14,62)],[(0,67),(3,67),(6,70),(8,74),(11,72),(14,70)],[(0,75),(3,74),(6,70),(8,72),(11,70),(14,67)],[(0,68),(3,68),(6,72),(8,70),(10,68),(12,67),(14,65)]]
+    for q in range(44):
+        ph=q//4;br=ph in(5,10);ro=R0[q%4];ns=C[q%4];t0=q*4*b;n=int(4*b*SR+.5*SR)
+        for j,m in enumerate(ns):add(pad,t0,(saw(f(m-.08),n,j,700)+saw(f(m+.07),n,j+2,700))*adsr(n,.4,.6),.045,(j-1.5)*.5)
+        add(pad,t0,choir(ns[2],n)*adsr(n,.6,.7),.13,.25)
+        for k,m in H[q%4]:
+            add(cb,t0+k*.25*b,cow(m,.42,1700),.10,-.15)
+            if ph%5:add(m2,t0+k*.25*b,cow(m+12 if ph%5>2 else m,.45,5200),.19,.12)
+        if ph%5>=3:
+            for k in(2,5,10,13):add(m2,t0+k*.25*b,cow(ns[(k+q)%4]+12,.2,3800),.07,.6*(-1)**k)
+        for h,l,s in((0,1.4,0),(1.5,.9,0),(2.5,1.4,-5 if q%4==3 else 12 if q%4==1 else 0)):
+            add(lo,t0+h*b,hit808(ro,l*b,s,2),.32);add(m1,t0+h*b,filt(np.tanh(hit808(ro+12,l*b,s,6)*3),70,2400),.17)
+        for h in range(4):
+            if not br or h==0:add(dr,(q*4+h)*b,kick(50,140,10),.33);add(m3,(q*4+h)*b,kick(54,180,12,3.4),.17)
+            T.pump(q*4+h,.55,9)
+        for h in(1,3):add(dr,(q*4+h)*b,clap(),.17);add(m3,(q*4+h)*b,snare(1.1,190,14),.17)
+        for k in range(8):add(dr,t0+k*.5*b,nz(.06,7500,14000,70),.06*(1.2 if k%2 else .5),.25)
+        for k in range(16):add(m3,t0+k*.25*b,nz(.035,9000,15500,130),.065*(1.4 if k%4==2 else .6),.35*(-1)**k)
+        if br:
+            for k in range(8 if q%4<3 else 16):add(m3,t0+k*(.5 if q%4<3 else .25)*b,snare(.9),.03+.008*k)
+            if q%4==3:add(m3,t0,riser(4*b),.10)
+        if q%4==0 and ph%5==1:add(dr,t0,boom(),.2);add(m3,t0,crash(),.10)
+    D=T.duck
+    return reverb(pad*D,2,.6)+reverb(delay(cb,.75*b,.45,.35),1.8,.5)+lo*(.35+.65*D)+reverb(dr,.6,.13),m1*(.3+.7*D)+reverb(delay(m2,.75*b,.35,.22),.9,.25)+reverb(m3,.5,.11)
+
+def darkpool():
+    """Dark Pool. Free. 115 BPM dub techno, C minor: soft kick, chord stabs drifting through long echoes."""
+    T=Tr(40);b=T.b;pad=mk();st=mk();lo=mk();dr=mk();m1=mk();m2=mk();m3=mk();air=filt(np.random.default_rng(5).standard_normal((2,N)),500,3200)
+    C=[(36,[55,58,62,63]),(36,[55,58,62,65]),(32,[55,58,60,63]),(29,[56,60,63,67]),(31,[53,58,62,65])]
+    for q in range(40):
+        ro,ns=C[(q//2)%5 if q%20>=10 else q//4%2 if q%10<8 else 2];t0=q*4*b;n=int(4*b*SR+1.2*SR);op=.5-.5*np.cos(2*np.pi*q/20)
+        for j,m in enumerate(ns):add(pad,t0,(saw(f(m-.07),n,j,420+300*op)+saw(f(m+.07),n,j+2,420+300*op))*adsr(n,1.2,1.4),.05,(j-1.5)*.6)
+        for h,v in((.5,1),(1.75,.6),(3.25,.45)) if q%2==0 else((.5,1),(2.5,.7)):
+            n2=int(.32*SR)
+            for j,m in enumerate(ns):x=saw(f(m),n2,j,700+1500*op)*np.exp(-np.arange(n2)/SR*13);x[:60]*=np.linspace(0,1,60);add(st,t0+h*b,x,.17*v,(j-1.5)*.3)
+        for h,l in((.5,.4),(1.5,.4),(2.25,.2),(2.5,.4),(3.5,.4)):
+            n2=int(l*b*SR+.06*SR);t=np.arange(n2)/SR;q0=f(ro if ro>=31 else ro+12);add(lo,t0+h*b,np.tanh((np.sin(2*np.pi*q0*t)+.3*np.sin(4*np.pi*q0*t))*1.4)*adsr(n2,.008,.07),.20)
+        for h in range(4):add(dr,(q*4+h)*b,filt(kick(47,95,9,1.7),None,3200),.36);T.pump(q*4+h,.5,8)
+        for h in range(4):add(dr,(q*4+h+.5)*b,nz(.09,6500,12500,42),.10,.2)
+        if q%2:add(dr,t0+3.75*b,nz(.12,400,2200,30),.10,-.4)
+        # match layer
+        for h in(1,3):add(m3,(q*4+h)*b,clap(),.20)
+        for h in range(4):add(m3,(q*4+h)*b,kick(50,150,11,2.6),.17)
+        for k in range(16):add(m3,t0+k*.25*b,nz(.04,8500,15000,100),.075*(1.4 if k%4==2 else .55),.35*(-1)**k)
+        for k in(3,6,11,14):add(m3,t0+k*.25*b,np.sin(2*np.pi*(320 if k%2 else 240)*np.arange(4000)/SR)*np.exp(-np.arange(4000)/SR*38),.09,.5*(-1)**(k//3))
+        A=[ns[0],ns[2],ns[1],ns[3],ns[2]]
+        for k in range(16):
+            if k%8 not in(5,7):n2=int(.2*SR);add(m2,t0+k*.25*b,acid(A[(q*16+k)%5]+(12 if k%3==0 else 0),n2,420,900+2000*op,16,.8,1.2)*adsr(n2,.003,.08,0,.07),.115,.55*np.sin(k*1.9+q))
+        n3=int(4*b*SR);r=ro if ro>=31 else ro+12;x=np.tanh(reese(r+12,n3,480+500*op,q%2)*1.5);add(m1,t0,x*adsr(n3,.02,.08),.13)
+        if q%10==0:add(m3,t0,crash(2.6),.07);add(dr,t0,boom(),.14)
+        if q%10==9:add(m3,t0,riser(4*b,400,6000),.07)
+    D=T.duck;air*=.010*(1+.5*np.sin(2*np.pi*3*np.arange(N)/N))
+    return reverb(pad*D,3,.8)+reverb(delay(st,.75*b,.62,.6,250,2600),2.8,.6)*(.45+.55*D)+lo+reverb(dr,.8,.12)+air*D,m1*D+reverb(delay(m2,.75*b,.5,.45),1.8,.4)+reverb(m3,.7,.15)
+
+def squeeze():
+    """Short Squeeze. 149 BPM hard acid techno, A minor: screaming 303, distorted kick, rave stabs."""
+    T=Tr(52);b=T.b;pad=mk();ac=mk();dr=mk();rm=mk();m1=mk();m2=mk();m3=mk()
+    L=[0,0,12,0,3,0,0,10,0,12,0,1,0,0,7,12];L2=[0,12,0,0,3,0,15,0,0,10,0,12,1,0,0,-2];C=[45,45,41,43]
+    for q in range(52):
+        ph=q//4;hd=ph%13;br=hd in(6,12);t0=q*4*b;tr=(0,0,-4,-2)[ph%4] if q%4>1 else 0;op=.5-.5*np.cos(2*np.pi*(q%26)/26);ln=L if ph%2==0 else L2
+        n=int(4*b*SR+.4*SR);r=45+tr
+        for j,m in enumerate((r+12,r+19,r+24,r+27)):add(pad,t0,(saw(f(m-.08),n,j,520+500*op)+saw(f(m+.08),n,j+1,520+500*op))*adsr(n,.3,.5),.036,(j-1.5)*.5)
+        for k in range(16):
+            ac0=k%16 in(2,7,9,14);n2=int((.25*b if not ac0 else .36*b)*SR);x=acid(33+tr+ln[k],n2,260+380*op,(1300+2300*op)*(1.5 if ac0 else 1),14,1.6)*adsr(n2,.003,.02)
+            add(ac,t0+k*.25*b,x,.155*(1.2 if ac0 else .85),-.1)
+            if hd not in(0,):
+                y=np.tanh(acid(45+tr+ln[(k+(8 if ph%3==2 else 0))%16],n2,500+500*op,(1700+3300*op)*(1.4 if ac0 else 1),11,2.4,3.4)*1.6)*adsr(n2,.002,.02);add(m2,t0+k*.25*b,y,.105*(1.2 if ac0 else .85),.2)
+        for h in range(4):
+            if not br:add(dr,(q*4+h)*b,kick(48,170,9.5,3),.36);add(m1,(q*4+h)*b,np.tanh(kick(50,240,8,5)*2.4),.17)
+            elif h%2==0:add(dr,(q*4+h)*b,kick(46,110,8,2),.28)
+            T.pump(q*4+h,.65,8.5)
+            for k,v in((.25,.55),(.5,.8),(.75,.65)):n2=int(.24*b*SR);add(rm,(q*4+h+k)*b,np.tanh(np.sin(2*np.pi*f(r-12)*np.arange(n2)/SR)*2.2)*adsr(n2,.012,.03),.17*v)
+            add(dr,(q*4+h+.5)*b,nz(.10,7000,14500,36),.085,.15)
+        for h in(1,3):add(dr,(q*4+h)*b,clap(),.13);add(m3,(q*4+h)*b,clap(),.20);add(m3,(q*4+h)*b,snare(1.2,210,16),.10)
+        for k in range(16):add(m3,t0+k*.25*b,nz(.03,9500,15800,140),.07*(1.4 if k%4==2 else .6),.4*(-1)**k)
+        if hd in(3,4,5,9,10,11):
+            for h in((0,.75,1.5,2.75) if q%2 else(0,.75,2.25,3)):
+                n2=int(.24*SR)
+                for j,m in enumerate((r+12,r+19,r+24,r+27)):add(m3,t0+h*b,np.tanh((saw(f(m-.12),n2,j,4200)+saw(f(m+.13),n2,j+1,4200))*1.2)*adsr(n2,.003,.09,.5,.09),.055,(j-1.5)*.5)
+        if br:
+            for k in range([4,8,16,16][q%4]):add(m3,t0+k*(4/[4,8,16,16][q%4])*b,snare(1),(.04+.02*(q%4))*(1+k/24))
+            if q%4==0:add(m3,t0,riser(16*b),.13)
+        if q%4==0 and hd in(0,1,3,7,9):add(m3,t0,crash(),.13)
+        if q%26==0:add(dr,t0,boom(),.18)
+    D=T.duck
+    return reverb(pad*D,1.8,.6)+reverb(delay(ac,.75*b,.4,.28),1.3,.25)*(.35+.65*D)+rm*D+reverb(dr,.5,.12),reverb(m1,.5,.08)+reverb(delay(m2,.75*b,.35,.22),.9,.2)*(.45+.55*D)+reverb(m3,.7,.15)
+
+def flashcrash():
+    """Flash Crash. 138 BPM dubstep, F minor: eerie plucks up top, a tearing wobble bass and a huge half-time snare."""
+    T=Tr(48);b=T.b;pad=mk();pl=mk();lo=mk();dr=mk();m1=mk();m2=mk();m3=mk()
+    P=[(29,[53,56,60,65]),(29,[53,56,60,67]),(25,[53,56,61,65]),(24,[52,55,60,64])]
+    W=[[(0,1.5,2),(1.5,.5,4),(2,1,3),(3,1,6),(4,1.5,1.5),(5.5,.5,8),(6,2,4)],[(0,1,4),(1,1,3),(2,2,2),(4,.75,8),(4.75,.75,6),(5.5,1.5,3),(7,1,8)],[(0,2,3),(2,.5,8),(2.5,.5,6),(3,1,4),(4,2,1),(6,1,6),(7,1,3)]]
+    def wob(m,n,rate,v):
+        """rate = filter sweeps per beat"""
+        t=np.arange(n)/SR;q=f(m);l=(.5-.5*np.cos(2*np.pi*rate*t/b))**1.4;c=140+(2600 if v%2 else 1700)*l;y=np.zeros(n)
+        for k in range(1,int(min(6500/q,56))+1):
+            w=k*q/c;a=(1/np.sqrt(1+w**6)+1.5*np.exp(-((w-1)/.22)**2))/k;y+=a*(np.sin(2*np.pi*k*q*1.004*t+k)+np.sin(2*np.pi*k*q*.996*t+k*2))
+        y=np.tanh(y*1.8);y=y+.7*filt(y,650+250*v,1100+500*v)*l;return np.tanh(y*1.7)*adsr(n,.006,.025)
+    for q in range(24):
+        sec=q//4;ro,ns=P[q%4];t0=q*8*b;n=int(8*b*SR+.9*SR);br=sec==3
+        for j,m in enumerate(ns):add(pad,t0,(saw(f(m-.07),n,j,650)+saw(f(m+.08),n,j+2,650))*adsr(n,1,1.2),.045,(j-1.5)*.55)
+        if sec%2:add(pad,t0,choir(ns[2],n)*adsr(n,1.2,1.3),.10,-.3)
+        A=[ns[0]+12,ns[2]+12,ns[3]+12,ns[1]+12,ns[2]+12,ns[3]+12]
+        for k in range(16):
+            if k%16 in(0,3,6,8,11,13,14):add(pl,t0+k*.5*b,bell(A[k%6],1.1)*.6+string(A[k%6],1.1,.35)*.9,.095,.6*np.sin(k*1.7+q))
+        n1=int(8*b*SR);r=ro if ro>=28 else ro+12;add(lo,t0,np.tanh(np.sin(2*np.pi*f(r)*np.arange(n1)/SR)*1.5)*adsr(n1,.02,.1),.24)
+        for z in(0,4):
+            for h in((0,) if z==0 else(0,.75)):add(dr,t0+(z+h)*b,kick(48,150,9),.38);T.pump(q*8+z+h,.6,7);add(m3,t0+(z+h)*b,kick(52,200,11,3.4),.24)
+            add(dr,t0+(z+2)*b,snare(.8,180,11),.27);add(m3,t0+(z+2)*b,snare(1.3,205,8.5),.33);add(m3,t0+(z+2)*b,clap(),.20);T.pump(q*8+z+2,.45,8)
+            for k in range(8):add(dr,t0+(z+k*.5)*b,nz(.05,8000,15000,90),.055*(1 if k%2 else .6),.3)
+            for k in range(12):add(m3,t0+(z+k/3)*b,nz(.035,9000,15500,130),.055*(1.3 if k%3==0 else .6),.4*(-1)**k)
+        if not br:
+            for i,(h,l,rt) in enumerate(W[(q+sec)%3]):
+                sh=(0,0,0,12,0,3,0)[i];add(m1,t0+h*b,wob(r+12+(sh if r==29 else 0),int(l*b*SR),rt,(i+sec)%3),.20)
+        else:
+            n3=int(8*b*SR);add(m1,t0,np.tanh(reese(r+12,n3,300+180*(q%4),q%3)*1.7)*adsr(n3,.05,.1),.15)
+            for k in range([4,8,16,32][q%4]):add(m3,t0+k*8/[4,8,16,32][q%4]*b,snare(1),(.05+.02*(q%4)))
+        if sec%3!=0 and q%2:
+            for i,m in enumerate((ns[3]+24,ns[2]+24,ns[1]+24)):n3=int(.5*b*SR);x=np.tanh((saw(f(m),n3,0,3600)+saw(f(m+.1),n3,1,3600))*1.4)*adsr(n3,.004,.12);add(m2,t0+(6.5+i*.5)*b,x,.07,.3)
+        if q%4==0:add(dr,t0,boom(),.26);add(m3,t0,crash(),.14)
+        if q%8==3 or q%12==11:add(m3,t0+4*b,riser(4*b),.12)
+    D=T.duck
+    return reverb(pad*D,2.8,.8)+reverb(delay(pl,.75*b*2,.5,.42),2.6,.7)+lo*(.35+.65*D)+reverb(dr,1,.2),m1*(.25+.75*D)+reverb(delay(m2,.75*b,.45,.4),1.6,.4)+reverb(m3,.9,.18)
+
+def bullrun():
+    """Bull Run. 103 BPM metal, D minor: clean picked guitar and low strings, then the wall of guitars and double kick."""
+    T=Tr(36);b=T.b;cl=mk();st=mk();bs=mk();dr=mk();gt=mk();ld=mk();m3=mk()
+    P=[(38,[50,57,62,65]),(38,[50,57,62,65]),(34,[53,58,62,65]),(36,[52,55,60,64]),(38,[50,57,62,65]),(41,[53,57,60,65]),(43,[50,55,58,62]),(45,[49,52,57,61])]
+    # riffs in 16ths: (step, length, semitones over the root, palm muted)
+    RF=[[(0,2,0,0),(2,1,0,1),(3,1,0,1),(4,1,0,1),(5,1,0,1),(6,2,3,0),(8,1,0,1),(9,1,0,1),(10,2,5,0),(12,1,0,1),(13,1,0,1),(14,2,3,0)],
+        [(0,3,0,0),(3,1,0,1),(4,1,0,1),(6,1,0,1),(7,1,0,1),(8,3,7,0),(11,1,0,1),(12,2,5,0),(14,2,3,0)],
+        [(0,8,0,0),(8,8,0,0)]]
+    @lru_cache(None)
+    def guitar(ro,rf,take):
+        n=int(4*b*SR);x=np.zeros(n+SR);d=(-.05,.06)[take]
+        for s,l,u,pm in RF[rf]:
+            i=int((s*.25*b+(.004 if take else 0))*SR);m=int(l*.25*b*SR);t=np.arange(m)/SR;cu=750 if pm else 2600;r=ro+{(3,34):4,(3,29):4,(3,41):4,(3,36):2,(3,33):1,(5,34):7}.get((u,ro),u)
+            y=sum(g*saw(f(r+o+d),m,take*2+j,cu) for j,(o,g) in enumerate(((0,1),(7,.75),(12,.6))))+.25*rg.standard_normal(m)*np.exp(-t*160)
+            x[i:i+m]+=y*(np.exp(-t*15) if pm else .55+.45*np.exp(-t*2))*adsr(m,.002,.012)*(1.25 if pm else 1)
+        y=np.tanh(filt(x,110)*7);y=np.tanh(filt(y,90,5200)*1.6);y=filt(y,85,4300,3);y+=.45*filt(y,90,190)+.35*filt(y,1800,3400);return y[:n]
+    def solo(m,l,bend=0):
+        n=int((l*b+.12)*SR);t=np.arange(n)/SR;q=f(m)*2**((-bend*np.exp(-t*16)+.22*np.sin(2*np.pi*5.6*t)*np.clip(t*3-.6,0,1))/12);ph=2*np.pi*np.cumsum(q)/SR
+        y=sum(np.sin(k*ph)/k for k in range(1,10));return filt(np.tanh(np.tanh(y*3)*1.5),350,4200)*adsr(n,.008,.11)
+    M=[[(0,69,1.5,2),(1.5,72,.5,0),(2,74,2,2)],[(0,77,1,1),(1,76,.5,0),(1.5,74,.5,0),(2,69,2,0)],[(0,70,1,0),(1,74,1,0),(2,77,1.5,2),(3.5,76,.5,0)],[(0,79,1.5,2),(1.5,76,.5,0),(2,72,2,0)],[(0,81,1.5,2),(1.5,77,.5,0),(2,74,1,0),(3,77,1,0)],[(0,72,1,0),(1,77,1,0),(2,81,2,2)],[(0,82,1.5,2),(1.5,79,.5,0),(2,74,2,0)],[(0,76,1,0),(1,73,1,0),(2,81,2,2)]]
+    for q in range(36):
+        ph=q//4;ro,ns=P[q%8];t0=q*4*b;br=ph in(4,);n=int(4*b*SR+.6*SR);ch=ph in(2,3,6,7)
+        for k in range(8):m=[ns[0],ns[2],ns[3],ns[1],ns[2],ns[3],ns[1],ns[2]][k]+(12 if ch and k in(2,5) else 0);add(cl,t0+k*.5*b,string(m,2.2,.55),.21,.5*np.sin(k*2.3))
+        for j,m in enumerate(ns):add(st,t0,(saw(f(m-.06),n,j,800)+saw(f(m+.07),n,j+2,800))*adsr(n,.4,.6),.042,(j-1.5)*.5)
+        if ch or br:add(st,t0,choir(ns[2]+(12 if ns[2]<58 else 0),n)*adsr(n,.6,.7),.17,.2)
+        for k in range(8):n2=int(.5*b*SR);x=np.tanh(saw(f(ro-12 if ro>=40 else ro),n2,0,700)*1.8)*adsr(n2,.004,.03,.7,.2);add(bs,t0+k*.5*b,x,.21)
+        for h in(0,2.5) if q%2==0 else(0,1.5,2.5):add(dr,t0+h*b,kick(52,120,11),.36);T.pump(q*4+h,.25,9)
+        for h in(1,3):add(dr,t0+h*b,snare(.85,190,13),.23)
+        for k in range(8):add(dr,t0+k*.5*b,nz(.09,6500,13500,40),.05*(1 if k%2==0 else .6),.3)
+        # match layer
+        rf=2 if br else 1 if ch else 0
+        for tk,p in((0,-.85),(1,.85)):add(gt,t0,guitar(ro if ro<42 else ro-12,rf if q%4<3 or br else 1-rf,tk),.20,p)
+        for k in range(16):
+            if (not br and (ch or k%4 in(0,2,3))) or (br and k%8==0):add(m3,t0+k*.25*b,kick(56,210,17,3),.20*(1 if k%4==0 else .8))
+            if br and q%4==3:add(m3,t0+k*.25*b,snare(1),.06+.012*k)
+        for h in(1,3):add(m3,t0+h*b,snare(1.3,200,11),.32)
+        for h in range(4):add(m3,t0+h*b,nz(.35,5000,13500,9),.09,-.35)
+        if q%4==0:add(m3,t0,crash(2.8),.20,.3)
+        if q%4==3 and not br:
+            for i,p in enumerate((150,150,118,118,92,92)):t=np.arange(int(.3*SR))/SR;add(m3,t0+(2.5+i*.25)*b,np.tanh(np.sin(2*np.pi*(p*t+50*(1-np.exp(-t*30))/30))*np.exp(-t*11)*2),.24,-.5+.2*i)
+        if ch or br:
+            for h,m,l,bd in M[q%8]:
+                add(ld,t0+h*b,solo(m,l,bd),.115,.08)
+                if ph in(3,7):add(ld,t0+h*b,solo(m-(5 if q%8==7 else 12),l,bd),.06,-.3)
+        if q%18==0:add(dr,t0,boom(),.2)
+    return reverb(delay(cl,.75*b,.35,.25),2.2,.45)+reverb(st,2.4,.6)+bs*T.duck+reverb(dr,1,.18),reverb(gt,.5,.07)+reverb(delay(ld,.75*b,.4,.3),1.8,.4)+reverb(m3,.9,.16)
+
 def fin(x,peak):
     F=np.fft.rfft(filt(x,30,16500));w=np.fft.rfftfreq(N,1/SR);F*=10**((-4.5/(1+(w/105)**3)+5/(1+(1500/np.maximum(w,1))**1.6))/20);x=np.fft.irfft(F,N);x=np.tanh(x/np.percentile(abs(x),99.5)*.9);return x/abs(x).max()*peak
-TR=dict(midnight=midnight,liquid=liquid,margin=margin,blackvault=blackvault)
+TR=dict(midnight=midnight,liquid=liquid,margin=margin,blackvault=blackvault,redcandle=redcandle,darkpool=darkpool,squeeze=squeeze,flashcrash=flashcrash,bullrun=bullrun)
+# keeps the newer, denser tracks as loud as the first ones
+TRIM={('redcandle','menu'):.93,('redcandle','match'):.9,('darkpool','match'):.92,('squeeze','menu'):.86,('squeeze','match'):.9,('flashcrash','menu'):.9,('flashcrash','match'):.79,('bullrun','menu'):.9,('bullrun','match'):.77}
 if __name__=='__main__':
     name=sys.argv[1];out=sys.argv[2] if len(sys.argv)>2 else 'music';H=SR//2
     for lay,x in zip(('menu','match'),TR[name]()):
-        x=fin(x,.8 if lay=='menu' else .7);y=np.concatenate([x[:,-H:],x,x[:,:H]],1);p=(np.clip(y.T,-1,1)*32767).astype('<i2').tobytes();fn=f'{out}/{name}-{lay}.mp3'
+        x=fin(x,(.8 if lay=='menu' else .7)*TRIM.get((name,lay),1));y=np.concatenate([x[:,-H:],x,x[:,:H]],1);p=(np.clip(y.T,-1,1)*32767).astype('<i2').tobytes();fn=f'{out}/{name}-{lay}.mp3'
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','96k',fn],input=p,check=True)
         F=np.abs(np.fft.rfft(x[0]))**2;w=np.fft.rfftfreq(N,1/SR);B=[F[(w>=a)&(w<z)].sum()/F.sum() for a,z in((0,60),(60,150),(150,500),(500,2000),(2000,16000))]
         print(name,lay,'rms',round(float(np.sqrt((x**2).mean())),3),'bands',[round(float(q),3) for q in B],'per 8 parts',[round(float(np.sqrt((q**2).mean())),2) for q in np.array_split(x[0],8)],os.path.getsize(fn))
