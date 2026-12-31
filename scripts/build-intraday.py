@@ -1,6 +1,7 @@
 """Builds every chart in /intraday from Hydromancer Reservoir's free 1-minute candles (CC BY 4.0, https://hydromancer.xyz/docs/reservoir).
 Stocks, indexes and metals keep New York trading hours only, 9:30 to 4:00 (1:00 on early-close days). Crypto keeps the full day.
 Needs duckdb. Run from the repository root: python3 scripts/build-intraday.py [folder that keeps the ~2 GB of downloads]
+intraday/m1 holds the same sessions as 1-minute candles, one file per market and month, for the smaller timeframes inside a game.
 Changed from the source: candles are combined into 5 minutes and 1 hour, a minute with no trade repeats the last price with no volume,
 sessions with thin trading or a stray print are left out, prices are rounded, volume is in thousands of dollars."""
 import concurrent.futures as cf,datetime as D,glob,json,os,shutil,sys,time,urllib.request as U
@@ -45,10 +46,16 @@ def write(name,R,step,dec,ny):
     if ny:d['r']=1
     json.dump(d,open(f'{OUT}/{name}.json','w'),separators=(',',':'));return [name,R[0][0],R[-1][0],len(R)]
 
+def months(s,R,dec,ny,V):
+    """R: [(New York or UTC date, 1-minute row)], split into one file a month"""
+    by={}
+    for d,r in R:by.setdefault(d[:7],[]).append(r)
+    V[s]=[[m,*write(f'm1/{s}-{m}',L,60,dec,ny)[1:]] for m,L in sorted(by.items())]
+
 def main():
     os.makedirs(SRC,exist_ok=True)
     with cf.ThreadPoolExecutor(4) as x:list(x.map(fetch,[(A+D.timedelta(i)).isoformat() for i in range((B-A).days+1)]))
-    shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);db=duckdb.connect();db.execute("set TimeZone='UTC'");I=[]
+    shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT+'/m1');V={};db=duckdb.connect();db.execute("set TimeZone='UTC'");I=[]
     names=[m for m,_ in NY.values()]+list(CRYPTO)
     db.execute(f"""create table v as select coin,epoch(minute)::bigint t,strftime(minute at time zone 'America/New_York','%Y-%m-%d') d,
       date_part('hour',minute at time zone 'America/New_York')*60+date_part('minute',minute at time zone 'America/New_York') m,open::double o,high::double h,low::double l,close::double c,(volume*close)::double usd
@@ -79,12 +86,13 @@ def main():
             if s in MIN1.get(p,()):
                 if cov>=.96:I.append(write(f'{s}-1m-{p}',R,60,dec,1))
                 else:print('no 1m',s,p,round(cov,3))
-        R=[r for x in good.values() for r in x[1]];I.append(write(f'{s}-1h-2025',group(R,60,an),3600,dec,1));print(s,len(good),'sessions of',len(days))
+        R=[r for x in good.values() for r in x[1]];I.append(write(f'{s}-1h-2025',group(R,60,an),3600,dec,1));months(s,[(d,r) for d,x in good.items() for r in x[1]],dec,1,V);print(s,len(good),'sessions of',len(days))
     for s,dec in CRYPTO.items():
         R=db.execute("select t,o,h,l,c,usd from v where coin=? order by t",[s]).fetchall();zero=lambda t:0
-        I.append(write(f'{s}-1h-2025',group(R,60,zero),3600,dec,0));mon=lambda y,m,n=0:int(D.datetime(y,m,1,tzinfo=D.timezone.utc).timestamp())+n*86400
+        I.append(write(f'{s}-1h-2025',group(R,60,zero),3600,dec,0));months(s,[(D.datetime.fromtimestamp(r[0],D.timezone.utc).strftime('%Y-%m'),r) for r in R],dec,0,V);mon=lambda y,m,n=0:int(D.datetime(y,m,1,tzinfo=D.timezone.utc).timestamp())+n*86400
         for y,m in((2025,12),(2026,3),(2026,7),(2026,10)):
             lo,hi=mon(y,m),mon(y+m//12,m%12+1);I.append(write(f'{s}-5m-{y}-{m:02}',group([r for r in R if lo<=r[0]<hi],5,zero),300,dec,0))
         lo=mon(2026,10);I.append(write(f'{s}-1m-2026-10',[r for r in R if lo<=r[0]<lo+20*86400],60,dec,0))
+    json.dump(V,open(f'{OUT}/m1/index.json','w'),separators=(',',':'))
     json.dump(I,open(f'{OUT}/index.json','w'),separators=(',',':'));print(len(I),'charts')
 main()

@@ -169,7 +169,7 @@ ${Object.keys(years).sort().map(y => `<section><h2>${y}</h2><div class="grid">${
   ogJobs.push({ file: 'og/moments.jpg', kicker: `${CH.length} famous market moments`, title: 'Could you have called it?', sub: 'GameStop · COVID · Nvidia · FTX', ch: feat });
 }
 
-const MODES = [['classic', 'Classic', '10 real charts. Points for right calls, bonus for speed.'], ['strikes', '3 Strikes', 'Keep calling until you miss three.'], ['trial', 'Time Trial', '60 seconds. Every right call counts.'], ['flash', 'Flash', 'Each chart shows for one second. Call it from memory.'], ['h2h', 'Head to Head', 'You and a rival on the same 10 charts.'], ['royale', 'Battle Royale', '100 traders, 3 hearts each, last one standing wins.'], ['trivia', 'Trivia', '10 questions on markets and trading.']];
+const MODES = [['classic', 'Classic', '10 real charts. Points for right calls, bonus for speed.'], ['flash', 'Flash', 'Each chart shows for one second. Call it from memory.'], ['h2h', 'Head to Head', 'You and a rival on the same 10 charts.'], ['race', 'Profit Race', 'Six traders, $10,000 each. First to $20,000 wins.'], ['royale', 'Battle Royale', '100 traders, 3 hearts each, last one standing wins.'], ['trivia', 'Trivia', '10 questions on markets and trading.']];
 // landing pages
 for (const L of LANDINGS) {
   const ch = CH.find(x => x.slug === L.chart) || CH[0];
@@ -232,7 +232,7 @@ ${UPDATES.map(([d, h, t]) => `<section class="upd"><p class="meta">${fdate(d)}</
 <section><h2>Why we built it</h2><p>Most people learn to read charts by staring at them after the fact, when the answer is already obvious. Long or Short flips that around. You only ever see what a trader would have seen in the moment, you commit to a call, and you get the answer right away. A few hundred charts in, you start to notice which setups tend to keep going and which ones tend to reverse. It is practice with instant feedback, packaged as a game you can play in a few minutes.</p></section>
 <section><h2>The charts are real</h2><p>Every chart in the game uses real daily or weekly price history from 2010 to 2025: large US companies like Apple, Microsoft, Nvidia and Tesla, major indexes, crypto, forex pairs and well known meme stocks. Nothing is generated or smoothed. The game also has ${n} <a href="/moments">famous market moments</a>, such as the COVID crash, the GameStop squeeze and the FTX collapse, so you can test yourself on the charts that made headlines.</p></section>
 <section><h2>Ways to play</h2><ul>
-<li><b>Solo:</b> Classic (10 charts, scored on accuracy and speed), 3 Strikes, Time Trial, Flash (each chart shows for one second) and a Daily Challenge that is the same for everyone.</li>
+<li><b>Solo:</b> Classic (10 charts, scored on accuracy and speed), Flash (each chart shows for one second) and a Daily Challenge that is the same for everyone.</li>
 <li><b>Head to head:</b> duel another player on the same charts, with a chess style rating that matches you against players near your level.</li>
 <li><b>Battle Royale:</b> up to 100 players, three hearts each, last one standing wins.</li>
 <li><b>Trivia:</b> market history and trading questions, solo or with friends.</li>

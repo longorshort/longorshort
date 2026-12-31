@@ -16,16 +16,25 @@ function rng(a){a>>>=0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function decode(d){const k=10**d.d,b=[],a=d.a;let t=d.t,p=d.p,g=0;for(let i=0;i*5<a.length;i++){if(d.g[g]&&d.g[g][0]===i)t+=d.g[g++][1]*d.s;const q=i*5,o=p+a[q],c=o+a[q+3];b.push({t,o:o/k,h:(Math.max(o,c)+a[q+1])/k,l:(Math.min(o,c)-a[q+2])/k,c:c/k,v:a[q+4],...(d.r?{r:1}:{})});t+=d.s;p=c}return RC.ny(b)}
 /* every chart starts at a 9:30 New York open. index rows are [name,t0,t1,count]; load(name) returns the file. Dead stretches are dealt again. */
-/* candle sizes: every whole minute from 1 to 45, then 1 to 4 hours. Each is built from the closest stored size below it. */
-const okTf=t=>Number.isInteger(t)&&(t>=1&&t<=45||t===60||t===120||t===180||t===240);
+/* the candle sizes on every picker. Compete's Custom also takes any whole minute from 1 to 45 and 2 or 3 hours.
+   Each is built from the closest stored size below it. Daily comes from data.json, dealt by dealDay. */
+const SIZES=[[1,'1 min'],[3,'3 min'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[240,'4 hour'],[1440,'Daily']];
+const okTf=t=>Number.isInteger(t)&&(t>=1&&t<=45||t===60||t===120||t===180||t===240||t===1440);
+/* candles a file gives at m minutes. New York days are 390 minutes, so their last candle can be short. */
+const fits=(x,sm,m)=>MKT[x[0].split('-')[0]][1]==='crypto'?x[3]*sm/m:x[3]/Math.ceil(390/sm)*Math.ceil(390/m);
 const src=t=>t>=60?['1h',60]:t%5?['1m',1]:['5m',5];
 function merge(B,k,tf){if(k===1)return B;const o=[],q=tf*60;let c=null,id=null;for(const b of B){const n=b.r?RC.sess(b,tf):Math.floor(b.t/q);if(n!==id){if(c)o.push(c);id=n;c={t:b.r?b.t:n*q,r:b.r,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v}}if(c)o.push(c);return o}
 /* cache key for a chart file: changes when the file is rebuilt, so a browser never mixes old and new charts */
 const ver=(ix,n)=>{const x=(ix||[]).find(y=>y[0]===n);return x?`?v=${x[2]}-${x[3]}`:''};
 async function deal(seed,bars,index,load,tf=5){
-  const past=tf<20?RULES.past:300,[sz,m]=src(tf),k=tf/m,r=rng(seed),L=index.filter(x=>x[0].includes('-'+sz+'-')&&x[3]>(past+bars+4)*k),flat=.022*Math.min(3,Math.sqrt(tf/5));
+  const past=tf<20?RULES.past:tf>=180?120:300,[sz,m]=src(tf),k=tf/m,r=rng(seed),L=index.filter(x=>x[0].includes('-'+sz+'-')&&(tf<60?x[3]/k:fits(x,m,tf)-20)>past+bars+4),flat=.022*Math.min(3,Math.sqrt(tf/5));
   for(let z=0;;z++){const [name,,,n0]=pick(L,r),f=await load(name),A=merge(decode(f),k,tf),n=k===1?n0:A.length,O=RC.opens(RC.ny(A),tf).filter(i=>i>=past&&i<n-bars),x=r(),at=O.length?O[Math.floor(x*O.length)]:past+Math.floor(x*(n-past-bars-1)),B=A.slice(at-past,at+bars),P=B.slice(past),hi=Math.max(...P.map(b=>b.h)),lo=Math.min(...P.map(b=>b.l));
-    const s=name.split('-')[0];if((hi/lo-1)<flat*(MKT[s][1]==='index'?.3:MKT[s][1]==='crypto'?1:.7)&&z<12)continue;return {bars:B,at:past,dec:f.d,sym:tick(s),name:MKT[s][0],kind:MKT[s][1]}}}
+    const s=name.split('-')[0];if((hi/lo-1)<flat*(MKT[s][1]==='index'?.3:MKT[s][1]==='crypto'?1:.7)&&z<12)continue;return {bars:B,at:past,dec:f.d,key:s,sym:tick(s),name:MKT[s][0],kind:MKT[s][1]}}}
+/* a daily chart from data.json, 2010 on. Currencies are left out: most only have closing prices. */
+function dealDay(seed,bars,D){
+  const past=320,r=rng(seed),L=D.filter(e=>e.k!=='fx'&&e.s!=='VIX'&&e.dy.length>past+bars+20);
+  for(let z=0;;z++){const e=L[Math.floor(r()*L.length)],at=past+Math.floor(r()*(e.dy.length-bars-past)),w=e.dy.slice(at-past,at+bars);if(z<400&&w.some((d,j)=>j&&d.b))continue;
+    return {bars:w.map(d=>({t:d.t/1e3,o:d.o,h:d.h,l:d.l,c:d.c,v:d.v>1?d.v:0})),at:past,sym:e.s,name:e.n,kind:e.k,nv:e.nv}}}
 /* the House desks: published rules, no peeking. Each one sees only candles that have closed. */
 const cross=(a,b,i)=>a[i]==null||b[i]==null?0:Math.sign(a[i]-b[i]);
 const DESKS=[
@@ -48,5 +57,5 @@ function replay(bars,at,log){
       else if(op==='c')a.close(p,px,i-1,'Closed',q>0&&q<1?q:1);else if(op==='x')a.cancel(p);else if(op==='e'){const o=f(p);if(o){const pos=a.pos.includes(o),ref=pos?px:fin(s)||o.at;if(!pos&&fin(s)){o.at=s;o.type=(s-px)*o.side<0?'limit':'stop'}o.sl=fin(q)&&(q-ref)*o.side<0?q:0;o.tp=fin(r)&&(r-ref)*o.side>0?r:0}}}
     if(k<log.length&&log[k][0]<i)return {err:'order'};if(i===bars.length||a.bust)break;a.step(bars[i],i)}
   const px=bars[Math.min(i,bars.length-1)].c;if(!a.bust)a.flat(bars[bars.length-1].c,bars.length-1,'Session end',0);const st=a.stats(px);return {eq:a.bal,trades:st.n,wins:st.wins,bust:a.bust}}
-root.LOS_AC={RULES,MKT,pick,tick,CREDIT,okTf,DAY_PRIZES,rng,hash,decode,deal,DESKS,desk,replay,ver};
+root.LOS_AC={RULES,MKT,pick,tick,CREDIT,okTf,SIZES,src,merge,dealDay,DAY_PRIZES,rng,hash,decode,deal,DESKS,desk,replay,ver};
 })(typeof window!=='undefined'?window:globalThis);
