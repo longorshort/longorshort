@@ -59,12 +59,13 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(onS
 
 /* ---------- solo: five charts ---------- */
 function spot(n=1,pts=[]){
+  if(n===1){if(!B.gate('fakeout',()=>spot()))return;B.useFree();if(window.losTrack)losTrack('start','fakeout')}
   const o=deal(newSeed()),dots=`<div class="fod" aria-label="Chart ${n} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<pts.length?pts[i]?'y':'n':i===pts.length?'c':''}"></i>`).join('')}</div>`;
   vote(o,`<h1>Fake Out</h1>${dots}`,(r,bar)=>{pts.push(r.ok);$$('.fod i')[n-1].className=r.ok?'y':'n';
     bar.innerHTML=`<p><b class="${r.ok?'up':'dn'}">${r.ok?'You spotted it.':`Fooled. It was ${LET[r.ri]}.`}</b> <span>${r.ok?'The other three were House fakes.':'You picked a House fake.'}</span></p><div class="btns">${r.ok?'':`<button class="ghost" id="foR">Show ${LET[r.ri]}</button>`}<button class="primary" id="foNx">${n<ROUNDS?'Next chart':'See your score'}</button></div>`;
     if(!r.ok)$('#foR').onclick=()=>r.show(r.ri);$('#foNx').onclick=()=>n<ROUNDS?spot(n+1,pts):score(pts)})}
-function score(pts){const g=pts.filter(Boolean).length;onKey=onSize=null;scrollTo(0,0);
-  box.innerHTML=`<div class="fo foend"><div class="fod big">${pts.map(p=>`<i class="${p?'y':'n'}"></i>`).join('')}</div><h1>${g} of 5 spotted</h1><p class="lead">${g>=4?'You have the eye. Now find out if you can fool someone else.':g>=2?'Guessing blind gets you about 1 in 5. You beat that.':'The House got you. Draw a fake and get someone back.'}</p><div class="btns"><button class="primary mega" id="foD">Draw a fake</button><button class="ghost fob2" id="foA">Five more</button></div></div>`;
+function score(pts){const g=pts.filter(Boolean).length,x=B.fakeDone({k:'spot',right:g});onKey=onSize=null;scrollTo(0,0);
+  box.innerHTML=`<div class="fo foend"><div class="fod big">${pts.map(p=>`<i class="${p?'y':'n'}"></i>`).join('')}</div><h1>${g} of 5 spotted</h1><p class="lead">${g>=4?'You have the eye. Now find out if you can fool someone else.':g>=2?'Guessing blind gets you about 1 in 5. You beat that.':'The House got you. Draw a fake and get someone back.'}</p>${paid(x)}<div class="btns"><button class="primary mega" id="foD">Draw a fake</button><button class="ghost fob2" id="foA">Five more</button></div></div>`;
   $('#foD').onclick=()=>pen();$('#foA').onclick=()=>spot()}
 
 /* ---------- drawing ---------- */
@@ -89,25 +90,41 @@ function pen(seed){scrollTo(0,0);
   $('#foO').onclick=()=>pen();$('#foX').onclick=home;$('#foK').onclick=()=>send(o.seed,line,o.s);onKey=null;onSize=paint;paint()}
 
 /* ---------- the link ---------- */
-const url=(seed,line,s)=>`${location.origin}/#fo-${seed.toString(36)}-${F.pack(line,s)}-${encodeURIComponent(B.P.name&&B.P.name!=='You'?B.P.name:'').replace(/-/g,'%2D')}`;
+const mine=()=>B.P.name&&B.P.name!=='You'?B.P.name:'',tag=()=>encodeURIComponent(mine()).replace(/-/g,'%2D'),lid=(seed,line,s)=>`${seed.toString(36)}-${F.pack(line,s)}`;
+const url=(seed,line,s)=>`${location.origin}/#fo-${lid(seed,line,s)}-${tag()}`;
+/* what this player has drawn, answered and heard back about, so each one pays once */
+const memo=()=>{const f=B.P.fo=B.P.fo||{};for(const k of ['made','seen','back'])f[k]=f[k]||[];return f},mark=(k,v)=>{const l=memo()[k];if(l.includes(v))return false;l.push(v);if(l.length>120)l.shift();B.saveP();return true};
+const paid=x=>x&&(x.earn||x.xp)?`<p class="fop">${x.earn?`<span>${B.COIN}<b class="num">+${B.nf(x.earn)}</b></span>`:''}<span><b class="num">+${x.xp}</b> XP</span></p>`:'';
+async function share(btn,text,u){if(navigator.share){navigator.share({title:'Fake Out',text,url:u}).catch(()=>{});return}
+  try{await navigator.clipboard.writeText(u);btn.textContent='Copied'}catch(e){const i=document.createElement('input');i.readOnly=true;i.value=u;i.className='fol';i.setAttribute('aria-label','Your link');btn.replaceWith(i);i.select()}}
 function send(seed,line,s){
-  const o=deal(seed,line),u=url(seed,line,s),me=o.E.findIndex(e=>e.k==='you'),re=o.E.findIndex(e=>e.k==='real'),v=range(o.hist.slice(-24).concat(...o.E.map(e=>e.c)));onKey=null;scrollTo(0,0);
-  box.innerHTML=`<div class="fo"><div class="foh"><h1>Will they fall for it?</h1><button class="ghost sm" id="foX">Leave</button></div><p class="lead">This is what your friend sees. They get no labels.</p>
+  const o=deal(seed,line),u=url(seed,line,s),me=o.E.findIndex(e=>e.k==='you'),re=o.E.findIndex(e=>e.k==='real'),v=range(o.hist.slice(-24).concat(...o.E.map(e=>e.c)));onKey=null;scrollTo(0,0);mark('made',lid(seed,line,s));
+  box.innerHTML=`<div class="fo"><div class="foh"><h1>Will they fall for it?</h1><button class="ghost sm" id="foX">Leave</button></div><p class="lead">Your friend sees these four without the labels. If they fall for yours and send you the result, you get 150 t-bits.</p>
    <div class="foe row">${o.E.map((e,i)=>`<div class="k-${e.k}"><canvas></canvas><b>${LET[i]}</b><span class="fow">${i===me?'Yours':i===re?'Real':'House fake'}</span></div>`).join('')}</div>
    <div class="fos"><input readonly id="foUrl" value="${esc(u)}" aria-label="Your Fake Out link"><button class="primary mega" id="foSh">${navigator.share?'Send it':'Copy the link'}</button><button class="ghost fob2" id="foTry">See it as they do</button></div></div>`;
   const pt=()=>$$('.foe canvas').forEach((c,i)=>plot(c,{hist:o.hist,tail:24,end:o.E[i].c,...v,small:1,split:.42,dim:1,pt:10,pb:40}));onSize=pt;pt();$('#foX').onclick=home;
-  $('#foUrl').onclick=e=>e.target.select();$('#foSh').onclick=async()=>{const text='One of these four chart endings is real. One is mine. Find the real one.';if(navigator.share){navigator.share({title:'Fake Out',text,url:u}).catch(()=>{});return}
-    try{await navigator.clipboard.writeText(u);$('#foSh').textContent='Copied'}catch(e){$('#foUrl').select()}};
-  $('#foTry').onclick=()=>friend(seed,line,B.P.name&&B.P.name!=='You'?B.P.name:'Your friend')}
-function friend(seed,line,by){
-  const o=deal(seed,line);const nm=esc(by),mid=by==='Your friend'?'your friend':nm;o.by=by==='Your friend'?mid:by;
-  vote(o,`<h1>${nm} drew one of these</h1><p>Find the ending that really happened.</p>`,(r,bar)=>{const f=r.e.k==='you';
-    bar.innerHTML=`<p><b class="${r.ok?'up':'dn'}">${r.ok?`You saw through ${mid}.`:f?`${nm} fooled you.`:'A House fake got you.'}</b> <span>${r.ok?`It was ${LET[r.ri]}.`:`It was ${LET[r.ri]}.`}</span></p><div class="btns">${r.ok?'':`<button class="ghost" id="foR">Show ${LET[r.ri]}</button>`}<button class="primary" id="foBk">Draw one back</button></div>`;
-    if(!r.ok)$('#foR').onclick=()=>r.show(r.ri);$('#foBk').onclick=()=>pen()})}
+  $('#foUrl').onclick=e=>e.target.select();$('#foSh').onclick=()=>share($('#foSh'),'One of these four chart endings is real. One is mine. Find the real one.',u);
+  $('#foTry').onclick=()=>friend(seed,line,mine()||'Your friend',true)}
+function friend(seed,line,by,self){
+  const o=deal(seed,line);const nm=esc(by),mid=by==='Your friend'?'your friend':nm,id=lid(seed,line,o.s);o.by=by==='Your friend'?mid:by;self=self||memo().made.includes(id);
+  vote(o,`<h1>${nm} drew one of these</h1><p>Find the ending that really happened.</p>`,(r,bar)=>{const f=r.e.k==='you',x=!self&&mark('seen',id)&&r.ok?B.fakeDone({k:'link'}):null;
+    bar.innerHTML=`<p><b class="${r.ok?'up':'dn'}">${r.ok?`You saw through ${mid}.`:f?`${nm} fooled you.`:'A House fake got you.'}</b> <span>It was ${LET[r.ri]}.${x&&x.earn?` +${B.nf(x.earn)} t-bits`:''}</span></p><div class="btns">${r.ok?'':`<button class="ghost" id="foR">Show ${LET[r.ri]}</button>`}${self?'':`<button class="ghost" id="foTell">Tell them</button>`}<button class="primary" id="foBk">Draw one back</button></div>`;
+    if(!r.ok)$('#foR').onclick=()=>r.show(r.ri);$('#foBk').onclick=()=>pen();
+    if(!self)$('#foTell').onclick=()=>share($('#foTell'),r.ok?'I saw through your fake.':f?'Your fake got me.':'A House fake got me, not yours.',`${location.origin}/#fr-${id}-${r.sel}-${tag()}`)})}
+/* the friend's answer, opened by whoever drew the fake */
+function heard(seed,line,sel,by){
+  const o=deal(seed,line),e=o.E[sel],f=e.k==='you',id=lid(seed,line,o.s),own=memo().made.includes(id),v=range(o.hist.slice(-24).concat(...o.E.map(e=>e.c))),nm=esc(by);onKey=null;scrollTo(0,0);
+  /* one link can go to several friends: each named friend counts once, up to five a link */
+  const x=own&&f&&memo().back.filter(k=>k.startsWith(id)).length<5&&mark('back',id+by.toLowerCase())?B.fakeDone({k:'fooled'}):null;
+  box.innerHTML=`<div class="fo"><div class="foh"><h1>${f?`${nm} fell for ${own?'your':'the'} fake`:e.k==='real'?`${nm} saw through it`:`${nm} fell for the House`}</h1><button class="ghost sm" id="foX">Leave</button></div><p class="lead">${f?`They were sure ${LET[sel]} really happened.`:e.k==='real'?'They picked the ending that really happened.':`They picked ${LET[sel]}, a House fake.`}</p>${paid(x)}
+   <div class="foe row">${o.E.map((e,i)=>`<div class="k-${e.k}${i===sel?' mine':''}"><canvas></canvas><b>${LET[i]}</b><span class="fow">${e.k==='you'?own?'Yours':'The drawing':e.k==='real'?'Real':'House fake'}${i===sel?', their pick':''}</span></div>`).join('')}</div>
+   <div class="btns fobk"><button class="primary mega" id="foBk">Draw another</button><button class="ghost fob2" id="foP">Spot the real one</button></div></div>`;
+  const pt=()=>$$('.foe canvas').forEach((c,i)=>plot(c,{hist:o.hist,tail:24,end:o.E[i].c,...v,small:1,split:.42,dim:1,pt:10,pb:40}));onSize=pt;pt();$('#foX').onclick=home;$('#foBk').onclick=()=>pen();$('#foP').onclick=()=>spot();
+  if(f&&own&&window.SFX)try{SFX.play('right')}catch(e){}}
 function hash(){
-  const m=/^#fo-([0-9a-z]{1,8})-([0-9a-zA-Y]{20})-?([^-]{0,120})$/.exec(location.hash);if(!m||!B.DATA)return;history.replaceState(null,'',location.pathname+location.search);
-  const seed=parseInt(m[1],36);let by='';try{by=decodeURIComponent(m[3])}catch(e){}by=by.replace(/\s+/g,' ').trim().slice(0,20)||'Your friend';if(!(seed>0&&seed<=4e9+1))return;
-  const o=deal(seed);B.show('fakeout');friend(seed,F.unpack(m[2],o.s),by)}
+  const m=/^#f(o|r)-([0-9a-z]{1,8})-([0-9a-zA-Y]{20})(?:-([0-3])(?=-))?-?([^-]{0,120})$/.exec(location.hash);if(!m||!B.DATA||(m[1]==='r')!==(m[4]!=null))return;history.replaceState(null,'',location.pathname+location.search);
+  const seed=parseInt(m[2],36);let by='';try{by=decodeURIComponent(m[5])}catch(e){}by=by.replace(/\s+/g,' ').trim().slice(0,20)||'Your friend';if(!(seed>0&&seed<=4e9+1))return;
+  const o=deal(seed),line=F.unpack(m[3],o.s);B.show('fakeout');if(m[1]==='r')heard(seed,line,+m[4],by);else friend(seed,line,by)}
 
 /* ---------- front page ---------- */
 function home(){
@@ -117,7 +134,7 @@ function home(){
   const o=deal(20261230),cv=$('#foHero'),all=o.hist.slice(-34).concat(...o.E.map(e=>e.c)),v=range(all),col=['#B98CFF','#FFC45C','#4CD7F0','#CBFF4D'];
   const frame=k=>{const g=plot(cv,{hist:o.hist,tail:34,...v,split:.5,small:1});if(!g)return;const x=cv.getContext('2d');o.E.forEach((e,j)=>{x.strokeStyle=col[j];x.lineWidth=4;x.lineJoin=x.lineCap='round';x.beginPath();x.moveTo(g.sp,g.ey);const m=k*H;for(let i=0;i<m;i++){const f=Math.min(1,m-i),p=i?e.c[i-1].c:o.hist[N-1].c,y=p+(e.c[i].c-p)*f;x.lineTo(g.sp+(i-.5+f)*g.w1,g.Y(y))}x.stroke()})};
   onSize=()=>frame(1);if(still){frame(1);return}const t0=performance.now(),f=t=>{if(id!==run||!cv.isConnected||!cv.offsetParent)return;const k=Math.min(1,(t-t0)/1500);frame(1-(1-k)**2);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-window.LOS_FO={home,hash,deal,_:F};
+window.LOS_FO={home,hash,deal,_:F,busy:()=>!!box.offsetParent&&!!$('.foc,.fos')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-fo]'))B.go('fakeout')});
 addEventListener('hashchange',hash);
 })();
