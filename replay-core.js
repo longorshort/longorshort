@@ -89,6 +89,21 @@ function baseTf(b){if(b.length<3)return 1440;const d=[];for(let i=1;i<b.length&&
 function group(bars,n,m,base){const out=[];if(m<=base){for(let i=0;i<n;i++){const b=bars[i];out.push({t:b.t,n:b.n,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i})}return out}
   let k=null,c=null;for(let i=0;i<n;i++){const b=bars[i],q=b.r&&m<1440?sess(b,m):bucket(m>60?wall(b):b.t,m);if(q!==k){k=q;c={t:b.t,n:b.n,r:b.r,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i};out.push(c)}else{if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.c=b.c;c.v+=b.v;c.i=i}}return out}
 
+/* Candles of m minutes for a chart that plays in base-minute steps, m smaller or larger than base. Only what has printed by now
+   is used. o.h1 and o.m1 are stored 1-hour and 1-minute candles of the same market. They fill in the history before bars[0], and
+   one of them also draws every size the played candles can't make. o.from is the oldest second to use from them. i is the played candle
+   each one ends in, below zero for history. Returns null when what m needs isn't there yet. */
+const upTo=(b,t)=>{let a=0,z=b.length;while(a<z){const m=a+z>>1;if(b[m].t<t)a=m+1;else z=m}return a};
+const fine=(m,base)=>m<base||m<10080&&m%base>0,useH1=(m,base)=>m>=60&&base%60===0;
+function view(bars,n,m,base,o={}){
+  if(m===base||!n)return group(bars,n,m,base);
+  const F=fine(m,base),t0=bars[0].t,now=bars[n-1].t+base*60,lo=o.from??-Infinity,H=m>=60?o.h1:o.m1,s=m>=60?60:1,M=useH1(m,base)?o.h1:o.m1,A=[],put=(b,i)=>A.push({t:b.t,n:b.n,r:b.r,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,i});
+  if(F&&!M)return null;
+  if(H){let e=upTo(H,t0);while(e&&H[e-1].t+s*60>t0)e--;for(let j=upTo(H,lo);j<e;j++)put(H[j],Math.floor((j-e)*s/base))}
+  if(F){const e=upTo(M,now);let k=0;for(let j=Math.max(upTo(M,t0),upTo(M,lo));j<e;j++){while(k+1<n&&bars[k+1].t<=M[j].t)k++;put(M[j],k)}}
+  else for(let i=0;i<n;i++)put(bars[i],i);
+  const C=group(A,A.length,m,m===1?1:0);for(const c of C)c.i=A[c.i].i;return C}
+
 /* ---------- indicators: each takes candles and returns arrays the same length, null until ready ---------- */
 const nul=n=>new Array(n).fill(null);
 function sma(x,n){const o=nul(x.length);let s=0,k=0;for(let i=0;i<x.length;i++){if(x[i]==null)continue;s+=x[i];k++;if(k>n){s-=x[i-n];k=n}if(k===n)o[i]=s/n}return o}
@@ -175,6 +190,6 @@ function recognize(bars,plots){const N=bars.length,from=Math.floor(N*.7),x=bars.
       const amp=Math.max(1e-12,(p.hi-p.lo)||1);for(const [f,s] of [[12,26],[5,35],[8,21],[3,10],[8,17]])if(sc(v,()=>IND.macd.calc(bars,[f,s,9])[0])<amp*.02){out.push({k:'macd',p:[f,s,9],name:p.name});return}
       for(let n=5;n<=21;n++)if(sc(v,()=>atr(bars,n))<amp*.02){out.push({k:'atr',p:[n],c:p.col,name:p.name});return}}});
   const seen=new Set();return out.filter(d=>{const k=d.k+d.p;if(seen.has(k))return false;seen.add(k);return true})}
-const api={sess,ny,nyOff,mktDay,opens,OPEN,CLOSE,recognize,Account,IND,TF,tfName,baseTf,group,bucket,parseChart,pointValue,sma,ema,atr,rsi};
+const api={sess,ny,nyOff,mktDay,opens,OPEN,CLOSE,recognize,Account,IND,TF,tfName,baseTf,group,bucket,view,fine,useH1,parseChart,pointValue,sma,ema,atr,rsi};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LOS_RC=api;
 })(typeof window!=='undefined'?window:globalThis);
