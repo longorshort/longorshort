@@ -247,6 +247,25 @@ def everything(m,t):
     for a,c,rx,ry,R in((.4,UP,1.25,.35,1.05),(2.6,DN,1.25,.35,1.05),(5.3,VIO,1.25,-.45,1.12),(3.5,'#ffd24a',1.25,-.45,1.12)):
         from mathutils import Euler;p=Euler((rx,ry,0)).to_matrix()@Vector((R*cos(a),R*sin(a),0));diamond(p.x,p.y,p.z+1.22+.04,.13,gem(c,.5))
     cyl(0,0,.18,.08,.42,m)
+def spotter(m,t):
+    a=.62;cx,cz=-.12,1.34;tor(cx,0,cz,.74,.085,m);cyl(cx,0,cz,.69,.07,mat('lens2',color='#f2fbff',trans=1,rough=0,ior=1.12),.02,96,(pi/2,0,0));tor(cx,-.02,cz,.655,.018,glow(VIO,3.5))
+    candle(cx,1.10,1.60,.24,.93,1.82,glow(UP,1.8),m,-.02)
+    d=(sin(a+.2),-cos(a+.2))
+    def bar(r0,r1,w,mm):
+        L=r1-r0;x=cx+d[0]*(r0+r1)/2;z=cz+d[1]*(r0+r1)/2;cyl(x,0,z,w,L,mm,.03,48,(0,math.atan2(d[0],d[1]),0))
+    bar(.78,.98,.075,gun());bar(.94,1.58,.125,m);bar(1.05,1.12,.14,glow(VIO,3));bar(1.40,1.47,.14,glow(VIO,3))
+    cyl(-.12,0,.26,.07,.66,gun())
+def forger(m,t):
+    # a fountain pen writing a fake ending
+    r=.50;o=(.0,.34)
+    def P(l):return [(o[0]+p*cos(r)+q*sin(r),o[1]-p*sin(r)+q*cos(r)) for p,q in l]
+    ext([P(smooth([(0,0),(.10,.26),(.25,.56),(.21,.80)],6)+smooth([(-.21,.80),(-.25,.56),(-.10,.26)],6)[:]) ][::1],.13,m,.03);ext([P([(-.012,.05),(-.012,.50),(.012,.50),(.012,.05)])],.17,dark(),.003)
+    q=P([(0,.52)])[0];cyl(q[0],0,q[1],.05,.18,dark(),.005,32,(pi/2,0,0))
+    def seg(a,b,w,mm,w2=None):
+        A=P([(0,a)])[0];B=P([(0,b)])[0];cyl((A[0]+B[0])/2,0,(A[1]+B[1])/2,w,b-a,mm,.02,64,(0,r,0),w2)
+    seg(.76,.92,.24,gun(),.27);seg(.90,.97,.285,glow(VIO,3));seg(.96,1.62,.28,dark(),.29);seg(1.60,1.68,.31,m);seg(1.68,2.08,.29,m,.22);seg(1.12,1.20,.30,m);seg(1.36,1.40,.30,m)
+    tube(smooth([(0,-.02,.32),(-.22,-.02,.22),(-.42,-.02,.62),(-.62,-.02,.42),(-.84,-.02,1.02),(-1.02,-.02,.86)],6),.042,glow(VIO,4))
+    for x,a,b,c in((-.96,1.12,1.44,UP),(-.62,1.30,1.72,UP)):candle(x,a,b,.17,a-.12,b+.14,glass(c,.6),m,.10)
 def coins(n):
     def f(m,t):
         for i in range(n):
@@ -270,7 +289,7 @@ def medal(tn,g):
         ext([star(.40)],.30,mm,.05,at=(0,1.12),y=-.08);diamond(0,-.30,1.13,.13,gem(g,.5))
     return f
 EX={'cup':(grand,'G'),'m1':(grand,'G'),'m2':(medal('S','#8fe7ff'),'S'),'m3':(medal('B','#ffb27a'),'B')}
-ALL={'first':(first,'B'),'rookie':(rookie,'B'),'quiz':(quiz,'B'),'half':(half,'B'),'rival':(rival,'B'),'shop1':(shop1,'B'),'chest1':(chest1,'B'),'race1':(race1,'S'),'sharp':(sharp,'S'),'roll':(roll,'S'),'speed':(speed,'S'),'top10':(top10,'S'),'brain':(brain,'S'),'clock':(clock,'S'),'iron':(iron,'S'),'host':(host,'S'),'century':(century,'S'),'srank':(srank,'G'),'hot':(hot,'G'),'podium':(podium,'G'),'perfect':(perfect,'G'),'marathon':(marathon,'G'),'roller':(roller,'G'),'collector':(collector,'G'),'drip':(drip,'G'),'champ':(champ,'P'),'golden':(golden,'P'),'legend':(legend,'P'),'all':(everything,'P')}
+ALL={'spotter':(spotter,'S'),'forger':(forger,'G'),'first':(first,'B'),'rookie':(rookie,'B'),'quiz':(quiz,'B'),'half':(half,'B'),'rival':(rival,'B'),'shop1':(shop1,'B'),'chest1':(chest1,'B'),'race1':(race1,'S'),'sharp':(sharp,'S'),'roll':(roll,'S'),'speed':(speed,'S'),'top10':(top10,'S'),'brain':(brain,'S'),'clock':(clock,'S'),'iron':(iron,'S'),'host':(host,'S'),'century':(century,'S'),'srank':(srank,'G'),'hot':(hot,'G'),'podium':(podium,'G'),'perfect':(perfect,'G'),'marathon':(marathon,'G'),'roller':(roller,'G'),'collector':(collector,'G'),'drip':(drip,'G'),'champ':(champ,'P'),'golden':(golden,'P'),'legend':(legend,'P'),'all':(everything,'P')}
 for k in IDS or ALL:
     bare=k[:2]=='q-' or k in('m1','m2','m3') or k[0]=='c' and k[1:].isdigit();f,t=EX[k] if k in EX else (coins(int(k[1:])),'G') if bare and k[0]=='c' else ALL[k[2:] if bare else k];reset();bare or plinth(t);keep=set(bpy.data.objects);f(metal(t),t)
     e=bpy.data.objects.new('turn',None);bpy.context.collection.objects.link(e);e.rotation_euler=(0,0,-.30)

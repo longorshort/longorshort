@@ -252,7 +252,8 @@ ${k.table(['Record', 'Low', 'Fall', 'Back to the record'], [['Dec 16, 2017', 'De
 
 // What changed on the site, newest first. Add a line whenever something players can see goes live.
 export const UPDATES = [
-  ['2026-12-30', 'A shorter list of games', '3 Strikes, Time Trial, Survival Duel, Flash Duel and Trivia Party have been retired, which leaves the six strongest quick games. Your stats and trophies from them are kept, and three trophies have new goals.'],
+  ['2026-12-30', 'Fake Out', 'Four endings to the same real chart, and only one of them happened. Try to spot it on five charts, or draw your own fake ending and send it to a friend. If they fall for it, you get paid. <a href="/#play?m=fakeout">Play Fake Out</a>.'],
+  ['2026-12-30', 'A shorter list of games', '3 Strikes, Time Trial, Survival Duel, Flash Duel and Trivia Party have been retired, which leaves six of the classics. Your stats and trophies from them are kept, and three trophies have new goals.'],
   ['2026-12-30', 'Unlimited free games', 'The limit of three free games a day is gone. Every mode is free to play as many times as you like.'],
   ['2026-12-30', 'Two new Learn pages', 'A guide to <a href="/learn/how-to-practice-trading-without-money">practicing trading without money</a>, and a study of <a href="/learn/how-long-do-stock-market-crashes-last">how long stock market crashes take to recover</a>, with every fall of 10% or more since 2015.'],
   ['2026-12-29', 'A new look, Compete and Replay', 'The whole site has been rebuilt with a new design, new avatars and packs in place of chests. Two new ways to play lead it. In Compete you trade the same chart at the same time as other people, in a duel, an eight-seat knockout or a private table. In Replay you trade through real price history at your own pace, and you can bring in your own charts.'],
