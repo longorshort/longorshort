@@ -50,7 +50,7 @@ function vote(o,top,done){scrollTo(0,0);
   const lock=()=>{if(locked)return;locked=true;const e=o.E[sel],ok=e.k==='real',ri=o.E.findIndex(x=>x.k==='real');
     $$('.foe button').forEach((b,i)=>{const k=o.E[i].k;b.classList.add('k-'+k);if(i===sel)b.classList.add('mine');b.querySelector('.fow').textContent=k==='real'?'Real':k==='you'?`Drawn by ${o.by||'you'}`:'House fake'});
     const L=o.hist[N-1].c,c=o.real[H-1].c;$('#foN').innerHTML=`<b>${esc(o.T.n)} <i>${pct(L,c)}</i></b><span>${esc(o.T.s)}, ${fd(o.hist[0].t)} to ${fd(o.real[H-1].t)}</span>`;$('#foN').classList.add(c>=L?'up':'dn');paint();
-    if(window.SFX)try{SFX.play(ok?'right':'wrong')}catch(e){}
+    if(window.SFX)try{SFX.play(ok?'correct':'wrong')}catch(e){}
     done({ok,e,ri,sel,show:pick},$('#foB'))};
   $('#foGo').onclick=lock;paint();play()}
 let onKey=null,onSize=null;
@@ -120,7 +120,7 @@ function heard(seed,line,sel,by){
    <div class="foe row">${o.E.map((e,i)=>`<div class="k-${e.k}${i===sel?' mine':''}"><canvas></canvas><b>${LET[i]}</b><span class="fow">${e.k==='you'?own?'Yours':'The drawing':e.k==='real'?'Real':'House fake'}${i===sel?', their pick':''}</span></div>`).join('')}</div>
    <div class="btns fobk"><button class="primary mega" id="foBk">Draw another</button><button class="ghost fob2" id="foP">Spot the real one</button></div></div>`;
   const pt=()=>$$('.foe canvas').forEach((c,i)=>plot(c,{hist:o.hist,tail:24,end:o.E[i].c,...v,small:1,split:.42,dim:1,pt:10,pb:40}));onSize=pt;pt();$('#foX').onclick=home;$('#foBk').onclick=()=>pen();$('#foP').onclick=()=>spot();
-  if(f&&own&&window.SFX)try{SFX.play('right')}catch(e){}}
+  if(f&&own&&window.SFX)try{SFX.play('correct')}catch(e){}}
 function hash(){
   const m=/^#f(o|r)-([0-9a-z]{1,8})-([0-9a-zA-Y]{20})(?:-([0-3])(?=-))?-?([^-]{0,120})$/.exec(location.hash);if(!m||!B.DATA||(m[1]==='r')!==(m[4]!=null))return;history.replaceState(null,'',location.pathname+location.search);
   const seed=parseInt(m[2],36);let by='';try{by=decodeURIComponent(m[5])}catch(e){}by=by.replace(/\s+/g,' ').trim().slice(0,20)||'Your friend';if(!(seed>0&&seed<=4e9+1))return;

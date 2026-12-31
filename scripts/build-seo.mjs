@@ -169,7 +169,7 @@ ${Object.keys(years).sort().map(y => `<section><h2>${y}</h2><div class="grid">${
   ogJobs.push({ file: 'og/moments.jpg', kicker: `${CH.length} famous market moments`, title: 'Could you have called it?', sub: 'GameStop · COVID · Nvidia · FTX', ch: feat });
 }
 
-const MODES = [['fakeout', 'Fake Out', 'Four endings to one chart. Spot the real one, or draw a fake and fool a friend.'], ['classic', 'Classic', '10 real charts. Points for right calls, bonus for speed.'], ['flash', 'Flash', 'Each chart shows for one second. Call it from memory.'], ['h2h', 'Head to Head', 'You and a rival on the same 10 charts.'], ['race', 'Profit Race', 'Six traders, $10,000 each. First to $20,000 wins.'], ['royale', 'Battle Royale', '100 traders, 3 hearts each, last one standing wins.'], ['trivia', 'Trivia', '10 questions on markets and trading.']];
+const MODES = [['fakeout', 'Fake Out', 'Four endings to one chart. Spot the real one, or draw a fake and fool a friend.'], ['hotbag', 'Hot Bag', 'One live trade passed from hand to hand. Do not be holding it when it bursts.'], ['classic', 'Classic', '10 real charts. Points for right calls, bonus for speed.'], ['flash', 'Flash', 'Each chart shows for one second. Call it from memory.'], ['h2h', 'Head to Head', 'You and a rival on the same 10 charts.'], ['race', 'Profit Race', 'Six traders, $10,000 each. First to $20,000 wins.'], ['royale', 'Battle Royale', '100 traders, 3 hearts each, last one standing wins.'], ['trivia', 'Trivia', '10 questions on markets and trading.']];
 // landing pages
 for (const L of LANDINGS) {
   const ch = CH.find(x => x.slug === L.chart) || CH[0];
