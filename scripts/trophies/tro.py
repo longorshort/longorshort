@@ -266,6 +266,13 @@ def forger(m,t):
     seg(.76,.92,.24,gun(),.27);seg(.90,.97,.285,glow(VIO,3));seg(.96,1.62,.28,dark(),.29);seg(1.60,1.68,.31,m);seg(1.68,2.08,.29,m,.22);seg(1.12,1.20,.30,m);seg(1.36,1.40,.30,m)
     tube(smooth([(0,-.02,.32),(-.22,-.02,.22),(-.42,-.02,.62),(-.62,-.02,.42),(-.84,-.02,1.02),(-1.02,-.02,.86)],6),.042,glow(VIO,4))
     for x,a,b,c in((-.96,1.12,1.44,UP),(-.62,1.30,1.72,UP)):candle(x,a,b,.17,a-.12,b+.14,glass(c,.6),m,.10)
+def notit(m,t):
+    # a money bag with its fuse lit
+    b=lathe(smooth([(0,.02),(.60,.03),(.84,.26),(.82,.66),(.58,1.06),(.30,1.32),(.24,1.42),(.30,1.52),(.46,1.72),(.40,1.76),(.18,1.62),(0,1.60)],10),m);tor(0,0,1.42,.26,.055,dark(),(0,0,0));tor(0,0,1.42,.29,.022,glow('#ff7a3d',4),(0,0,0))
+    T=[(-.24,.22),(.24,.22),(.24,.10),(.07,.10),(.07,-.26),(-.07,-.26),(-.07,.10),(-.24,.10)];cyl(0,-.80,.52,.34,.16,dark(),.03,64,(pi/2,0,0));ext([T[::-1]],.08,glow('#ff7a3d',3),.012,y=-.93,at=(0,.52),sc=.8)
+    tube(smooth([(0,0,1.60),(.04,0,1.86),(.22,-.02,2.02),(.42,-.04,1.98)],6),.030,gun());sph(.45,-.05,1.98,.075,glow('#ffe27a',16))
+    for i in range(7):
+        a=i*tau/7;tube([(.45+.12*cos(a),-.05,1.98+.12*sin(a)),(.45+(.30 if i%2 else .22)*cos(a),-.05,1.98+(.30 if i%2 else .22)*sin(a))],.014,glow('#ff9a3d',9))
 def coins(n):
     def f(m,t):
         for i in range(n):
@@ -289,7 +296,7 @@ def medal(tn,g):
         ext([star(.40)],.30,mm,.05,at=(0,1.12),y=-.08);diamond(0,-.30,1.13,.13,gem(g,.5))
     return f
 EX={'cup':(grand,'G'),'m1':(grand,'G'),'m2':(medal('S','#8fe7ff'),'S'),'m3':(medal('B','#ffb27a'),'B')}
-ALL={'spotter':(spotter,'S'),'forger':(forger,'G'),'first':(first,'B'),'rookie':(rookie,'B'),'quiz':(quiz,'B'),'half':(half,'B'),'rival':(rival,'B'),'shop1':(shop1,'B'),'chest1':(chest1,'B'),'race1':(race1,'S'),'sharp':(sharp,'S'),'roll':(roll,'S'),'speed':(speed,'S'),'top10':(top10,'S'),'brain':(brain,'S'),'clock':(clock,'S'),'iron':(iron,'S'),'host':(host,'S'),'century':(century,'S'),'srank':(srank,'G'),'hot':(hot,'G'),'podium':(podium,'G'),'perfect':(perfect,'G'),'marathon':(marathon,'G'),'roller':(roller,'G'),'collector':(collector,'G'),'drip':(drip,'G'),'champ':(champ,'P'),'golden':(golden,'P'),'legend':(legend,'P'),'all':(everything,'P')}
+ALL={'notit':(notit,'S'),'spotter':(spotter,'S'),'forger':(forger,'G'),'first':(first,'B'),'rookie':(rookie,'B'),'quiz':(quiz,'B'),'half':(half,'B'),'rival':(rival,'B'),'shop1':(shop1,'B'),'chest1':(chest1,'B'),'race1':(race1,'S'),'sharp':(sharp,'S'),'roll':(roll,'S'),'speed':(speed,'S'),'top10':(top10,'S'),'brain':(brain,'S'),'clock':(clock,'S'),'iron':(iron,'S'),'host':(host,'S'),'century':(century,'S'),'srank':(srank,'G'),'hot':(hot,'G'),'podium':(podium,'G'),'perfect':(perfect,'G'),'marathon':(marathon,'G'),'roller':(roller,'G'),'collector':(collector,'G'),'drip':(drip,'G'),'champ':(champ,'P'),'golden':(golden,'P'),'legend':(legend,'P'),'all':(everything,'P')}
 for k in IDS or ALL:
     bare=k[:2]=='q-' or k in('m1','m2','m3') or k[0]=='c' and k[1:].isdigit();f,t=EX[k] if k in EX else (coins(int(k[1:])),'G') if bare and k[0]=='c' else ALL[k[2:] if bare else k];reset();bare or plinth(t);keep=set(bpy.data.objects);f(metal(t),t)
     e=bpy.data.objects.new('turn',None);bpy.context.collection.objects.link(e);e.rotation_euler=(0,0,-.30)
