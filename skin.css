@@ -438,3 +438,12 @@ html.calm :is(.hit.duo .qs:last-child,.qs.in,.hit .qslash,.wm b,.mr,.m1,.m2,.mx,
 @media(min-width:1001px){#groups>.g-Solo,#groups>.g-Trivia{display:flex;flex-direction:column}#groups>.g-Solo>.cards,#groups>.g-Trivia>.cards{flex:1}}
 .lmodes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));flex:1 1 420px}.lgrid .tfs{flex-wrap:wrap}
 .dfr{flex:none}.clh .btns{margin:0}.clh>div:nth-child(2){flex:1 1 320px}@media(max-width:620px){.addf{flex-wrap:wrap}.addf input{flex:1 1 160px;width:auto}.dfr{flex:1 0 100%}}
+
+/* usernames and friends */
+.frbt{display:inline-flex}.frok{display:inline-flex;align-items:center;min-height:36px;padding:0 4px;color:var(--up);font-weight:600;font-size:14.5px}
+.frq{margin-top:18px;padding:4px 24px 14px;border:1px solid var(--line);border-radius:var(--R);background:var(--panel)}.frq .fr2:last-child{border:0}
+.frn{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-left:8px;padding:0 6px;border-radius:99px;background:var(--dn);color:#fff;font-style:normal;font-weight:700;font-size:12.5px;line-height:1}
+.unm .sg-me b{overflow-wrap:anywhere}.frinv{text-align:center}.frinv .ring{margin:0 auto 14px}.frinv .btns{justify-content:center}
+.lb td.pl .frbt{margin-left:auto}.seats .frbt{margin-top:4px}.seats .frbt button{padding-inline:12px;white-space:nowrap}
+.ovb.frinv{padding:32px 26px}
+@media(max-width:760px){.tabs button .frn{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:18px;height:18px;padding:0 5px;font-size:11px}.seats .frbt button{padding:0 8px;min-height:36px;font-size:12px}.seats .frok{font-size:12.5px}}
