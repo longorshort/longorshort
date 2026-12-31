@@ -294,11 +294,9 @@ function saveBest(k,val,label,lowerBetter){const b=best[k];if(!b||(lowerBetter?v
 /* ---------- mode picker ---------- */
 const playCard=k=>{const m=MODES[k];return `<button class="card${k==='royale'||k==='race'?' lg':''}" data-mode="${k}" style="${mc(k)}">${artBox(k)}<span class="cb"><h3>${m.name}${m.isNew?'<span class="newtag">New</span>':''}</h3><p>${m.desc}</p><span class="tagline">${PAY[k]}</span>${RT_OF[k]?`<span class="best">${RT_NAME[RT_OF[k]]} ${rt(RT_OF[k])} ${badge(rt(RT_OF[k]))}</span>`:''}${best[k]?`<span class="best">Your best: ${esc(best[k].label)}</span>`:''}</span></button>`};
 const MORD={Solo:['classic','flash'],Versus:['royale','race','h2h'],Trivia:['trivia']};
-/* Fake Out stays off the live site until it is finished; previews show it */
-const FO_LIVE=!/(^|\.)longorshort\.win$/.test(location.hostname);
 const FOCARD=()=>`<div class="group g-New"><div class="cards"><button class="card" data-fo style="--mc:#B98CFF"><span class="art"><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 104 46 78l26 20 32-40 26 16 24-10"/><path d="m154 64 34-34 30 14 40-28 46 8"/><path opacity=".5" d="m154 64 36 6 34-16 38 14 42-10"/><path opacity=".35" d="m154 64 30 26 38-8 34 24 48-4"/><path opacity=".22" d="m154 64 26 46 34 8 40 20 50-2"/></svg></span><span class="cb"><h3>Fake Out<span class="newtag">New</span></h3><p>Four endings to one chart. One is real. Spot it, or draw a fake good enough to fool a friend.</p></span></button></div></div>`;
 function renderHome(){
-  $('#groups').innerHTML=homeTop()+freeBar()+(FO_LIVE?FOCARD():'')+Object.keys(MORD).map(g=>`<div class="group g-${g}"><h2>${g}</h2><div class="cards">${MORD[g].map(playCard).join('')}</div></div>${g==='Solo'?cupCard():''}`).join('')+adSlot();
+  $('#groups').innerHTML=homeTop()+freeBar()+FOCARD()+Object.keys(MORD).map(g=>`<div class="group g-${g}"><h2>${g}</h2><div class="cards">${MORD[g].map(playCard).join('')}</div></div>${g==='Solo'?cupCard():''}`).join('')+adSlot();
 }
 $('#hC').onclick=()=>go('arena');document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>go('arena'));$('#hDk').onclick=()=>window.LOS_DESK&&window.LOS_DESK.open();$('#hPk').onclick=()=>go('chests');$('#qp').onclick=()=>go('replay');$('#qg').onclick=()=>toMenu();$('#qi').onclick=()=>{window.LOS_RP&&window.LOS_RP.open('own');show('replay')};$('#qh').onclick=()=>$('#how').scrollIntoView({behavior:reduce?'auto':'smooth'});
 document.addEventListener('click',e=>{const b=e.target.closest('#groups [data-mode],#feat [data-mode]');if(b)ready(b.dataset.mode)});
@@ -747,7 +745,7 @@ const TR=[
  ['clock','Beat the Clock','Get 8 right in one Flash game.','Silver',s=>s.flashBest>=8],
  ['iron','Iron Will','Win 5 Head to Heads.','Silver',s=>(s.wins.h2h||0)>=5],
  ['host','Life of the Party','Finish 10 Trivia games.','Silver',s=>(s.games.trivia||0)>=10],
- ...(FO_LIVE?[['spotter','Nobody\'s Fool','Spot all five real endings in one Fake Out.','Silver',s=>s.foBest>=5],['forger','Master Forger','Fool 3 friends with fakes you drew.','Gold',s=>s.foFool>=3]]:[]),
+ ['spotter','Nobody\'s Fool','Spot all five real endings in one Fake Out.','Silver',s=>s.foBest>=5],['forger','Master Forger','Fool 3 friends with fakes you drew.','Gold',s=>s.foFool>=3],
  ['century','Century','Make 100 right calls in total.','Silver',s=>s.right>=100],
  ['srank','S Rank','Score an S grade in Classic.','Gold',s=>s.classicS>=1],
  ['hot','Hot Streak','Get 20 right calls in a row.','Gold',s=>s.bestStreak>=20],
@@ -806,7 +804,7 @@ function renderStats(){
   $('#stBox').innerHTML=`<div class="g-st"><aside><div class="pfc" style="${haloCss(pl.halo)}"><div class="pfa">${ringAv(pl,190)}${tlB(tlNow().l,46)}</div><h1>${nameH(P.name,pl)} ${flagH(pl,22)}</h1><p class="st">${P.title?esc(P.title):'No title yet'}</p>${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}${kd.length?`<div class="tags">${kd.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
   <div class="elo"><b class="num">${nf(vr)}</b>${badge(vr)}<span class="st">${vn?`${nf(vn[0]-vr)} to ${vn[1]}`:'Top rank'}</span></div><div class="btns"><button class="primary" id="pfE">Edit profile</button><button class="ghost" data-tab2="avatar">Avatar</button></div></div>${P.boost?`<p class="boost">2x t-bits for your next ${P.boost} game${P.boost>1?'s':''}</p>`:''}<div class="memb"><span>${subActive()?subLabel():`${subLabel()} · ${freeLine()}`}</span>${noLimit()||subActive()?'':'<button class="primary" id="getsub">Get more games</button>'}<button class="ghost" id="rst">Reset demo</button></div></aside><div class="g-sm">
   <h2>Ratings</h2><div class="ladder">${RANKS.map(x=>`<div class="${x===RANKS.find(y=>y[1]===vk.n)?'now':vr>=x[0]?'hit':''}">${x[1]}<br><span class="num">${nf(x[0])}</span></div>`).join('')}</div><div class="stats">${Object.keys(RT_NAME).filter(c=>c!=='trivia'||P.rtN&&P.rtN.trivia).map(c=>`<div class="stat"><span>${RT_NAME[c]}${prov(c)?' (provisional)':''}</span><b>${rt(c)}</b> ${badge(rt(c))}${spark(P.rtH[c])}<span>${P.rtN[c]||0} rated games</span></div>`).join('')}</div><h2 style="margin:24px 0 10px">Career</h2><div class="stats">${cards.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
-  <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['arena','replay',...(FO_LIVE?['fakeout']:[]),...Object.keys(MODES),...Object.keys(RETIRED).filter(k=>P.s.games[k])].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','royale',...Object.keys(RETIRED).slice(2)].includes(k)||k==='arena'?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="two"><div><h2>By mode</h2><table><thead><tr><th>Mode</th><th class="r">Played</th><th class="r">Wins</th></tr></thead><tbody>${['arena','replay','fakeout',...Object.keys(MODES),...Object.keys(RETIRED).filter(k=>P.s.games[k])].map(k=>`<tr><td>${MN(k)}</td><td class="r num">${s.games[k]||0}</td><td class="r num">${['race','h2h','royale',...Object.keys(RETIRED).slice(2)].includes(k)||k==='arena'?(s.wins[k]||0):'—'}</td></tr>`).join('')}</tbody></table></div>
   <div><h2>Your best and worst stocks</h2>${tk.length?`<table><thead><tr><th>Stock</th><th class="r">Calls</th><th class="r">Hit rate</th></tr></thead><tbody>${[...tk.slice(0,4),...(tk.length>8?tk.slice(-4):tk.slice(4,8))].map(([k,r,n])=>`<tr><td>${esc(k)} <span class="st">${esc(nm(k))}</span></td><td class="r num">${n}</td><td class="r num ${r>=.5?'up':'dn'}">${Math.round(r*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="st">Make 3 or more calls on a stock to see it here.</p>'}</div></div>
   <h2 style="margin-top:28px">Recent games</h2>${P.recent.length?`<table><thead><tr><th>Mode</th><th>Result</th><th class="r">T-bits</th><th class="r">When</th></tr></thead><tbody>${P.recent.map(r=>`<tr><td>${MN(r.k)}</td><td>${esc(r.t)}</td><td class="r num">+${nf(r.e)}</td><td class="r st">${new Date(r.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td></tr>`).join('')}</tbody></table>`:'<p class="st">No games yet. Pick a mode to get started.</p>'}</div></div>`;$('#pfE').onclick=profDlg;
   document.querySelector('[data-tab2]').onclick=()=>go('avatar');if($('#getsub'))$('#getsub').onclick=()=>paywall(null);
@@ -1639,6 +1637,7 @@ function qChal(how){try{window.va&&window.va('event',{name:'challenge_share',dat
 function linkHash(){
   const x=/^#(ch|play)\?(.*)$/.exec(location.hash);if(!x||!DATA)return;const q=new URLSearchParams(x[2]);history.replaceState(null,'',location.pathname+location.search);
   const ref=(q.get('ref')||'').toLowerCase();if(/^[a-z0-9]{3,12}$/.test(ref)&&ref!==P.ref&&!P.invitedBy&&!P.welcome){P.invitedBy=ref;saveP()}
+  if(q.get('m')==='fakeout'){go('fakeout');return}
   if(RETIRED[q.get('m')]){go('play');toast(`<div><b>${RETIRED[q.get('m')]} has been retired</b><span>Pick another game. Your stats and trophies are safe.</span></div>`);return}
   const m=MODES[q.get('m')]&&!MODES[q.get('m')].hide?q.get('m'):null,cat=CATS2[q.get('cat')]?q.get('cat'):null,mo=q.get('mo')&&MOMENTS.some(o=>moSlug(o)===q.get('mo'))?q.get('mo'):null;
   const seed=parseInt(q.get('seed')||'',36),k=m||'classic';
@@ -1682,7 +1681,7 @@ const QP=[
  {id:'meme3',t:'Call 3 meme stock charts right',ev:'meme',g:3,b:600,x:300},{id:'moment2',t:'Call 2 famous moments right',ev:'moment',g:2,b:700,x:350},
  {id:'streak5',t:'Hit a streak of 5 right calls',ev:'streak',g:5,max:1,b:700,x:300},{id:'games3',t:'Play 3 games',ev:'games',g:3,b:400,x:250},
  {id:'race2',t:'Finish 2 Profit Races',ev:'raceDone',g:2,b:700,x:300},
- ...(FO_LIVE?[{id:'fo3',t:'Spot 3 real endings in one Fake Out',ev:'foRun',g:3,max:1,b:700,x:300}]:[])
+ {id:'fo3',t:'Spot 3 real endings in one Fake Out',ev:'foRun',g:3,max:1,b:700,x:300}
 ];
 const QPM=Object.fromEntries(QP.map(q=>[q.id,q]));
 function quests(){const t=dk();if(!P.q||P.q.day!==t){const r=mulberry(hashS('q'+t+refCode())),ids=[],pool=QP.map(q=>q.id);while(ids.length<3){const id=pool.splice(Math.floor(r()*pool.length),1)[0];ids.push(id)}P.q={day:t,l:ids.map(id=>({id,p:0,c:0}))};saveP()}
