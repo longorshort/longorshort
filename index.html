@@ -378,7 +378,7 @@ function start(k,mm){
   if(m.daily){G.dch=dailyCharts();G.day=dk()}
   if(m.cup){const c=G.cup=mm.cup;G.round=c.n;G.score=c.score;G.correct=c.correct;G.calls=c.n;G.times=c.calls.filter(x=>x[0]).map(x=>x[1])}
   if(SEEDED[k]&&DATA&&!mm){const C=NEXT_CH||{};NEXT_CH=null;G.seed=C.seed||(1+Math.floor(Math.random()*2147483646));G.cat=C.cat||curCat();G.moFirst=C.mo||null;G.chal=C.s!=null&&C.seed?C:null;if(G.chal)setTimeout(()=>toast(`<div><b>Score to beat: ${nf(G.chal.s)}</b><span>${esc(G.chal.n)} played these exact charts</span></div>`),400)}
-  if(m.opp){const o=mm.opp;G.opp={id:o.id,h:o.h,name:o.name,look:o.look,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
+  if(m.opp){const o=mm.opp;G.opp={id:o.id,h:o.h,name:o.name,look:o.look,st:o.st,rating:o.rating,acc:accFor(o.rating),score:0,lives:m.lives||0,correct:0}}
   if(m.royale){G.players=[{id:G.net?G.net.me:'me',name:'You',you:true,lives:3,skill:0}];mm.lobby.forEach(o=>G.players.push({id:o.id,h:o.h,name:o.name,rating:o.rating,lives:3,skill:o.sk??(accFor(o.rating)-rnd(.02,.08))}))}
   if(m.race)raceInit(mm);
   if(m.trivia){G.qs=G.net?mpQs(G.net.seed):pickQs(10);}
@@ -410,7 +410,8 @@ const pipsNow=()=>G.m.trivia?pipRow(G.qh||[],10,G.round-1):G.m.rounds?pipRow(G.m
 /* versus bar: both players, and each side fills as their score climbs */
 function paintVs(){
   const el=$('#hud'),m=G.m,o=G.opp,L=myLook();
-  if(el._g!==G){el._g=G;el.className='hud vsb';el.innerHTML=`<div class="vp me"><span class="fill"></span>${ringAv(L,46)}<div class="who">${nameH(P.name,L)}${badge(rt('versus'))}<small></small></div><span class="sc"></span></div><div class="vmid"><div class="it ck"><b><span id="hudT">—</span></b></div><div class="pw2"></div></div><div class="vp o"><span class="fill"></span>${ringAv(o.look||AV0,46)}<div class="who">${nameH(o.name,o.look)}${badge(o.rating)}${otag(o)}<small></small></div><span class="sc"></span></div>`}
+  if(el._g!==G){el._g=G;el.className='hud vsb';el.innerHTML=`<div class="vp me"><span class="fill"></span>${FIT.vsPic(L)}<div class="who">${nameH(P.name,L)}<span class="fpr">${badge(rt('versus'))}<b class="num">${nf(rt('versus'))}</b></span><small></small></div>${FIT.vsStats({st:rawStats()})}<span class="sc"></span></div><div class="vmid"><div class="it ck"><b><span id="hudT">—</span></b></div><div class="pw2"></div></div><div class="vp o"><span class="fill"></span>${FIT.vsPic(o.look||AV0)}<div class="who">${nameH(o.name,o.look)}<span class="fpr">${badge(o.rating)}<b class="num">${nf(o.rating)}</b></span>${otag(o)}<small></small></div>${FIT.vsStats(o,1)}<span class="sc"></span></div>`;el.querySelector('.vp.o .vpic').onclick=()=>FIT.peek(el,{name:o.name,look:o.look||AV0,r:o.rating,st:o.st})}
+  {const e=el.querySelector('.vp.o .vnow'),n=(G.hist||[]).length;if(e)e.textContent=n?`${o.correct||0} of ${n}`:'—'}
   const [a,b]=el.querySelectorAll('.vp'),st=G.revealing||!G.round?'':!G.oppDone?'Thinking…':'Locked in',set=(e,h)=>{if(e.innerHTML!==h)e.innerHTML=h};
   set(a.querySelector('small'),G.locked&&G.round&&!G.revealing?'Locked in':'&nbsp;');set(b.querySelector('small'),st||'&nbsp;');
   a.querySelector('.sc').textContent=G.score;b.querySelector('.sc').textContent=o.score;
@@ -474,7 +475,7 @@ function settle(){
   G.calls++;if(ok){G.correct++;G.times.push(G.dt)}recCall(ch.sym,ok,G.dt);
   (G.hist=G.hist||[]).push({ch,dir:G.dir,ok,dt:G.dt});if(ok){qEvent('right',1);if(['crypto','fx','meme'].includes(ch.k))qEvent(ch.k,1);if(ch.mo)qEvent('moment',1)}qEvent('streak',P.s.streak,1);
   if(m.k==='classic'||m.k==='flash'||m.daily||m.cup){p=pts(ok,G.dt);G.score+=p;over=G.round>=m.rounds}
-  else if(m.k==='h2h'){p=pts(ok,G.dt);G.score+=p;const ox=G.net&&G.res?G.res.c[G.opp.id]||{}:null;G.oppOk=ox?!!ox.ok:G.oppDir===ch.ans;const op=ox?(ox.ok?pts(true,ox.dt):0):pts(G.oppOk,(G.oppAt-G.t0)/1000);G.opp.score+=op;G.view.opp={n:G.opp.name,dir:G.oppOk?ch.ans:G.net&&!(ox&&ox.dir)?flip(ch.ans):flip(ch.ans)};if(ox&&!ox.dir&&!ox.ok)G.view.opp=null;extra=`${G.opp.name} ${G.oppOk?'+'+op:'missed'}`;over=G.round>=m.rounds}
+  else if(m.k==='h2h'){p=pts(ok,G.dt);G.score+=p;const ox=G.net&&G.res?G.res.c[G.opp.id]||{}:null;G.oppOk=ox?!!ox.ok:G.oppDir===ch.ans;const op=ox?(ox.ok?pts(true,ox.dt):0):pts(G.oppOk,(G.oppAt-G.t0)/1000);G.opp.score+=op;if(G.oppOk)G.opp.correct++;G.view.opp={n:G.opp.name,dir:G.oppOk?ch.ans:G.net&&!(ox&&ox.dir)?flip(ch.ans):flip(ch.ans)};if(ox&&!ox.dir&&!ox.ok)G.view.opp=null;extra=`${G.opp.name} ${G.oppOk?'+'+op:'missed'}`;over=G.round>=m.rounds}
   else if(m.race){const x=raceSettle(ok);over=x.over;extra=x.extra}
   else if(m.royale){
     const alive=G.players.filter(q=>q.lives>0),res=alive.map(q=>q.you?ok:G.net&&G.res?!!(G.res.c[q.id]||{}).ok:Math.random()<q.skill);let out=0;
@@ -1785,6 +1786,8 @@ function replayDone(o){
 /* a finished Compete match: XP, t-bits and the record used for rings */
 function arenaDone(o){qEvent('games',1);const xp=100+(o.win?150:0),x0=tl().xp;addXP(xp);TLR={from:x0,to:x0+xp,parts:[['Finished',100],...(o.win?[['Won',150]]:[])]};clanAdd((o.win?60:20));const a=P.ar=P.ar||{n:0,w:0};a.n++;if(o.win)a.w++;if(o.win&&o.k==='ko')a.ko=(a.ko||0)+1;if(o.win)P.s.wins.arena=(P.s.wins.arena||0)+1;
   const boost=o.earn>0&&P.boost>0,e=FIT.pay(boost?o.earn*2:o.earn);if(boost)P.boost--;if(e)setBits(e);recGame('arena',{},o.title,e);saveP();return {xp,earn:e}}
+/* what other players see about you in a match. fits.js explains the order */
+const rawStats=()=>{const s=P.s,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),a=P.ar||{};return [tlNow().l,sum(s.games),sum(s.wins),s.calls?Math.round(s.right/s.calls*100):-1,s.bestStreak||0,a.n||0,a.w||0]};
 /* Fake Out: a finished five charts, a friend's link answered, or word that someone fell for your fake. fakeout.js decides which, this pays it. */
 function fakeDone(o){
   if(o.k==='spot'){const all=o.right===5,xp=100+o.right*20+(all?150:0);qEvent('games',1);qEvent('foRun',o.right,1);addXP(xp);clanAdd(o.right*10+20);P.s.foBest=Math.max(P.s.foBest||0,o.right);
@@ -1794,7 +1797,7 @@ function fakeDone(o){
 function homeStats(){const s=P.s,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),a=tlNow(),r=peakR(),k=r?rank(r):null;
   return {lv:a.l,col:tlCol(a.l),into:a.into,need:a.need,rows:[['Rating',r?nf(r):'—',k?k.n:'Not rated yet',k&&k.c],['Wins',nf(sum(s.wins))],['Games',nf(sum(s.games))],['Hit rate',s.calls?Math.round(s.right/s.calls*100)+'%':'—'],['Best streak',nf(s.bestStreak||0)],['Trophies',`${Object.keys(P.trophies).length}/${TR.length}`]]}}
 /* outfits: sets, savings goal and the full-body figure (fits.js) */
-const FIT=window.LOS_FIT=LOS_FITS({AP,APM,SLOTS,AV0,P,AV3,store,nf,esc,COIN,inv,myLook,setLook,saveP,setBits,grant,wearIt,avatar,itemPic,nameH,toast,go,renderShop,checkTrophies:()=>checkTrophies(),dances:()=>danOwn(),stats:homeStats,openShop(k){shopTab=k;go('shop')}});
+const FIT=window.LOS_FIT=LOS_FITS({AP,APM,SLOTS,AV0,P,AV3,store,nf,esc,COIN,inv,myLook,setLook,saveP,setBits,grant,wearIt,avatar,itemPic,nameH,toast,go,renderShop,checkTrophies:()=>checkTrophies(),dances:()=>danOwn(),stats:homeStats,rawStats,badge,openShop(k){shopTab=k;go('shop')}});
 window.LOSB={get DATA(){return DATA},P,store,nf,esc,saveP,setBits,gate,hasGame,useFree,subActive,freeLine,show,toast,replayDone,arenaDone,fakeDone,get SB(){return SB},get USER(){return USER},get COIN(){return COIN},mpId,myLook,ringAv,nameH,flagH,badge,rt,rate,mpReport,authHdr,signInDlg,acctDlg,profDlg,setName,setLook,CCS,go,hm,otag:x=>typeof otag==='function'?otag(x):''};
 const privPay=pr=>(pr.res==='You win'||pr.place===1||pr.rank===1)?150:50;
 
@@ -2517,7 +2520,7 @@ const netOn=()=>!!(SB&&SB.channel&&DATA);
 const mpVer=()=>'v1-'+(DATA?DATA.length:0)+'-'+QS.length;
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function mpId(){if(USER)return USER.id;let g=localStorage.getItem('los_gid');if(!g){g='g'+rid();localStorage.setItem('los_gid',g)}return g}
-const mpMe=c=>({id:mpId(),name:P.name,look:myLook(),r:rt(c)});
+const mpMe=c=>({id:mpId(),name:P.name,look:myLook(),r:rt(c),st:rawStats()});
 const mpChart=(seed,n,id)=>realChart({rng:mulberry((seed+n*7919+(id?hashS(id):0))>>>0),cat:'all'});
 const mpQs=seed=>{const r=mulberry(seed>>>0),a=QS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)};
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -2532,7 +2535,7 @@ function mpQueue(k,ui,onForm,onFail){
   const ch=SB.channel('los-q-'+k+'-'+mpVer(),{config:{presence:{key:me.id},broadcast:{self:false}}});
   const Q={k,me,ch,list:[me],done:false,ok:false};MQ=Q;
   const got=f=>{if(Q.done)return;mpQueueLeave();onForm(f)};
-  const form=ps=>{const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps:ps.map(({id,name,look,r})=>({id,name,look,r})),host:me.id};ch.send({type:'broadcast',event:'form',payload:f});got(f)};
+  const form=ps=>{const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps:ps.map(({id,name,look,r,st})=>({id,name,look,r,st})),host:me.id};ch.send({type:'broadcast',event:'form',payload:f});got(f)};
   const lead=()=>{
     if(Q.done||!Q.ok)return;const age=(Date.now()-me.t)/1000,L=Q.list.slice().sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
     ui(L.length,age,W);
@@ -2582,7 +2585,7 @@ function mpHostBoot(M){
 }
 function mpSendStart(M){
   const f=M.f,k=f.k,cap=MP_CAP[k];
-  const ros=f.ps.filter(p=>p.id===M.me||M.pres.has(p.id)).slice(0,cap).map(p=>({id:p.id,name:p.name,look:p.look,r:p.r,h:1}));
+  const ros=f.ps.filter(p=>p.id===M.me||M.pres.has(p.id)).slice(0,cap).map(p=>({id:p.id,name:p.name,look:p.look,r:p.r,st:p.st,h:1}));
   (f.bots||[]).forEach((b,i)=>{if(ros.length<cap)ros.push({id:'f'+i,name:b.name,look:b.look,r:b.r})});
   const avg=ros.reduce((a,p)=>a+p.r,0)/ros.length,need=f.priv&&!f.fill&&cap>2?ros.length:cap,used=new Set(ros.map(p=>p.name));let i=0;
   while(ros.length<need){let nm=botName();while(used.has(nm))nm=botName();used.add(nm);ros.push({id:'b'+(i++),name:nm,look:randLook(),r:Math.max(100,Math.round(avg+(f.priv?gauss()*120:rnd(-150,150))))})}
@@ -2649,7 +2652,7 @@ function mpHostCheck(M){
   else mpT(M,()=>mpHostRound(M),1500);
 }
 function mpMM(M){
-  const toO=q=>({id:q.id,name:q.name,look:q.look,rating:q.r,h:q.h,sk:q.sk}),others=M.roster.filter(q=>q.id!==M.me);
+  const toO=q=>({id:q.id,name:q.name,look:q.look,st:q.st,rating:q.r,h:q.h,sk:q.sk}),others=M.roster.filter(q=>q.id!==M.me);
   const mm={net:M,c:RT_OF[M.k],private:!!M.f.priv,humans:M.roster.filter(q=>q.h).length};
   if(MP_CAP[M.k]===2)mm.opp=toO(others[0]);else mm.lobby=others.map(toO);return mm;
 }
@@ -2816,16 +2819,16 @@ function netLobbyOpen(L){
 }
 const onSocLobby=()=>$('#social').classList.contains('on')&&socTab==='lobby';
 function netLobbyMembers(L){L.m=[...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,rating:x.r,st:'in',real:1})),...L.bm]}
-function netLobbyTrack(L){if(!L.ch)return;try{L.ch.track({id:L.me,name:P.name,look:myLook(),r:rt(RT_OF[L.mode]),host:L.host?1:0,mode:L.mode,fill:L.fill?1:0})}catch(e){}}
+function netLobbyTrack(L){if(!L.ch)return;try{L.ch.track({id:L.me,name:P.name,look:myLook(),r:rt(RT_OF[L.mode]),st:rawStats(),host:L.host?1:0,mode:L.mode,fill:L.fill?1:0})}catch(e){}}
 function netLobbyClose(){const L=LOBBY;LOBBY=null;if(L&&L.ch){const ch=L.ch;try{ch.untrack()}catch(e){}setTimeout(()=>SB.removeChannel(ch),1200)}}
 function netLobbyStart(L){
   const k=L.mode,cap=MP_CAP[k],bots=L.bm.filter(x=>x.st==='in'),me=mpMe(RT_OF[k]);
   if(L.peers.length+1>cap){toast(`<div><b>Too many players for ${LMODES[k]}</b><span>It takes ${cap}. Remove someone or pick another mode.</span></div>`);return}
   if(cap===2&&!L.peers.length&&!bots.length)return;
   /* starting a duel takes the game off the player's count itself, so only check here that one is left */
-  if(k==='arena'){if(!hasGame(k,()=>netLobbyStart(L)))return;const g=LOS_AR.lobbyDuel([me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))]);const f={k,host:me.id,ids:g.ros.map(x=>x.id),g};L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);return}
+  if(k==='arena'){if(!hasGame(k,()=>netLobbyStart(L)))return;const g=LOS_AR.lobbyDuel([me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r,st:x.st}))]);const f={k,host:me.id,ids:g.ros.map(x=>x.id),g};L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);return}
   if(!gate(k,()=>netLobbyStart(L)))return;
-  const ps=[me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r}))];
+  const ps=[me,...L.peers.map(x=>({id:x.id,name:x.name,look:x.look,r:x.r,st:x.st}))];
   const f={mid:rid(),seed:Math.floor(Math.random()*2147483647),k,ids:ps.map(p=>p.id),ps,host:me.id,priv:1,fill:L.fill||cap===2?1:0,bots:bots.map(b=>({name:b.name,look:b.look,r:b.rating}))};
   L.ch.send({type:'broadcast',event:'go',payload:f});netLobbyGo(L,f);
 }
